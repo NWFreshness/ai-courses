@@ -1,0 +1,143 @@
+
+<section class="module" id="m0" data-title="The opportunity, and your role" data-wire="var(--w1)" data-group="Week 1: Find the value">
+<div class="wire-band" style="--wire:var(--w1)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 1 · Day 1 · Module 0 of 12</p>
+  <h1>The opportunity, and your role</h1>
+  <p class="lede">Every survey says small businesses are adopting AI. Read them carefully and a different picture appears: most owners have tried a chat assistant, few have changed how the work gets done, and most say they need help. That gap is the job. This module sets out what the data actually says, what an AI consultant to small businesses does, and the one promise you must never make.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w1)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Explain why published AI adoption figures for small businesses range from under 20% to almost 90%.</li>
+    <li>Describe the implementation gap, and the three kinds of value AI can create for a small business.</li>
+    <li>Say what an AI consultant to small businesses does and doesn't do.</li>
+    <li>Set up a workshop and make a first structured call that turns a voicemail into a call note.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w1)">
+  <h2>Build: your workshop and a first useful call</h2>
+  <ol>
+    <li>Install git, an editor, <code>uv</code> and Docker. Create a project called <code>alder-ops</code> with a <code>clients/alder-creek/</code> folder for notes, data and deliverables.</li>
+    <li>Get an OpenRouter key (or any OpenAI-compatible key), store it in <code>.env</code>, list <code>.env</code> in <code>.gitignore</code>, and set a monthly credit limit.</li>
+    <li>Write <code>call_note.py</code>: it turns a voicemail transcript into a structured call note with the caller, the problem, the urgency and a callback number.</li>
+    <li>Run it on five made-up voicemails, including one emergency and one wrong number.</li>
+  </ol>
+  <p class="cost">Cost: free with free models, or a few cents on a small paid model.</p>
+</div>
+
+<h2>What the numbers say, and why they disagree</h2>
+<p>Ask how many small businesses use AI and you'll find answers from under a fifth to nearly nine in ten. They're all measuring something real; they're measuring different things.</p>
+<div class="tbl"><table>
+<thead><tr><th>Source (2026)</th><th>What it asked</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>U.S. Census Bureau, Business Trends and Outlook Survey</td><td>Did the business use AI in any business function in the last two weeks? A nationally representative sample of employer firms.</td><td>17% to 20% from December 2025 to May 2026. Use rose among firms with 20 or more employees but didn't change significantly among smaller ones.</td></tr>
+<tr><td>Thryv AI and Small Business Adoption Survey</td><td>Owners and decision-makers at 561 small and midsize businesses</td><td>66% use AI, up from 55% a year earlier</td></tr>
+<tr><td>Goldman Sachs 10,000 Small Businesses Voices</td><td>1,256 owners in a growth program</td><td>76% use AI; 93% report a positive impact, but only 14% have fully integrated it into core operations; 73% want more training and resources</td></tr>
+<tr><td>Bluehost State of Small Business AI</td><td>Small businesses using at least one AI tool</td><td>87%, almost half of them in their first year of use</td></tr>
+</tbody></table></div>
+<p>The Census survey asks a narrow question of a representative sample of employer businesses. The industry surveys ask broader questions of owners who are, on average, more engaged with technology. "I've used ChatGPT to write an email" counts in one and not the other. When you quote a number to a client, quote the source and the question.</p>
+<div class="sim" data-sim="survey-decoder" style="--wire:var(--w1)" data-title="The question decides the number" data-lede="Choose what counts as using AI and see which published figures match that definition."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>The implementation gap</h2>
+<p>Read together, the surveys agree on one thing: trying AI is common, and building it into the business is not. Goldman's 76% using against 14% fully integrated is the clearest statement of it. The obstacles owners name aren't about models. They're time, know-how, trust in the output, and worry about their data. When Anthropic surveyed small-business owners for its 2026 launch of Claude for Small Business, half named data security as their single biggest hesitation.</p>
+<p>That gap is what you're selling into. Owners don't need another tool demo. They need someone to look at how their business actually runs, pick the few changes that pay, set them up safely, train the people, and prove the result.</p>
+
+<h2>Three kinds of value</h2>
+<div class="tbl"><table>
+<thead><tr><th>Kind</th><th>What it looks like at Alder Creek</th><th>How you'll measure it</th></tr></thead>
+<tbody>
+<tr><td>Time back</td><td>Marisol spends less of her day on data entry, follow-up emails and chasing invoices</td><td>Hours per week on the task, before and after</td></tr>
+<tr><td>Revenue recovered</td><td>Fewer calls go to voicemail, quotes go out the same day, overdue invoices get paid sooner</td><td>Booked jobs from recovered calls, quote turnaround, days sales outstanding</td></tr>
+<tr><td>Risk reduced</td><td>Fewer wrong quotes, no customer data in personal AI accounts, a wire-transfer request that gets checked by phone</td><td>Errors caught, incidents avoided, policy in place</td></tr>
+</tbody></table></div>
+<p>Most engagements start with the second kind, because it's the easiest to see and the fastest to pay back. Time back matters as much, but owners value it less until they see what the freed hours turn into.</p>
+
+<h2>What the job is, and isn't</h2>
+<div class="tbl"><table>
+<thead><tr><th>You do</th><th>You don't</th></tr></thead>
+<tbody>
+<tr><td>Find the work worth changing, with the owner and the people who do it</td><td>Start from a tool and look for somewhere to put it</td></tr>
+<tr><td>Prove the value with the business's own numbers</td><td>Quote a vendor's statistic as if it were a forecast</td></tr>
+<tr><td>Configure what they already pay for before building anything new</td><td>Build a custom model or a multi-agent system for a 14-person company</td></tr>
+<tr><td>Keep a person in charge of anything that spends money, makes promises or can't be undone</td><td>Let an automation send quotes or refunds unsupervised in its first month</td></tr>
+<tr><td>Train the team and measure whether the change stuck</td><td>Hand over a login and disappear</td></tr>
+</tbody></table></div>
+<div class="note principle"><h4>The least AI that solves the problem</h4>
+<p>A missed-call text-back is a rule, not an agent. A quote request needs one model call to read a messy email and a person to approve the price. Reach for a model where language or judgment is involved, and for plain automation everywhere else. Simple systems are cheaper, easier to explain and easier for a small business to keep running after you leave.</p></div>
+
+<h2>The promise you never make</h2>
+<p>The Federal Trade Commission's Operation AI Comply, launched in 2024, has kept bringing cases against companies that make deceptive AI claims, and several of them sold to small businesses. In one, the FTC sued Air AI over claims about business growth and earnings it said misled entrepreneurs and small businesses. In May 2026 it brought cases against three marketing firms over claims about an AI "Active Listening" tool sold to small-business customers. Your proposals and your website are advertising too. Promise a process and a measured result, never an earnings figure you can't support.</p>
+
+<h2>The workshop, and a first useful call</h2>
+<figure class="code"><figcaption>Terminal: the project</figcaption><pre><code class="hl-sh">uv init alder-ops --python 3.12 && cd alder-ops
+uv add openai pydantic python-dotenv
+mkdir -p clients/alder-creek/{notes,data,deliverables}
+echo "OPENROUTER_API_KEY=sk-or-..." > .env && echo ".env" >> .gitignore</code></pre></figure>
+<p>Voicemails are a good first job: the input is messy language, the output has a fixed shape, and a wrong answer is cheap because a person reads every note.</p>
+<figure class="code"><figcaption>call_note.py</figcaption><pre><code class="hl-py">import os
+from typing import Literal
+from dotenv import load_dotenv
+from openai import OpenAI
+from pydantic import BaseModel
+
+load_dotenv(override=True)
+client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
+
+class CallNote(BaseModel):
+    caller_name: str | None
+    callback_number: str | None
+    problem: str                                    # one sentence, in plain words
+    urgency: Literal["emergency", "today", "this week", "not a job"]
+    reason_for_urgency: str
+
+SYSTEM = """You turn voicemails for Alder Creek Heating & Air into call notes.
+No heat when it's below freezing, a gas smell or a carbon monoxide alarm is an emergency.
+Use only what the caller said. If something wasn't said, leave it empty."""
+
+def call_note(transcript: str) -> CallNote:
+    reply = client.chat.completions.parse(
+        model="openai/gpt-5.4-mini",                 # any small model that supports structured output
+        messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": transcript}],
+        response_format=CallNote,
+    )
+    return reply.choices[0].message.parsed</code></pre></figure>
+<div class="note field"><h4>From the field</h4>
+<p>Notice the line "If something wasn't said, leave it empty." A model asked for a callback number will sometimes invent a plausible one. In client work the most valuable sentence in a prompt is often the one that tells the model what not to do.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Adoption figures range from about 18% to 87% because they ask different questions of different people. Quote the source and the question.</li>
+  <li>Trying AI is common; building it into operations is rare. That implementation gap is the consultant's market.</li>
+  <li>Value comes as time back, revenue recovered and risk reduced; revenue recovered usually sells first.</li>
+  <li>Use the least AI that solves the problem, keep people in charge of money and promises, and never promise earnings.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">A prospect says "only 18% of businesses use AI, so we're not behind." Another article says 76%. What's the best response?</p>
+<ol><li><button>The 76% is right; the Census is out of date</button></li><li><button>The 18% is right; industry surveys are marketing</button></li><li><button>Both are real: the Census asks a narrower question of a representative sample of employer firms, while industry surveys count broader use among more engaged owners</button></li><li><button>Average them to about 47%</button></li></ol>
+<p class="q-why">Different questions and samples give different answers. The useful point for a client is the gap between trying AI and building it into the business.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Which kind of value is usually easiest to show a small-business owner first?</p>
+<ol><li><button>Revenue recovered, such as booked jobs from calls that used to go to voicemail</button></li><li><button>Better employee morale</button></li><li><button>Reduced compliance risk</button></li><li><button>A modern brand image</button></li></ol>
+<p class="q-why">It's visible in their own numbers within weeks, so it pays back fastest and builds trust for the rest.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Which line is safest to put in a proposal?</p>
+<ol><li><button>"Our AI receptionist will add $100,000 a year in revenue."</button></li><li><button>"Clients typically double their leads."</button></li><li><button>"Guaranteed ROI in 30 days."</button></li><li><button>"We'll measure your missed calls for two weeks, set a target with you, and report the result against it."</button></li></ol>
+<p class="q-why">Promise a process and a measurement. Earnings and growth claims you can't substantiate are exactly what the FTC has pursued.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w1)"><h2>Exercise: twenty minutes with an owner</h2>
+<p>Ask a small-business owner you know for twenty minutes. Don't mention AI. Ask what ate their last week, what they'd hand off if they could, what they've tried already, and which tools they pay for. Write down their words, not your interpretation. You'll use the notes in Module 1.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://census.gov/library/stories/2026/05/ai-use-businesses.html">Large firms with at least 20 employees biggest AI users</a> — U.S. Census Bureau, May 2026</li>
+  <li><a href="https://www.goldmansachs.com/pressroom/press-releases/2026/small-businesses-embrace-ai-but-need-training-and-support-to-fully-harness-it">Small businesses embrace AI but need training and support</a> — Goldman Sachs 10,000 Small Businesses, 2026</li>
+  <li><a href="https://www.cpapracticeadvisor.com/2026/07/14/ai-adoption-continues-to-rise-but-70-say-they-need-more-training/186565/">SMB AI use continues to rise, but they need help</a> — on Thryv's 2026 survey</li>
+  <li><a href="https://www.bluehost.com/state-of-small-business-ai-confidence/ai-confidence-divide">State of small business AI confidence</a> — Bluehost, 2026</li>
+  <li><a href="https://www.anthropic.com/news/claude-for-small-business">Introducing Claude for Small Business</a> — Anthropic, May 2026</li>
+  <li><a href="https://www.hklaw.com/en/insights/publications/2026/08/operation-ai-comply-2-years-later-continued-enforcement">Operation AI Comply two years later</a> — Holland &amp; Knight, August 2026 · <a href="https://www.dlapiper.com/insights/publications/2026/05/ftc-ai-washing-action-underscores-enforcement-in-business-to-business-context">FTC AI-washing action in the B2B context</a> — DLA Piper, May 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

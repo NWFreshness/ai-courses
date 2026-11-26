@@ -1,0 +1,130 @@
+
+<section class="module" id="m2" data-title="Use cases and the ROI case" data-wire="var(--w2)" data-group="Week 1: Find the value">
+<div class="wire-band" style="--wire:var(--w2)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 1 · Day 3 · Module 2 of 12</p>
+  <h1>Use cases and the ROI case</h1>
+  <p class="lede">An owner will spend money on AI when she can see what she gets back, in her own numbers, with a range she believes. This module turns the task inventory into a business case: the arithmetic for time saved and revenue recovered, the costs people forget, a payback period, and the discipline of treating vendor statistics as places to look rather than forecasts.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w2)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Calculate the value of time saved and of revenue recovered, with the assumptions written down.</li>
+    <li>List every cost of a solution, including the ones vendors leave out.</li>
+    <li>Present a low, likely and high case, and lead with the low one.</li>
+    <li>Tell a vendor statistic from a forecast, and replace one with the client's own data.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w2)">
+  <h2>Build: the missed-call business case</h2>
+  <ol>
+    <li>Write <code>roi.py</code> with a <code>Scenario</code> for time saved and one for revenue recovered, each returning monthly value, monthly cost and payback in weeks.</li>
+    <li>Fill in low, likely and high cases for Alder Creek's missed calls from the call-log baseline.</li>
+    <li>Write a one-page business case: problem, baseline, target, solution, costs, value range, payback, risks, and how you'll measure it.</li>
+  </ol>
+  <p class="cost">Cost: nothing. The deliverable is a page Dana can say yes to.</p>
+</div>
+
+<h2>Value, two ways</h2>
+<h3>Time saved</h3>
+<p>Hours saved per week × loaded hourly cost × the share of those hours that turn into something useful. That last factor is the one people skip. If Marisol saves four hours a week and spends them on follow-up calls that book jobs, the value is real. If the hours dissolve into the day, the owner won't feel it. Agree the loaded cost with the owner (wage plus payroll taxes and benefits) and write it down as their number, not yours.</p>
+<h3>Revenue recovered</h3>
+<p>For missed calls, the chain is:</p>
+<p style="font-family:var(--display);font-size:1.02rem">missed calls per week × share that are new work × share you now reach × booking rate × average ticket × gross margin</p>
+<p>Every link is a number you can get from the client: the phone system gives the first, a sample of voicemails gives the second, the pilot measures the third, their scheduling system gives the fourth and fifth, and their accountant knows the sixth. Use margin, not revenue: an $11,000 replacement isn't worth $11,000 to the business.</p>
+<p>Then subtract what would have happened anyway. Some callers who reach voicemail call back the next morning. Counting them as recovered is the most common way an ROI case overstates itself.</p>
+
+<h2>The costs people forget</h2>
+<div class="tbl"><table>
+<thead><tr><th>Cost</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Subscriptions</td><td>A receptionist platform, an automation platform, a texting service</td></tr>
+<tr><td>Usage</td><td>Per-minute voice charges, per-message texting, model tokens</td></tr>
+<tr><td>Setup</td><td>Your implementation fee, number porting, texting registration</td></tr>
+<tr><td>People's time</td><td>Reviewing drafts, handling escalations, the first weeks of learning a new routine</td></tr>
+<tr><td>Upkeep</td><td>Your retainer, or the owner's time keeping prompts and price lists current</td></tr>
+</tbody></table></div>
+
+<h2>Vendor statistics are where to look, not what to expect</h2>
+<p>Sales pages for AI receptionists commonly say that 62% of calls to small businesses go unanswered. Another call-tracking vendor's data puts it at 28%. Both come from companies selling call solutions, measured on their own customers, in their own way. Neither is Alder Creek.</p>
+<p>The research behind "speed to lead" is more solid but old. A 2011 Harvard Business Review study of 1.25 million leads found that firms that tried to contact a lead within an hour were nearly seven times as likely to qualify it as firms that waited even an hour longer, and more than 60 times as likely as firms that waited a day. The same study found average response time among companies that responded was 42 hours. It's good reason to look hard at response time. It isn't a forecast for a heating company in 2026.</p>
+<div class="note principle"><h4>Lead with the low case</h4>
+<p>Show low, likely and high, and put the low case in the headline. If the solution pays back even in the low case, the decision is easy and your credibility survives a bad month. If it only pays back in the high case, say so, and propose a cheap pilot to find out which case is true.</p></div>
+
+<div class="sim" data-sim="missed-call-roi" style="--wire:var(--w2)" data-title="What are missed calls worth?" data-lede="Set Alder Creek's numbers and see monthly value, cost and payback. Then switch from a vendor's missed-call rate to the call log, and count the callers who'd have called back anyway."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<figure class="code"><figcaption>roi.py</figcaption><pre><code class="hl-py">from dataclasses import dataclass
+
+WEEKS_PER_MONTH = 4.33
+
+@dataclass
+class MissedCalls:
+    missed_per_week: float      # from the phone system, not a vendor page
+    new_work_share: float       # from a sample of voicemails
+    reached_share: float        # what the solution reaches that you didn't before
+    would_call_back: float      # callers who'd have tried again anyway
+    booking_rate: float         # from the scheduling system
+    avg_ticket: float
+    gross_margin: float
+    monthly_cost: float         # subscriptions + usage + retainer
+    setup_cost: float
+
+    def monthly_value(self) -> float:
+        jobs = (self.missed_per_week * self.new_work_share * self.reached_share
+                * (1 - self.would_call_back) * self.booking_rate * WEEKS_PER_MONTH)
+        return jobs * self.avg_ticket * self.gross_margin
+
+    def payback_weeks(self) -> float | None:
+        net = self.monthly_value() - self.monthly_cost
+        return None if net <= 0 else self.setup_cost / net * WEEKS_PER_MONTH
+
+low = MissedCalls(18, 0.35, 0.5, 0.4, 0.45, 420, 0.45, 260, 1500)
+print(f"low case: ${low.monthly_value():,.0f}/month against ${low.monthly_cost}/month, payback {low.payback_weeks():.0f} weeks")</code></pre></figure>
+
+<h2>The one-page business case</h2>
+<ol>
+  <li><strong>Problem</strong>, in the owner's words.</li>
+  <li><strong>Baseline</strong>: what the data showed in the last two weeks.</li>
+  <li><strong>Target</strong>: the number you'll both look at in 30 days.</li>
+  <li><strong>Solution</strong>, in one paragraph, with what a person still approves.</li>
+  <li><strong>Costs</strong>: setup and monthly, all of them.</li>
+  <li><strong>Value</strong>: low, likely and high, with the assumptions listed.</li>
+  <li><strong>Payback</strong> in the low case.</li>
+  <li><strong>Risks</strong> and what you'll do about each (Module 9).</li>
+  <li><strong>How you'll measure it</strong>, and when you'll meet to review.</li>
+</ol>
+<div class="note field"><h4>From the field</h4>
+<p>Owners rarely argue with the arithmetic; they argue with the assumptions. Putting each assumption on its own line, with where it came from, turns an objection into a quick correction instead of a lost deal.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Time saved is worth something only if the hours turn into something; revenue recovered is measured in margin, not sales.</li>
+  <li>Subtract what would have happened anyway, and include usage, setup, people's time and upkeep in the costs.</li>
+  <li>Vendor statistics tell you where to look; the client's own data is the forecast.</li>
+  <li>Show low, likely and high cases, and lead with the low one.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="3"><p class="q-prompt">A recovered call books an $11,000 replacement. What value goes in the ROI case?</p>
+<ol><li><button>$11,000</button></li><li><button>Nothing, because one job is an outlier</button></li><li><button>The average ticket of all jobs</button></li><li><button>The job's gross margin, and only if the customer wouldn't have called back anyway</button></li></ol>
+<p class="q-why">The business keeps the margin, not the revenue, and a caller who'd have rung again tomorrow wasn't recovered by your solution.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">A vendor's site says 62% of calls to small businesses go unanswered. How should you use that figure?</p>
+<ol><li><button>As the forecast for the client's missed calls</button></li><li><button>As a reason to check the client's own call log, which is what you'll forecast from</button></li><li><button>Average it with a lower figure from another vendor</button></li><li><button>Ignore missed calls entirely</button></li></ol>
+<p class="q-why">Vendor figures come from their own customers and methods. Use them to decide where to look, then measure.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Your low case doesn't pay back, but your high case does. What do you recommend?</p>
+<ol><li><button>Say so plainly and propose a cheap, short pilot that measures which case is true</button></li><li><button>Present only the high case</button></li><li><button>Drop the opportunity without telling the client</button></li><li><button>Raise the average ticket assumption until it pays back</button></li></ol>
+<p class="q-why">Uncertainty is a reason to measure cheaply, not to hide the range.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w2)"><h2>Exercise: argue with yourself</h2>
+<p>Write the missed-call business case for the business you interviewed in Module 0. Then write the three strongest objections a skeptical owner would raise, and change the case so each one is answered by a number or a pilot rather than a promise.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads">The short life of online sales leads</a> — Oldroyd, McElheran and Elkington, Harvard Business Review, March 2011</li>
+  <li><a href="https://www.vendasta.com/blog/ai-voice-agent/">AI voice agents for small business</a> — Vendasta, citing CallRail's 28% unanswered figure · <a href="https://www.vendasta.com/blog/ai-receptionist-for-small-business/">AI receptionist for small business</a> — Vendasta, citing 62%. Both are vendor pages: use them as examples of claims to check.</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

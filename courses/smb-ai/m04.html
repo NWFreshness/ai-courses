@@ -1,0 +1,124 @@
+
+<section class="module" id="m3" data-title="Buy before you build" data-wire="var(--w3)" data-group="Week 1: Find the value">
+<div class="wire-band" style="--wire:var(--w3)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 1 · Day 4 · Module 3 of 12</p>
+  <h1>Buy before you build</h1>
+  <p class="lede">The cheapest AI a small business can get is the AI it's already paying for and hasn't switched on. Office suites, accounting software and field-service tools all shipped assistants and agents in 2025 and 2026. Before you build anything, audit what's there, configure it, and buy proven tools for common jobs. Build only the glue that's specific to this business, and set everything up so the client owns it.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w3)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Run a spend audit that finds what the client already pays for, and what overlaps.</li>
+    <li>Say what AI comes with Microsoft 365, Google Workspace and QuickBooks in 2026.</li>
+    <li>Choose between configuring, buying, connecting and building for a given need.</li>
+    <li>Pick an automation platform by who will maintain it, and keep every account in the client's name.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w3)">
+  <h2>Build: the stack review</h2>
+  <ol>
+    <li>List every tool Alder Creek pays for in <code>stack.csv</code>: name, category, monthly cost, seats, who uses it, and whose name the account is in.</li>
+    <li>Write <code>spend_audit.py</code> to group tools by category and flag overlaps and unused seats.</li>
+    <li>For each opportunity from Module 1, record the cheapest rung of the ladder that meets it: configure, buy, connect or build.</li>
+    <li>Write a one-page stack recommendation, including which business-plan AI assistant the staff should use.</li>
+  </ol>
+  <p class="cost">Cost: nothing. Spend audits usually find savings that cover part of your fee.</p>
+</div>
+
+<h2>The ladder</h2>
+<div class="tbl"><table>
+<thead><tr><th>Rung</th><th>What it means</th><th>Alder Creek example</th></tr></thead>
+<tbody>
+<tr><td>1. Configure</td><td>Turn on and set up what they already pay for</td><td>Accounting software's invoice reminders; the email suite's assistant for drafting</td></tr>
+<tr><td>2. Buy</td><td>A proven product built for this job, often for this industry</td><td>A receptionist service, a review-request tool, the field-service platform's own booking features</td></tr>
+<tr><td>3. Connect</td><td>An automation platform joins the tools, with a model step where language is involved</td><td>Quote request email → structured draft → approval → sent from the field-service tool</td></tr>
+<tr><td>4. Build</td><td>Custom code, only for what's specific to this business</td><td>A price-list lookup that the quote step calls</td></tr>
+</tbody></table></div>
+<p>Each rung up costs more to set up and, more importantly, more to keep running. A small business has no IT department to maintain what you build. Climb only as far as the need requires.</p>
+
+<h2>What's already in the subscriptions (late 2026)</h2>
+<div class="tbl"><table>
+<thead><tr><th>If they use</th><th>What's there</th></tr></thead>
+<tbody>
+<tr><td>Microsoft 365 Business plans</td><td>Microsoft 365 Copilot Business: the full Copilot in Word, Excel, Outlook and Teams for organizations under 300 users, at $21 per user per month on top of a Business plan, launched December 2025. Bundles and promotional prices change often.</td></tr>
+<tr><td>Google Workspace</td><td>Gemini is included in Business plans rather than sold as an add-on. Business Standard, at $14 per user per month on an annual plan, includes Gemini in Gmail, Docs, Sheets and Meet; Business Starter gets a more limited set.</td></tr>
+<tr><td>QuickBooks Online</td><td>Intuit's AI agents, including Accounting, Payments, Customer, Payroll and Sales Tax agents, for categorizing transactions, reconciling, chasing invoices and more.</td></tr>
+<tr><td>A Claude plan</td><td>Claude for Small Business, launched May 2026: connectors to QuickBooks, PayPal, HubSpot, Canva, Docusign, Google Workspace and Microsoft 365, with ready-made workflows, and the owner approves before anything is sent, posted or paid.</td></tr>
+</tbody></table></div>
+<p>Check the client's actual plan and current pricing before recommending any of these; they change several times a year.</p>
+
+<h2>Give the staff a business account</h2>
+<p>Employees are already using AI, often on personal accounts. In an Upwork survey of U.S. workers in spring 2026, 55% of full-time employees admitted using unapproved AI tools at work, and Netskope's 2026 report found nearly half of workplace generative AI users doing it through personal accounts. On consumer plans, conversations may be used for training unless the user opts out. Business plans from the major vendors (ChatGPT Business, Claude Team, Gemini in Workspace, Copilot for work) exclude business data from training by default.</p>
+<p>So one of the cheapest, highest-value recommendations you'll make is often: pick one business-plan assistant, give it to the people who need it, write a one-page acceptable-use policy (Module 9), and show them how to use it for their actual tasks.</p>
+
+<h2>Choosing an automation platform</h2>
+<div class="tbl"><table>
+<thead><tr><th>Platform</th><th>Strengths</th><th>Watch for</th></tr></thead>
+<tbody>
+<tr><td>Zapier</td><td>The most integrations, the easiest for non-technical staff to read, built-in AI steps and agents</td><td>Cost climbs quickly with volume</td></tr>
+<tr><td>Make</td><td>Visual scenarios, generous entry pricing (a $9 a month plan billed annually in late 2026)</td><td>Fewer integrations; scenarios get hard to read when they grow</td></tr>
+<tr><td>n8n</td><td>Self-hostable, open source, code steps and the most flexible AI tooling</td><td>Someone has to run and update the server if it's self-hosted</td></tr>
+</tbody></table></div>
+<p>All three now offer an AI step, agents and MCP support, so features rarely decide it. Choose by who will look after it when you're gone. If Marisol will tweak it, that points to Zapier or Make. If you'll maintain it on a retainer, n8n is fine.</p>
+
+<div class="sim" data-sim="ladder" style="--wire:var(--w3)" data-title="Configure, buy, connect or build?" data-lede="Pick a need from Alder Creek's list and answer three questions. See which rung it lands on and what that commits the client to maintaining."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>The spend audit</h2>
+<figure class="code"><figcaption>spend_audit.py</figcaption><pre><code class="hl-py">import csv
+from collections import defaultdict
+
+tools = list(csv.DictReader(open("clients/alder-creek/data/stack.csv")))
+by_category = defaultdict(list)
+for t in tools:
+    by_category[t["category"]].append(t)
+
+for category, items in sorted(by_category.items()):
+    monthly = sum(float(t["monthly_cost"]) for t in items)
+    flag = "  <- overlap" if len(items) > 1 else ""
+    print(f"{category:<22} {len(items)} tool(s)  ${monthly:,.0f}/month{flag}")
+    for t in items:
+        unused = int(t["seats"]) - int(t["active_users"])
+        if unused > 0:
+            print(f"    {t['name']}: {unused} unused seat(s)")
+        if t["account_owner"] != "client":
+            print(f"    {t['name']}: account is in {t['account_owner']}'s name")</code></pre></figure>
+<div class="note pitfall"><h4>Build it in the client's name</h4>
+<p>Every account, phone number, domain, API key and automation workspace should belong to the client and bill to the client, with you given access. If the receptionist service is on your card and your login, the client can't leave you, which sounds good until they want to and can't, and you're the one holding their customers' data. Ownership in their name is also what makes a clean handover possible.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Climb the ladder only as far as needed: configure, buy, connect, and only then build.</li>
+  <li>Microsoft 365, Google Workspace, QuickBooks and Claude all now bundle assistants or agents; check what's paid for first.</li>
+  <li>Giving staff a business-plan assistant with a short policy fixes a real data risk cheaply.</li>
+  <li>Pick automation platforms by who will maintain them, and put every account in the client's name.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">Alder Creek wants automatic reminders for overdue invoices and already uses QuickBooks Online. Where do you start?</p>
+<ol><li><button>Build a reminder service in Python</button></li><li><button>Connect QuickBooks to an automation platform with an AI step</button></li><li><button>Check and configure what QuickBooks already offers for reminders and collections</button></li><li><button>Buy a separate collections product</button></li></ol>
+<p class="q-why">Configure first: it's already paid for, supported by the vendor, and nothing new to maintain.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why recommend a business-plan AI assistant for staff, rather than letting them use personal accounts?</p>
+<ol><li><button>Business plans exclude business data from training by default and give the owner control, while personal accounts may not</button></li><li><button>Business plans have smarter models</button></li><li><button>Personal accounts are illegal for work</button></li><li><button>It's required by the automation platform</button></li></ol>
+<p class="q-why">The difference is data handling and control, not intelligence.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">You'll leave after setup, and Marisol will maintain the quote workflow. Which choice fits best?</p>
+<ol><li><button>Self-hosted n8n on your own server</button></li><li><button>A custom Python service</button></li><li><button>Whatever has the most AI features</button></li><li><button>A hosted platform she can read and edit, in an account in Alder Creek's name</button></li></ol>
+<p class="q-why">Choose by who maintains it, and make sure the client owns the account.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w3)"><h2>Exercise: a real spend audit</h2>
+<p>With permission, list every subscription a small business you know pays for (your own household counts as practice). Find at least one overlap, one unused seat, and one AI feature they pay for but don't use. Write the three-line recommendation you'd give them.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://techcommunity.microsoft.com/t5/microsoft-365-copilot-blog/introducing-microsoft-365-copilot-business-empowering-small-and/ba-p/4469700">Introducing Microsoft 365 Copilot Business</a> — Microsoft, November 2025</li>
+  <li><a href="https://support.google.com/a/answer/15400543">AI features and pricing for Google Workspace Business editions</a> — Google</li>
+  <li><a href="https://quickbooks.intuit.com/r/product-update/intuit-intelligence-ai-business-tax-2026/">Intuit Intelligence and QuickBooks AI agents</a> — Intuit, 2026</li>
+  <li><a href="https://www.anthropic.com/news/claude-for-small-business">Introducing Claude for Small Business</a> — Anthropic, May 2026</li>
+  <li><a href="https://openai.com/business-data/">Business data privacy</a> — OpenAI · <a href="https://www.upwork.com/resources/shadow-ai-security-risks">Shadow AI in small businesses</a> — Upwork, 2026 · <a href="https://www.infosecurity-magazine.com/news/personal-llm-accounts-drive-shadow">Personal LLM accounts drive shadow AI</a> — Infosecurity, on Netskope's 2026 report</li>
+  <li><a href="https://devtoollab.com/blog/n8n-vs-zapier-vs-make">n8n vs Zapier vs Make: AI automation 2026</a> — DevToolLab, October 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

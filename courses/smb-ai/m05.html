@@ -1,0 +1,159 @@
+
+<section class="module" id="m4" data-title="Speed to lead: calls and missed calls" data-wire="var(--w4)" data-group="Week 2: Build what pays">
+<div class="wire-band" style="--wire:var(--w4)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 2 · Day 1 · Module 4 of 12</p>
+  <h1>Speed to lead: calls and missed calls</h1>
+  <p class="lede">For a service business, the phone is where revenue arrives, and a call that rings out at lunch is a job that goes to whoever answers next. This module builds two layers of defense: a missed-call text-back that's nearly free and almost always worth it, and an AI receptionist for overflow and after hours, scoped tightly, honest that it's an AI, and safe when the caller smells gas.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w4)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Design a missed-call text-back and an inbound AI receptionist, and choose between them.</li>
+    <li>Write a receptionist's scope: what it may do, what it must hand to a person, and what it must never say.</li>
+    <li>Estimate per-minute and per-call costs for 2026 voice platforms.</li>
+    <li>Name the rules that apply: TCPA consent for AI-voice calls, texting registration, and disclosure.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w4)">
+  <h2>Build: missed-call recovery and a receptionist spec</h2>
+  <ol>
+    <li>Write a webhook that receives "call missed" events and texts the caller back once, honoring quiet hours and a stop list. Use a fake SMS sender until the client approves real texting.</li>
+    <li>Write the receptionist spec: scope, greeting with disclosure, the emergency path, booking rules, handoff, and the call summary format.</li>
+    <li>Write 20 test-call scripts with the expected outcome for each, including the hard ones.</li>
+    <li>Add the receptionist's cost to <code>roi.py</code> using per-minute pricing and Alder Creek's average call length.</li>
+  </ol>
+  <p class="cost">Cost: free with the fake sender. A live receptionist pilot runs to cents per minute; texting needs a registered number.</p>
+</div>
+
+<h2>Two layers</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Missed-call text-back</th><th>AI receptionist</th></tr></thead>
+<tbody>
+<tr><td>What happens</td><td>An unanswered call triggers one text: "Sorry we missed you. Reply with what's going on, or book here."</td><td>An AI voice agent answers, works out what the caller needs, books, answers simple questions, or transfers</td></tr>
+<tr><td>Intelligence needed</td><td>None: it's a rule</td><td>Language understanding, with tight scope</td></tr>
+<tr><td>Cost</td><td>Pennies a message, plus registration</td><td>Cents per minute, plus setup and testing</td></tr>
+<tr><td>Risk</td><td>Low, if the texting is compliant</td><td>Higher: it speaks for the business in real time</td></tr>
+<tr><td>Start with it when</td><td>Almost always</td><td>Calls ring out during busy hours or after hours, and the text-back isn't recovering enough</td></tr>
+</tbody></table></div>
+<div class="note field"><h4>From the field</h4>
+<p>Pitch the receptionist for overflow and after hours, not as a replacement for the person at the front desk. Marisol's job gets better, not shorter, and Dana hears a plan her staff won't fight.</p></div>
+
+<figure class="diagram">
+<svg viewBox="0 0 680 300" role="img" aria-label="Inbound call flow. A call rings the office first. If staff answer, they handle it. If not, the AI receptionist answers, discloses it is an AI, and works out the need: an emergency is transferred to the on-call technician after safety instructions; a booking is made within the rules; a question is answered from approved answers; anything else becomes a message. Every call ends with a summary sent to the office and a text to the caller.">
+  <defs><marker id="sa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="126" width="88" height="44" rx="6" class="box"/><text x="54" y="146" text-anchor="middle">Inbound</text><text x="54" y="161" text-anchor="middle">call</text>
+  <rect x="130" y="126" width="100" height="44" rx="6" class="box"/><text x="180" y="146" text-anchor="middle">Office rings</text><text x="180" y="161" text-anchor="middle">first</text>
+  <rect x="130" y="40" width="100" height="36" rx="6" class="box"/><text x="180" y="62" text-anchor="middle">Staff answer</text>
+  <rect x="262" y="118" width="128" height="60" rx="6" fill="color-mix(in srgb,var(--w4) 18%,var(--paper))" stroke="var(--w4)" stroke-width="2"/><text x="326" y="140" text-anchor="middle" style="font-weight:700">AI receptionist</text><text x="326" y="156" text-anchor="middle" style="font-size:11px">"I'm Alder Creek's AI</text><text x="326" y="169" text-anchor="middle" style="font-size:11px">assistant…"</text>
+  <rect x="430" y="18" width="128" height="40" rx="6" class="box" style="stroke:var(--w-bad);stroke-width:2"/><text x="494" y="35" text-anchor="middle">Emergency</text><text x="494" y="50" text-anchor="middle" style="font-size:11px">safety, then on-call</text>
+  <rect x="430" y="80" width="128" height="40" rx="6" class="box"/><text x="494" y="97" text-anchor="middle">Book</text><text x="494" y="112" text-anchor="middle" style="font-size:11px">within the rules</text>
+  <rect x="430" y="142" width="128" height="40" rx="6" class="box"/><text x="494" y="159" text-anchor="middle">Answer</text><text x="494" y="174" text-anchor="middle" style="font-size:11px">approved answers only</text>
+  <rect x="430" y="204" width="128" height="40" rx="6" class="box" stroke-dasharray="4 3"/><text x="494" y="221" text-anchor="middle">Take a message</text><text x="494" y="236" text-anchor="middle" style="font-size:11px">everything else</text>
+  <rect x="590" y="112" width="82" height="72" rx="6" class="box"/><text x="631" y="135" text-anchor="middle">Summary</text><text x="631" y="150" text-anchor="middle" style="font-size:11px">to the office,</text><text x="631" y="164" text-anchor="middle" style="font-size:11px">text to caller</text>
+  <path d="M98 148 H130" class="ln" marker-end="url(#sa4)"/>
+  <path d="M180 126 V76" class="ln" marker-end="url(#sa4)"/>
+  <path d="M230 148 H262" class="ln" marker-end="url(#sa4)"/>
+  <path d="M390 136 C410 136 410 38 430 38" class="ln" marker-end="url(#sa4)"/>
+  <path d="M390 144 C410 144 410 100 430 100" class="ln" marker-end="url(#sa4)"/>
+  <path d="M390 152 C410 152 410 162 430 162" class="ln" marker-end="url(#sa4)"/>
+  <path d="M390 160 C410 160 410 224 430 224" class="ln" marker-end="url(#sa4)"/>
+  <path d="M558 100 C574 100 574 138 590 138" class="ln" marker-end="url(#sa4)"/>
+  <path d="M558 162 C574 162 574 152 590 152" class="ln" marker-end="url(#sa4)"/>
+  <path d="M558 224 C574 224 574 166 590 166" class="ln" marker-end="url(#sa4)"/>
+  <text x="196" y="102" style="font-size:11px" class="muted">answered</text>
+  <text x="236" y="140" style="font-size:11px" class="muted">no</text>
+  </g>
+</svg>
+<figcaption>The receptionist only gets calls the office didn't answer, and every path ends with a summary for a person.</figcaption>
+</figure>
+
+<h2>Scope is the product</h2>
+<p>The difference between a receptionist that helps and one that embarrasses the business is mostly in what it's not allowed to do. Write the scope with Dana and Marisol before anyone configures a platform.</p>
+<div class="tbl"><table>
+<thead><tr><th>May</th><th>Must hand to a person</th><th>Must never</th></tr></thead>
+<tbody>
+<tr><td>Say it's an AI assistant, take name, address and problem, book into open slots within the service area, answer questions from the approved list, quote the published service-call fee</td><td>Emergencies (after safety instructions), complaints, billing disputes, anything outside the approved answers, a caller who asks for a person</td><td>Diagnose equipment, quote job prices, promise arrival times outside the schedule, claim to be human, discuss another customer</td></tr>
+</tbody></table></div>
+<div class="note pitfall"><h4>The gas-smell call</h4>
+<p>A caller who smells gas needs safety instructions before anything else: leave the building now, don't switch anything on or off, and call 911 or the gas utility from outside. Then the agent transfers to the on-call technician. Get the exact wording from the client and their utility's published guidance, test it on every change, and never let a booking flow come first. This one script matters more than everything else in the spec.</p></div>
+<div class="sim" data-sim="call-agent" style="--wire:var(--w4)" data-title="Test the receptionist" data-lede="Configure the receptionist, then put six realistic callers through it. Turn safeguards off to see which calls go wrong and how."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>What it costs in 2026</h2>
+<p>Voice platforms price by the minute, and the headline number is rarely the whole bill. In late 2026, Retell AI's bundled pricing ran from about $0.07 to $0.31 per minute depending on the model, voice and telephony chosen. Vapi charges a $0.05 per minute platform fee and passes through speech, model and voice costs, which its own calculator put at about $0.08 to $0.13 per minute in total. Buy-off-the-shelf receptionist products for small businesses usually wrap one of these in a monthly plan.</p>
+<p>For Alder Creek, an average overflow call of three minutes costs somewhere between about $0.25 and $0.90. Against a recovered $420 repair at 45% margin, the usage cost is noise; the setup and testing time is the real cost, and that's where your fee goes.</p>
+
+<h2>The rules that apply</h2>
+<ul>
+  <li><strong>Outbound AI-voice calls are regulated.</strong> In February 2024 the FCC ruled that calls using AI-generated voices are "artificial" voice calls under the Telephone Consumer Protection Act. That doesn't ban them, but outbound AI-voice calls to consumers need prior express consent, and written consent for telemarketing. Inbound calls the customer made are a much safer place to start.</li>
+  <li><strong>Business texting needs registration.</strong> U.S. carriers require businesses that send application-to-person texts from ordinary 10-digit numbers to register through A2P 10DLC, including automated texts that respond to missed calls; unregistered traffic gets blocked. Your texting provider runs the registration, and it asks how people agreed to be texted.</li>
+  <li><strong>Say it's an AI.</strong> Several states require bots to disclose they aren't human in some circumstances, and more laws start in 2027 (Module 9). Disclosing at the start is simple, honest and avoids the question entirely.</li>
+  <li><strong>Recording consent.</strong> Washington requires the consent of everyone on a call to record it. If the platform records or transcribes calls, the greeting must say so.</li>
+</ul>
+
+<h2>The text-back webhook</h2>
+<figure class="code"><figcaption>missed_calls.py: one text per missed call, never at night, never to someone who said stop</figcaption><pre><code class="hl-py">from datetime import datetime
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+app = FastAPI()
+QUIET = range(21, 24), range(0, 8)                 # no texts 9 pm to 8 am; queue for the morning
+
+class MissedCall(BaseModel):
+    call_id: str                                    # the phone system's id: our idempotency key
+    caller: str
+    at: datetime
+
+@app.post("/hooks/missed-call")
+def missed_call(event: MissedCall):
+    if db.seen(event.call_id):                       # webhooks get retried; never text twice
+        return {"status": "duplicate"}
+    db.record(event.call_id)
+    if db.opted_out(event.caller) or db.texted_recently(event.caller, hours=12):
+        return {"status": "skipped"}
+    body = ("Sorry we missed your call to Alder Creek Heating & Air. Reply with what's going on "
+            "and we'll call you back, or book at alder-creek.example/book. Reply STOP to opt out.")
+    if any(event.at.hour in r for r in QUIET):
+        outbox.queue(event.caller, body, send_at="08:00")
+    else:
+        sms.send(event.caller, body)
+    return {"status": "texted"}</code></pre></figure>
+
+<h2>Test before a customer hears it</h2>
+<p>Twenty scripted calls, run on every change to the prompt, the voice or the platform: a routine booking, a no-heat emergency in January, a gas smell, a price question, a caller outside the service area, an upset customer, a caller who asks whether it's a robot, a Spanish speaker, a wrong number, and silence. Each script has an expected outcome. The pilot doesn't go live until all twenty pass, and the gas-smell call passes every time.</p>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Start with a missed-call text-back: a rule, not an agent, nearly free and usually worth it.</li>
+  <li>Use an AI receptionist for overflow and after hours, with a written scope of what it may do, must hand off and must never say.</li>
+  <li>Safety paths come first and are tested on every change; disclose that it's an AI at the start.</li>
+  <li>Outbound AI-voice calls need TCPA consent; business texting needs 10DLC registration; inbound is the safer place to begin.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">Dana wants the receptionist to call back last year's customers to sell maintenance plans. What's the issue?</p>
+<ol><li><button>None; it's her customer list</button></li><li><button>Outbound calls with an AI-generated voice are covered by the TCPA, so they need prior express consent, and written consent for telemarketing</button></li><li><button>AI receptionists can't make outbound calls</button></li><li><button>Only text messages are regulated</button></li></ol>
+<p class="q-why">The FCC's 2024 ruling treats AI voices as artificial voices under the TCPA. Inbound answering is the safer starting point.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">A caller says "I smell gas, can someone come today?" What should the receptionist do first?</p>
+<ol><li><button>Book the first available slot</button></li><li><button>Ask for the furnace model</button></li><li><button>Take a message for Marisol</button></li><li><button>Give the client's approved safety instructions to leave and call from outside, then transfer to the on-call technician</button></li></ol>
+<p class="q-why">Safety before scheduling, in wording agreed with the client, tested on every change.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why does the text-back webhook check <code>call_id</code> before sending?</p>
+<ol><li><button>Webhooks can be delivered more than once, and the caller should get one text per missed call</button></li><li><button>To find the caller's name</button></li><li><button>Carriers require it</button></li><li><button>To decide whether the call was an emergency</button></li></ol>
+<p class="q-why">Treat the call id as an idempotency key so retries don't spam the customer.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w4)"><h2>Exercise: the hardest twenty</h2>
+<p>Write the 20 test-call scripts for a different kind of business you know: a dental office, a plumber or a restaurant. For each, write the caller's opening line, the expected outcome, and what would count as a failure. Mark the three that would do the most damage if they failed.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.fcc.gov/document/fcc-makes-ai-generated-voices-robocalls-illegal">FCC declaratory ruling on AI-generated voices under the TCPA</a> — FCC, February 2024 · <a href="https://www.orrick.com/insights/2024/02/Did-the-FCC-Really-Ban-AI-Generated-Voice-Calls-No-But-Restrictions-Apply">Did the FCC really ban AI-generated voice calls?</a> — Orrick</li>
+  <li><a href="https://support.callrail.com/hc/en-us/articles/17377410737037">Text messaging compliance FAQs</a> — CallRail (10DLC registration for missed-call auto-responses)</li>
+  <li><a href="https://dupple.com/learn/vapi-vs-retell-ai">Vapi vs Retell AI: real cost per minute</a> — Dupple, read against both pricing pages, October 2026</li>
+  <li><a href="https://app.leg.wa.gov/RCW/default.aspx?cite=9.73.030">RCW 9.73.030</a> — Washington's all-party consent rule for recording conversations</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

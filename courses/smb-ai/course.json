@@ -1,0 +1,30 @@
+{
+ "slug": "smb-ai",
+ "title": "Applied AI for Small Business",
+ "short": "SMB AI Course",
+ "kind": "a 3-week course",
+ "subtitle": "A 3-week course on finding, building and running AI that pays for itself in a small business, and on doing it as a consultant",
+ "storage": "smb-course",
+ "hero": "day",
+ "hero_title": "One day at Alder Creek Heating & Air",
+ "weeks": ["Find the value", "Build what pays", "Run it like a practice"],
+ "hero_modules": [
+  ["m0", 1, "7:05 am", "Dana opens her laptop to 31 unread emails and four voicemails.", "The opportunity, and your role"],
+  ["m1", 1, "7:40 am", "You sit beside Marisol at the front desk and start a tally.", "Discovery and the time audit"],
+  ["m2", 1, "9:15 am", "Dana asks the only question that matters: what's it worth?", "Use cases and the ROI case"],
+  ["m3", 1, "10:30 am", "Three subscriptions turn out to do the same job.", "Buy before you build"],
+  ["m4", 2, "12:14 pm", "A no-heat call rings out while everyone is at lunch.", "Speed to lead: calls and missed calls"],
+  ["m5", 2, "1:30 pm", "A quote request has sat in the inbox since Friday.", "Workflows with an AI step"],
+  ["m6", 2, "2:45 pm", "A customer asks the website whether you service ductless heat pumps.", "Answering from the business's own knowledge"],
+  ["m7", 2, "3:40 pm", "Forty receipts, and three invoices more than 30 days overdue.", "Documents and the back office"],
+  ["m8", 2, "4:50 pm", "A one-star review lands, and ChatGPT recommends a competitor.", "Marketing, reviews and AI visibility"],
+  ["m9", 3, "5:20 pm", "A tech asks whether he can paste a customer's details into ChatGPT.", "Risk, privacy and the law"],
+  ["m10", 3, "6:05 pm", "The new tool sits unused on the techs' phones.", "Adoption and measurement"],
+  ["m11", 3, "8:30 pm", "Back home, you write the proposal.", "Running a consulting practice"],
+  ["m12", 3, "Day 30", "The results meeting: what changed, in numbers.", "Capstone: the Alder Creek engagement"]
+ ],
+ "accent": "#B26B00",
+ "time": "3 weeks, one client throughout",
+ "blurb": "Find the work worth automating in a small business, prove what it's worth, build it with the tools they already pay for, keep it legal, get people to use it, and run all of that as a consulting practice. Researched against 2026 data, prices and law.",
+ "motif": "<svg viewBox=\"0 0 120 64\"><line x1=\"8\" y1=\"4\" x2=\"8\" y2=\"60\" stroke=\"#9AA3AD\" stroke-width=\"2\"/><circle cx=\"8\" cy=\"8\" r=\"4\" fill=\"#B26B00\"/><rect x=\"18\" y=\"5\" width=\"64\" height=\"6\" rx=\"3\" fill=\"#B26B00\" opacity=\".55\"/><circle cx=\"8\" cy=\"22\" r=\"4\" fill=\"#B26B00\"/><rect x=\"18\" y=\"19\" width=\"88\" height=\"6\" rx=\"3\" fill=\"#B26B00\" opacity=\".55\"/><circle cx=\"8\" cy=\"36\" r=\"4\" fill=\"#2F7D6B\"/><rect x=\"18\" y=\"33\" width=\"74\" height=\"6\" rx=\"3\" fill=\"#2F7D6B\" opacity=\".55\"/><circle cx=\"8\" cy=\"50\" r=\"4\" fill=\"#4A4E9C\"/><rect x=\"18\" y=\"47\" width=\"56\" height=\"6\" rx=\"3\" fill=\"#4A4E9C\" opacity=\".55\"/></svg>"
+}

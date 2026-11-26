@@ -1,0 +1,115 @@
+
+<section class="module" id="m7" data-title="Documents and the back office" data-wire="var(--w7)" data-group="Week 2: Build what pays">
+<div class="wire-band" style="--wire:var(--w7)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 2 · Day 4 · Module 7 of 12</p>
+  <h1>Documents and the back office</h1>
+  <p class="lede">Receipts, supplier invoices, permits, warranty registrations and the accounts receivable report are where office hours quietly disappear. Models now read documents well, but "well" isn't "always", and these documents end up in the books. This module builds extraction you can trust because ordinary checks catch the mistakes, sets the line between what flows straight through and what a person reviews, and drafts collection reminders without letting a bot lean on a customer.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w7)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Extract fields from receipts and invoices, and validate them with checks that need no AI.</li>
+    <li>Set the threshold between straight-through processing and human review from the cost of errors.</li>
+    <li>Draft collection reminders by how overdue an invoice is, with the right exclusions.</li>
+    <li>Know what accounting software already does before building any of it.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w7)">
+  <h2>Build: receipts in, reminders out</h2>
+  <ol>
+    <li>Collect 30 sample receipts and supplier invoices (photos and PDFs). Extract each into a <code>Receipt</code> with a vision-capable model.</li>
+    <li>Write <code>checks.py</code>: totals add up, the date is plausible, the vendor is known, and it isn't a duplicate. Anything that fails goes to a review queue.</li>
+    <li>Export the passed receipts as a CSV your accounting software can import, and measure how many went straight through.</li>
+    <li>From an AR aging export, draft reminders by days overdue, skipping disputed invoices and payment plans, for a person to send.</li>
+  </ol>
+  <p class="cost">Cost: about a cent or less per document on a small vision model.</p>
+</div>
+
+<h2>Configure first</h2>
+<p>Before writing extraction code, check what the client's accounting software does. QuickBooks Online's AI agents categorize bank transactions, flag anomalies, match receipts and chase overdue invoices. Many field-service platforms read supplier invoices too. Your job may be switching these on, setting the rules, and training Marisol, with custom code only for the documents the software doesn't handle, such as manufacturer warranty registrations.</p>
+
+<h2>Extraction, then checks</h2>
+<figure class="code"><figcaption>receipts.py and checks.py</figcaption><pre><code class="hl-py">from datetime import date, timedelta
+from pydantic import BaseModel
+
+class Line(BaseModel):
+    description: str
+    amount: float
+
+class Receipt(BaseModel):
+    vendor: str
+    date: date
+    lines: list[Line]
+    subtotal: float
+    tax: float
+    total: float
+    category: str               # a suggestion; the bookkeeper's rules decide
+
+def checks(r: Receipt, known_vendors: set[str], seen: set[tuple]) -> list[str]:
+    problems = []
+    if abs(sum(l.amount for l in r.lines) - r.subtotal) > 0.02:
+        problems.append("lines don't add up to the subtotal")
+    if abs(r.subtotal + r.tax - r.total) > 0.02:
+        problems.append("subtotal plus tax isn't the total")
+    if not (date.today() - timedelta(days=120) <= r.date <= date.today()):
+        problems.append("date outside the last 120 days")
+    if r.vendor.lower() not in known_vendors:
+        problems.append("new vendor")
+    if (r.vendor.lower(), r.date, r.total) in seen:
+        problems.append("possible duplicate")
+    return problems             # empty: straight through; otherwise: review queue</code></pre></figure>
+<p>Arithmetic catches most extraction errors: a misread digit almost never leaves the totals consistent. Don't rely on a model's own statement of its confidence; models are often confident and wrong. Use the checks as your confidence signal, and audit a random sample of the receipts that passed each month.</p>
+
+<h2>Straight through or reviewed?</h2>
+<p>Every rule you add sends more documents to review: safer, but slower. The right line depends on what an error costs. A $40 fuel receipt in the wrong category costs a few minutes at tax time. A $9,000 equipment invoice entered twice costs real money. Set the threshold by amount and document type, not one setting for everything.</p>
+<div class="sim" data-sim="doc-extraction" style="--wire:var(--w7)" data-title="Where to draw the review line" data-lede="Set the monthly volume and the amount above which a person always reviews. Watch the review hours, the errors that get through, and what they cost."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Collections: drafts, not a bot</h2>
+<p>Late payment is a cash-flow problem most small businesses share: Intuit's 2026 late-payments report found 59% of small businesses had invoices overdue by at least 30 days, up from 47% a year earlier. Reminders work, and they're tedious to write, which makes them a good assist task.</p>
+<div class="tbl"><table>
+<thead><tr><th>Days overdue</th><th>Draft</th><th>Who sends</th></tr></thead>
+<tbody>
+<tr><td>1 to 14</td><td>A friendly reminder with the invoice and a pay link</td><td>Automatic after the owner approves the template</td></tr>
+<tr><td>15 to 45</td><td>A firmer note that names the amount and asks for a date</td><td>Marisol, after a glance</td></tr>
+<tr><td>Over 45</td><td>A short note asking for a call</td><td>Dana, by phone</td></tr>
+<tr><td>Disputed, on a payment plan, or a long-standing customer Dana flags</td><td>No automated messages</td><td>Dana</td></tr>
+</tbody></table></div>
+<div class="note pitfall"><h4>Tone is a business decision</h4>
+<p>A model drafting a reminder can drift into threats ("further action", "collections") the owner would never send. Fix the wording of each stage in a template the owner approves, and let the model fill in names, amounts and dates. Never let it improvise consequences.</p></div>
+<div class="note field"><h4>From the field</h4>
+<p>Bring the client's bookkeeper or accountant in early. They know which categories matter at tax time, they'll catch problems with the import, and they're a common source of referrals once they've seen your work.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Check what the accounting and field-service software already does before building extraction.</li>
+  <li>Let a model read the document; let arithmetic and simple rules decide whether to trust it.</li>
+  <li>Set the review threshold by what an error costs, by amount and document type, and audit a sample of what passes.</li>
+  <li>Collection reminders are drafts from approved templates, staged by days overdue, with disputes and payment plans excluded.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">What's the most reliable signal that an extracted receipt is wrong?</p>
+<ol><li><button>The model says its confidence is low</button></li><li><button>The receipt is from a new month</button></li><li><button>The extracted lines, subtotal, tax and total don't add up</button></li><li><button>The vendor name is long</button></li></ol>
+<p class="q-why">A misread number almost always breaks the arithmetic. Model self-confidence is a weak signal.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Which receipts should always get a person's review, even when the checks pass?</p>
+<ol><li><button>Large amounts and document types where an error is expensive, such as equipment invoices</button></li><li><button>All fuel receipts</button></li><li><button>Receipts from known vendors</button></li><li><button>None; that's the point of automation</button></li></ol>
+<p class="q-why">Set the line by the cost of an error, not one rule for everything.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">An invoice is 60 days overdue and the customer is disputing the charge. What should the workflow do?</p>
+<ol><li><button>Send the firmest template</button></li><li><button>Have the model write a custom message about consequences</button></li><li><button>Send the friendly reminder again</button></li><li><button>Send nothing automatically; it goes to the owner</button></li></ol>
+<p class="q-why">Disputes and payment plans are excluded from automated messages.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w7)"><h2>Exercise: thirty of your own</h2>
+<p>Photograph 30 of your own receipts. Run them through an extractor, apply the four checks, and count how many pass straight through, how many get flagged, and how many of the passed ones are actually wrong when you check by hand. That last number is the one to show a client.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://smallbiztrends.com/intuit-launches-ai-driven-platform-uniting-businesses-and-accountants/">Intuit expands AI across QuickBooks</a> — Small Business Trends, October 2026, citing the 2026 QuickBooks Small Business Late Payments Report</li>
+  <li><a href="https://quickbooks.intuit.com/r/product-update/intuit-intelligence-ai-business-tax-2026/">Intuit Intelligence and QuickBooks AI agents</a> — Intuit</li>
+  <li><a href="https://platform.openai.com/docs/guides/images-vision">Images and vision</a> — OpenAI documentation</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

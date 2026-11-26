@@ -88,7 +88,22 @@ def hero_queue(cfg):
     return '<div class="queue" aria-label="Course map as a work queue: select a card to open that module.">' + "".join(cols) + '</div>'
 
 
-HEROES = {"loom": hero_loom, "tokens": hero_tokens, "trace": hero_trace, "queue": hero_queue}
+def hero_day(cfg):
+    """Applied AI for Small Business: the course as one working day at the client, a timeline entry per module."""
+    rows, week = [], None
+    for i, (mid, w, time, event, title) in enumerate(cfg["hero_modules"]):
+        if w != week:
+            week = w
+            rows.append(f'<li class="day-wk" style="--wc:var(--wk{w})" aria-hidden="true"><span>Week {w}: {htmlmod.escape(cfg["weeks"][w - 1])}</span></li>')
+        rows.append(f'<li><a class="day-row" href="#{mid}" data-mod="{mid}" style="--wc:var(--wk{w});--i:{i}">'
+                    f'<span class="day-t">{htmlmod.escape(time)}</span><span class="day-dot" aria-hidden="true"></span>'
+                    f'<span class="day-e"><em>{htmlmod.escape(event)}</em><b><i>Module {mid[1:]}:</i> {htmlmod.escape(title)}</b></span></a></li>')
+    return (f'<div class="day" aria-label="Course map as one working day at the client: select an entry to open that module.">'
+            f'<p class="day-head"><b>{htmlmod.escape(cfg["hero_title"])}</b><span>each entry is a module</span></p>'
+            f'<ol>{"".join(rows)}</ol></div>')
+
+
+HEROES = {"loom": hero_loom, "tokens": hero_tokens, "trace": hero_trace, "queue": hero_queue, "day": hero_day}
 
 
 # ---------------------------------------------------------------- charts
@@ -483,7 +498,7 @@ def build_review(courses):
 
 if __name__ == "__main__":
     folders = sorted(p for p in (ROOT / "courses").iterdir() if (p / "course.json").exists())
-    order = {"llm-engineering": 0, "agents": 1, "harness-engineering": 2, "ai-fde": 3}
+    order = {"llm-engineering": 0, "agents": 1, "harness-engineering": 2, "ai-fde": 3, "smb-ai": 4}
     folders.sort(key=lambda p: order.get(p.name, 9))
     print("Building courses:")
     built = [build_course(f) for f in folders]

@@ -1,0 +1,118 @@
+
+<section class="module" id="m8" data-title="Marketing, reviews and AI visibility" data-wire="var(--w8)" data-group="Week 2: Build what pays">
+<div class="wire-band" style="--wire:var(--w8)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 2 · Day 5 · Module 8 of 12</p>
+  <h1>Marketing, reviews and AI visibility</h1>
+  <p class="lede">Customers now ask AI assistants which local company to call, and the answers are thin, shifting and drawn from a handful of sources. Meanwhile AI makes it trivial to produce content nobody needed and reviews nobody wrote, and the second is now illegal. This module covers the honest version: content made from the owner's real expertise, a steady flow of genuine reviews with thoughtful replies, and AI visibility measured properly instead of promised.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w8)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Turn the owner's knowledge into useful content without inventing anything.</li>
+    <li>Run review requests and replies within the FTC's rule on fake reviews.</li>
+    <li>Explain what 2026 studies show about how AI assistants recommend local businesses.</li>
+    <li>Measure AI visibility with repeated prompts, and improve the fundamentals that feed it.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w8)">
+  <h2>Build: content, reviews and a visibility baseline</h2>
+  <ol>
+    <li>Record Jerome describing three real jobs in two minutes each; turn each into a short article answering a question customers ask, and have him check it.</li>
+    <li>Set up a review request that goes to every customer after a completed job, and a reply drafter that Dana approves.</li>
+    <li>Write <code>visibility.py</code>: 20 prompts a customer might ask, each run 5 times on each assistant you can reach, recording whether Alder Creek is mentioned and who is.</li>
+    <li>Audit the listings the assistants draw on (Google Business Profile, Yelp, Apple Business Connect) and fix what's wrong or missing.</li>
+  </ol>
+  <p class="cost">Cost: cents for drafting; a few dollars of API calls for each visibility run.</p>
+</div>
+
+<h2>Content from what the owner knows</h2>
+<p>A model can write a thousand generic words about furnace maintenance. Nobody needs them, and they don't distinguish Alder Creek from anyone else. What works is the reverse: the owner or a technician talks for two minutes about a real job ("the heat pump that kept icing up in Battle Ground"), and the model turns that into a clear article answering the question a customer would ask. The expertise is theirs; the model saves the writing time. The technician checks every fact before it's published.</p>
+<div class="note pitfall"><h4>Never invent a customer</h4>
+<p>No made-up testimonials, case studies with fictional customers, or "real customer" quotes the model wrote. They're deceptive, and for reviews and testimonials they're now explicitly banned.</p></div>
+
+<h2>Reviews, within the rules</h2>
+<p>The FTC's rule on consumer reviews and testimonials took effect in October 2024. It bans fake reviews and testimonials, including ones written by AI and attributed to people who don't exist or didn't use the business, buying reviews, undisclosed reviews from insiders, and suppressing honest negative reviews through threats or intimidation. The FTC can seek civil penalties against knowing violators of up to $51,744 per violation, the figure set when the rule was announced and adjusted for inflation since.</p>
+<div class="tbl"><table>
+<thead><tr><th>Do</th><th>Don't</th></tr></thead>
+<tbody>
+<tr><td>Ask every customer after a completed job, by text or email, with a direct link</td><td>Ask only the customers you expect to be happy, or offer anything in exchange for a positive review</td></tr>
+<tr><td>Draft replies to every review with AI; the owner edits and posts</td><td>Post AI-written reviews, or have staff review the business without saying who they are</td></tr>
+<tr><td>Reply to a bad review calmly and take it offline</td><td>Confirm private details in a reply ("your water heater install on the 3rd"), especially for health businesses</td></tr>
+</tbody></table></div>
+<p>Platform rules go further than the FTC. Google's review policy prohibits "discouraging or prohibiting negative reviews, or selectively soliciting positive reviews," so the common trick of sending happy customers to Google and unhappy ones to a private form is out. Yelp goes further still and asks businesses not to solicit reviews at all. Point review requests at Google, keep the Yelp listing accurate, and read the current policies of every platform the client depends on.</p>
+
+<h2>How AI assistants recommend local businesses</h2>
+<p>This channel grew fast and is still poorly understood. What the 2026 studies found:</p>
+<ul>
+  <li><strong>Customers use it.</strong> In BrightLocal's 2026 Local Consumer Review Survey, 45% of consumers said they'd used an AI tool such as ChatGPT to find a local business, up from 6% a year earlier, though most still cross-check a recommendation before contacting the business.</li>
+  <li><strong>Few businesses appear.</strong> SOCi's 2026 Local Visibility Index, covering more than 350,000 locations, found ChatGPT recommended about 1.2% of them, Gemini about 11% and Perplexity about 7.4%, and that ranking well in traditional local search didn't reliably carry over.</li>
+  <li><strong>Answers are unstable.</strong> In BrightLocal's study of 200,000 localized searches, only 20% to 33% of businesses overlapped between repeated runs of the same prompt. One check tells you almost nothing.</li>
+  <li><strong>Sources differ by assistant.</strong> Google's AI Overviews and AI Mode lean on Google Business Profile. For ChatGPT, Yelp appeared as a source in about 80% of local answers in the same research.</li>
+  <li><strong>Details are often wrong.</strong> SOCi found business details about 68% accurate on ChatGPT and Perplexity, against Gemini's 100%, which is grounded in Google Maps.</li>
+</ul>
+<div class="sim" data-sim="ai-visibility" style="--wire:var(--w8)" data-title="One check proves nothing" data-lede="Ask three simulated assistants the same local question many times. Then fix the fundamentals one by one and see how each assistant responds, given what it draws on."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>What you can actually improve</h2>
+<ol>
+  <li><strong>Listings</strong>: a complete, accurate Google Business Profile, plus Yelp, Apple Business Connect and the industry directories that matter locally, all with the same name, address, phone, hours and service list.</li>
+  <li><strong>Reviews</strong>: a steady flow of recent, genuine reviews with replies.</li>
+  <li><strong>The website</strong>: a page for each service and each area served, in plain language, answering the questions customers ask, with the facts from the knowledge pack.</li>
+  <li><strong>Accuracy</strong>: correct wrong details wherever an assistant is drawing them from.</li>
+</ol>
+<figure class="code"><figcaption>visibility.py: mention rates, not anecdotes</figcaption><pre><code class="hl-py">import csv, datetime
+
+PROMPTS = ["best heating and air company in Vancouver WA",
+           "who can fix a heat pump in Clark County today",
+           "furnace replacement company near Battle Ground WA"]          # 20 in practice, in customers' words
+RUNS = 5
+
+def mentioned(answer: str) -> bool:
+    return "alder creek" in answer.lower()
+
+with open(f"visibility-{datetime.date.today()}.csv", "w", newline="") as f:
+    out = csv.writer(f)
+    out.writerow(["engine", "prompt", "run", "mentioned", "answer"])
+    for engine in ENGINES:                     # adapters for the assistants' APIs with web search on
+        for prompt in PROMPTS:
+            for run in range(RUNS):
+                text = engine.ask(prompt)
+                out.writerow([engine.name, prompt, run, mentioned(text), text])
+# Report the mention rate per engine and prompt, month over month. Never a single screenshot.</code></pre></figure>
+<div class="note principle"><h4>Promise the work, not the ranking</h4>
+<p>Nobody controls what an assistant recommends, and the answers change between runs. Sell the fundamentals and the measurement: "we'll fix your listings, build the review flow and the service pages, and report your mention rate monthly." Promising "you'll be ChatGPT's top pick" is the kind of claim Module 0 warned about.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Make content from the owner's real experience; never invent customers, quotes or reviews.</li>
+  <li>The FTC rule bans fake and AI-written reviews, bought reviews and suppression; ask every customer, and draft replies for the owner to post.</li>
+  <li>AI assistants recommend few local businesses, inconsistently, from sources that differ by assistant.</li>
+  <li>Measure mention rates over many runs, improve listings, reviews and service pages, and promise the work, not a ranking.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">Dana asks you to have AI write a dozen five-star reviews "based on real jobs" to post under customers' first names. What do you say?</p>
+<ol><li><button>Fine, if the jobs were real</button></li><li><button>No: reviews attributed to people who didn't write them are fake reviews under the FTC's rule, with civil penalties; ask real customers instead</button></li><li><button>Fine, if they're posted slowly</button></li><li><button>Only on Yelp</button></li></ol>
+<p class="q-why">AI-written reviews presented as customers' own are exactly what the rule bans.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">You ask ChatGPT for "best HVAC company in Vancouver WA" once and Alder Creek isn't mentioned. What can you conclude?</p>
+<ol><li><button>Alder Creek is invisible to AI</button></li><li><button>Their Google ranking must be poor</button></li><li><button>Very little: repeated runs of the same prompt overlap only partly, so you need many runs across prompts to estimate a mention rate</button></li><li><button>ChatGPT is broken</button></li></ol>
+<p class="q-why">Answers vary run to run. Measure rates, not single answers.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Which fix most directly helps Google's AI Overviews and AI Mode?</p>
+<ol><li><button>A complete, accurate Google Business Profile with recent reviews</button></li><li><button>A longer website homepage</button></li><li><button>Posting on more social networks</button></li><li><button>Buying ads in ChatGPT</button></li></ol>
+<p class="q-why">Research found Google Business Profile is the main source for Google's own AI surfaces.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w8)"><h2>Exercise: a real baseline</h2>
+<p>Pick a local business category in your area. Write ten prompts a customer would type, run each five times in two assistants, and record which businesses are mentioned. Compare the list with the Google Maps top three for the same searches, and write down what the frequently mentioned businesses have in common.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials">FTC announces final rule banning fake reviews and testimonials</a> — FTC, August 2024</li>
+  <li><a href="https://www.brightlocal.com/research/local-ai-visibility-study/">Local AI visibility study</a> and <a href="https://www.brightlocal.com/resources/ai-directory-sources/">AI directory sources</a> — BrightLocal, 2026</li>
+  <li><a href="https://searchengineland.com/ai-local-visibility-report-2026-468085">SOCi 2026 Local Visibility Index</a> — Search Engine Land · <a href="https://news.designrush.com/ai-local-business-discovery-website-strategy">AI tools now drive almost half of local business discovery</a> — on BrightLocal's 2026 consumer survey</li>
+  <li><a href="https://searchengineland.com/google-review-guidelines-say-discouraging-negative-or-selectively-soliciting-positive-reviews-is-not-allowed-388541">Google review guidelines on selectively soliciting positive reviews</a> — Search Engine Land · <a href="https://searchengineland.com/yelp-increasingly-cracking-review-solicitation-across-internet-286290">Yelp cracking down on review solicitation</a> — Search Engine Land, on Yelp's "don't ask for reviews" policy</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

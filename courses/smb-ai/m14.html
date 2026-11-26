@@ -1,0 +1,127 @@
+
+<section class="module" id="cheatsheet" data-title="Cheat sheet" data-wire="var(--w0)" data-group="Reference">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head"><p class="mod-num">Reference</p><h1>Cheat sheet</h1>
+<p class="lede">The checklists and formulas you'll reach for on every engagement.</p></header>
+
+<h2>Discovery questions</h2>
+<ul>
+  <li>Walk me through yesterday from the first call to locking up.</li>
+  <li>What do you do every week that you hate? What happens when it doesn't get done?</li>
+  <li>Where do customers fall through the cracks?</li>
+  <li>Which tools do you pay for, and which do you use?</li>
+  <li>What should never be automated here?</li>
+</ul>
+
+<h2>Triage</h2>
+<div class="tbl"><table>
+<thead><tr><th>Call</th><th>When</th></tr></thead>
+<tbody>
+<tr><td><span class="tri auto">Automate</span></td><td>Rules-based, frequent, low risk, data available</td></tr>
+<tr><td><span class="tri assist">Assist</span></td><td>Language or judgment involved, or it touches money, promises or safety: the system drafts, a person decides</td></tr>
+<tr><td><span class="tri leave">Leave alone</span></td><td>Rare, relationship work, or expert judgment</td></tr>
+</tbody></table></div>
+
+<h2>Revenue recovered</h2>
+<figure class="code"><figcaption>Module 2</figcaption><pre><code class="hl-py">monthly_value = (missed_per_week * new_work_share * reached_share * (1 - would_call_back)
+                 * booking_rate * 4.33) * avg_ticket * gross_margin
+payback_weeks = setup_cost / (monthly_value - monthly_cost) * 4.33     # report the low case first</code></pre></figure>
+
+<h2>The ladder</h2>
+<p>Configure what they pay for → buy a proven tool → connect with an automation platform → build only the glue. Every account in the client's name.</p>
+
+<h2>A workflow that's safe to leave running</h2>
+<p>Trigger → extract (model, into a schema) → check (code) → decide (code and data) → approve (a person) → act → log. Idempotent on message id, retried then parked, alerting on failure and on silence.</p>
+
+<h2>A grounded assistant</h2>
+<figure class="code"><figcaption>Module 6</figcaption><pre><code class="hl-py">SYSTEM = """You are an AI assistant for {business}, and say so if asked.
+Answer only from the knowledge pack. Never state a price, discount, warranty or policy that isn't in it.
+If the pack doesn't answer the question, say you're not sure and offer a callback.
+Emergencies (gas smell, CO alarm): give the pack's emergency instructions first."""</code></pre></figure>
+
+<h2>Risk review: the questions</h2>
+<ul>
+  <li>Who does it talk to, and does it say it's an AI?</li>
+  <li>What data does it touch? Health, payment, children's?</li>
+  <li>Where does the data go, is it used for training, and is there a BAA or data agreement where needed?</li>
+  <li>Can it spend, promise, send, call out or record? Who approves?</li>
+  <li>Outbound AI voice (TCPA consent)? Automated texts (10DLC)? Reviews (FTC rule)?</li>
+  <li>What would the lawyer want to see?</li>
+</ul>
+
+<h2>Five numbers</h2>
+<p>Usage first, then outcomes, each beside its baseline: drafts approved within a day; missed calls reached within 15 minutes; median quote turnaround; receipts straight through; hours on changed tasks.</p>
+
+<h2>Monthly upkeep</h2>
+<p>Run the test sets; review declined questions; update the knowledge pack and price list; check costs against budget; check every workflow's last run; retest after any vendor or model change.</p>
+<div class="mod-foot"></div>
+</section>
+
+<section class="module" id="glossary" data-title="Glossary" data-wire="var(--w0)" data-group="Reference">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head"><p class="mod-num">Reference</p><h1>Glossary</h1></header>
+<dl class="gloss">
+  <dt>A2P 10DLC</dt><dd>The U.S. carrier system for registering business text messages sent from ordinary 10-digit numbers.</dd>
+  <dt>Acceptable-use policy</dt><dd>A short document saying which AI tools staff may use, for what, and what must never be pasted into them.</dd>
+  <dt>AI visibility</dt><dd>How often AI assistants mention or recommend a business for the questions its customers ask.</dd>
+  <dt>Assessment</dt><dd>A fixed-fee first engagement: discovery, baseline, ranked opportunities, ROI cases and a proposal.</dd>
+  <dt>Assist</dt><dd>A design where the system drafts and a person decides before anything goes out.</dd>
+  <dt>Baseline</dt><dd>Measurements taken before a change, so the result can be compared honestly afterwards.</dd>
+  <dt>Business associate agreement (BAA)</dt><dd>The HIPAA contract required before a vendor handles protected health information for a health care provider.</dd>
+  <dt>Care plan</dt><dd>A monthly retainer for upkeep, support and small improvements after launch.</dd>
+  <dt>Champion</dt><dd>A staff member who owns a new system day to day and helps colleagues adopt it.</dd>
+  <dt>Earned autonomy</dt><dd>Letting one category of work run without approval only after the record shows it rarely needs edits.</dd>
+  <dt>Gross margin</dt><dd>Revenue minus the direct cost of delivering it; the value of a recovered job to the business.</dd>
+  <dt>Grounding</dt><dd>Making an assistant answer only from supplied material, and decline when the material doesn't cover a question.</dd>
+  <dt>Idempotent</dt><dd>Safe to repeat: running it twice has the same effect as once, so retries don't send duplicates.</dd>
+  <dt>Knowledge pack</dt><dd>The business's own answers, written down in one document with an owner and a review date.</dd>
+  <dt>My Health My Data Act</dt><dd>Washington's law protecting consumer health data outside HIPAA, including at small businesses.</dd>
+  <dt>Payback period</dt><dd>How long until the value from a solution covers its setup cost.</dd>
+  <dt>Review gating</dt><dd>Asking only happy customers for public reviews; prohibited by Google's review policy.</dd>
+  <dt>Shadow AI</dt><dd>Staff using AI tools the business hasn't approved, often on personal accounts.</dd>
+  <dt>Speed to lead</dt><dd>How quickly a business responds to a new inquiry.</dd>
+  <dt>TCPA</dt><dd>The Telephone Consumer Protection Act; since 2024 its rules on artificial voices cover AI-generated voices in outbound calls.</dd>
+  <dt>Text-back</dt><dd>An automatic text to a caller whose call wasn't answered.</dd>
+</dl>
+<div class="mod-foot"></div>
+</section>
+
+<section class="module" id="sources" data-title="Sources and further reading" data-wire="var(--w0)" data-group="Reference">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head"><p class="mod-num">Reference</p><h1>Sources and further reading</h1>
+<p class="lede">Researched and written in November 2026. Vendor sources are labeled as such. Prices and state laws change often; check before you rely on any of them with a client.</p></header>
+<h2>Adoption and the market</h2>
+<ul class="sources">
+  <li><a href="https://census.gov/library/stories/2026/05/ai-use-businesses.html">AI use by businesses</a> and <a href="https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-25.html">the microstructure of AI diffusion</a> — U.S. Census Bureau, 2026</li>
+  <li><a href="https://www.goldmansachs.com/pressroom/press-releases/2026/small-businesses-embrace-ai-but-need-training-and-support-to-fully-harness-it">Goldman Sachs 10,000 Small Businesses Voices survey</a>, 2026</li>
+  <li><a href="https://www.intuit.com/blog/global-stories/ai-impact-report/">2026 AI Impact Report</a> — Intuit QuickBooks · <a href="https://www.jpmorganchase.com/institute/all-topics/business-growth-and-entrepreneurship/understanding-ai-use-by-small-businesses">Understanding AI use by small businesses</a> — JPMorganChase Institute</li>
+  <li><a href="https://www.frbsf.org/research-and-insights/publications/community-development-research-briefs/2026/07/ai-adoption-in-small-businesses-2024-sbcs/">AI adoption among small businesses</a> — Federal Reserve Bank of San Francisco, 2026</li>
+</ul>
+<h2>Products and pricing</h2>
+<ul class="sources">
+  <li><a href="https://techcommunity.microsoft.com/t5/microsoft-365-copilot-blog/introducing-microsoft-365-copilot-business-empowering-small-and/ba-p/4469700">Microsoft 365 Copilot Business</a> · <a href="https://support.google.com/a/answer/15400543">Google Workspace AI features and pricing</a> · <a href="https://www.anthropic.com/news/claude-for-small-business">Claude for Small Business</a> · <a href="https://quickbooks.intuit.com/r/product-update/intuit-intelligence-ai-business-tax-2026/">QuickBooks AI agents</a></li>
+  <li><a href="https://openai.com/business-data/">OpenAI business data privacy</a></li>
+  <li><a href="https://devtoollab.com/blog/n8n-vs-zapier-vs-make">n8n vs Zapier vs Make, October 2026</a> · <a href="https://dupple.com/learn/vapi-vs-retell-ai">Vapi vs Retell AI per-minute costs, October 2026</a></li>
+</ul>
+<h2>Law and policy</h2>
+<ul class="sources">
+  <li><a href="https://www.fcc.gov/document/fcc-makes-ai-generated-voices-robocalls-illegal">FCC ruling on AI-generated voices</a>, 2024 · <a href="https://support.callrail.com/hc/en-us/articles/17377410737037">10DLC texting registration</a></li>
+  <li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials">FTC rule on fake reviews and testimonials</a>, 2024 · <a href="https://www.ftc.gov/news-events/news/press-releases/2024/09/ftc-announces-crackdown-deceptive-ai-claims-schemes">Operation AI Comply</a>, 2024</li>
+  <li><a href="https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/">Moffatt v. Air Canada</a> — American Bar Association</li>
+  <li><a href="https://atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy">Washington My Health My Data Act</a> · <a href="https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/Session%20Laws/House/2225-S.SL.htm">Washington ESHB 2225</a> · <a href="https://app.leg.wa.gov/RCW/default.aspx?cite=9.73.030">RCW 9.73.030</a></li>
+  <li><a href="https://www.vaquill.ai/blog/ai-chatbot-and-ai-disclosure-laws-by-state">AI chatbot disclosure laws by state, October 2026</a></li>
+</ul>
+<h2>Local search and reviews</h2>
+<ul class="sources">
+  <li><a href="https://www.brightlocal.com/research/local-ai-visibility-study/">BrightLocal local AI visibility study</a> · <a href="https://searchengineland.com/ai-local-visibility-report-2026-468085">SOCi 2026 Local Visibility Index</a></li>
+</ul>
+<h2>Security</h2>
+<ul class="sources">
+  <li><a href="https://www.secureworld.io/industry-news/ai-enabled-fraud-topped-893m-fbi">AI-enabled fraud in the FBI's 2025 Internet Crime Report</a> · <a href="https://ic3.gov/PSA/2025/PSA250515">FBI IC3 public service announcement on AI voice messages</a></li>
+</ul>
+<h2>Companion courses</h2>
+<ul class="sources">
+  <li><a href="../llm-engineering/">LLM Engineering</a> · <a href="../agents/">Agentic AI</a> · <a href="../harness-engineering/">Harness Engineering</a> · <a href="../ai-fde/">AI Forward Deployed Engineer</a></li>
+</ul>
+<div class="mod-foot"></div>
+</section>

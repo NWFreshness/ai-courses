@@ -1,0 +1,113 @@
+
+<section class="module" id="m9" data-title="Risk, privacy and the law" data-wire="var(--w9)" data-group="Week 3: Run it like a practice">
+<div class="wire-band" style="--wire:var(--w9)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 3 · Day 1 · Module 9 of 12</p>
+  <h1>Risk, privacy and the law</h1>
+  <p class="lede">A small business has no compliance department, which makes you the person most likely to notice that a plan touches health data, an outbound call rule or a fake-review ban. You're not their lawyer, and you should say so. But you should know the handful of rules that come up again and again, run a short risk review on every project, write the one-page AI policy, and help the owner defend against the fraud AI has made cheaper.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w9)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Run a risk review that flags the rules a small-business AI project is most likely to touch.</li>
+    <li>Explain business-plan data handling, HIPAA business associate agreements and Washington's My Health My Data Act.</li>
+    <li>Describe which chatbot disclosure laws were in force in late 2026 and which start in 2027.</li>
+    <li>Write a one-page acceptable-use policy and a payment-verification rule against voice-cloning fraud.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w9)">
+  <h2>Build: the risk register and the policy</h2>
+  <ol>
+    <li>For each Alder Creek solution, fill in a risk register: the data it touches, who it talks to, what it can do, which rules apply, and the control for each risk.</li>
+    <li>Repeat it for Riverbend Family Dental's proposed AI receptionist, and note everything that changes.</li>
+    <li>Write Alder Creek's one-page AI acceptable-use policy.</li>
+    <li>Write the payment-verification rule and a five-minute staff briefing on AI-enabled fraud.</li>
+  </ol>
+  <p class="cost">Cost: nothing, plus the client's lawyer's time for anything the register flags red.</p>
+</div>
+
+<div class="note pitfall"><h4>Not legal advice, and say so</h4>
+<p>This module tells you what to look for. Whether a particular deployment complies is for the client's lawyer, and the rules below were changing every few months in 2026. Your risk register is a list of questions for counsel, not answers.</p></div>
+
+<h2>The rules that come up most</h2>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>When it applies</th><th>What it requires, in short</th></tr></thead>
+<tbody>
+<tr><td>FTC Act, Operation AI Comply</td><td>Any claim about what AI does, including in your own marketing</td><td>Claims must be truthful and substantiated</td></tr>
+<tr><td>FTC rule on reviews and testimonials</td><td>Reviews, testimonials, review requests</td><td>No fake or AI-written reviews, no buying them, no suppressing honest ones (Module 8)</td></tr>
+<tr><td>TCPA and the FCC's 2024 ruling</td><td>Outbound calls using AI-generated voices</td><td>Prior express consent; written consent for telemarketing (Module 4)</td></tr>
+<tr><td>A2P 10DLC</td><td>Automated business texts from 10-digit numbers</td><td>Registration through the texting provider, with a consent basis (Module 4)</td></tr>
+<tr><td>Washington's all-party consent law</td><td>Recording or transcribing calls</td><td>Announce the recording so every party consents</td></tr>
+<tr><td>HIPAA</td><td>Health care providers and their vendors handling patient information</td><td>A business associate agreement with every vendor that handles it</td></tr>
+<tr><td>Washington My Health My Data Act</td><td>Consumer health data outside HIPAA</td><td>Consent to collect and share, a health data privacy policy, consumer rights</td></tr>
+<tr><td>State chatbot disclosure laws</td><td>Bots talking to customers in those states</td><td>Disclose that it's AI in the circumstances each law sets</td></tr>
+</tbody></table></div>
+
+<h2>Where the data goes</h2>
+<p>The first question of any risk review is where the client's data goes and what the vendor may do with it. Business plans from the major AI vendors exclude business data from training by default; consumer plans may not. Beyond training, ask how long data is kept, where, who at the vendor can see it, which subprocessors handle it, whether you can export and delete it, and whether the vendor will sign the agreements the client's industry needs.</p>
+<h3>Riverbend Family Dental</h3>
+<p>Riverbend wants the same after-hours receptionist as Alder Creek. Everything changes the moment a caller says "my crown came off and it hurts." A dental practice is a HIPAA covered entity, and a vendor that creates, receives, maintains or transmits protected health information on its behalf is a business associate, which requires a business associate agreement before any patient information reaches it. That applies to the receptionist platform and, through it, to the model provider and the texting service. If a vendor won't sign one, it can only handle front-desk work with no patient information: hours, directions, insurance plans accepted, and a request for a callback.</p>
+<h3>Washington's My Health My Data Act</h3>
+<p>Health data doesn't stop at HIPAA. Washington's My Health My Data Act, the first law of its kind, protects consumer health data that falls outside HIPAA, and it applies to small businesses too (their obligations began June 30, 2024). A med spa, a gym, a supplement shop or a fitness app collecting information that identifies someone's physical or mental health needs consent to collect and share it, a published health data privacy policy, and must honor deletion requests. Violations are treated as violations of the state Consumer Protection Act, which lets consumers sue. If a Washington client's AI touches anything health-related, flag it.</p>
+
+<h2>Chatbot disclosure laws, late 2026</h2>
+<p>As of October 2026, laws requiring certain bots to disclose they're AI were in force in California, Utah, New York and Maine, and laws signed in Colorado, Connecticut, Oregon and Washington were due to start on January 1, 2027, with Idaho and Georgia following in July 2027. They differ in when disclosure is required: when the user asks, when someone could be misled, or always at set points.</p>
+<ul>
+  <li><strong>Washington's</strong> new law (HB 2225, effective January 1, 2027) covers AI <em>companion</em> chatbots that sustain human-like relationships, not customer-service bots in general. It requires disclosure at the start and every three hours, bars claiming to be human, and adds protections for minors, with a private right of action.</li>
+  <li><strong>Colorado's</strong> Chatbot Safety Act (HB 26-1263) has duties starting January 1, 2027, and its rules were still being finalized in late 2026, including where the line falls for customer-service bots.</li>
+</ul>
+<div class="note principle"><h4>Disclose anyway</h4>
+<p>Whatever each state requires, the simplest compliant design is the same: the assistant says it's an AI at the start and whenever asked, and never claims to be a person. It costs nothing, it's honest, and it survives the next law change.</p></div>
+<div class="sim" data-sim="risk-check" style="--wire:var(--w9)" data-title="Run a risk review" data-lede="Describe a project: who it talks to, what data it touches, and what it can do. See which rules it raises, how serious each is, and the control to put in place."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Shadow AI and the one-page policy</h2>
+<p>Staff are already using AI, often on personal accounts (Module 3). Banning it rarely works; a short, clear policy with an approved tool does. Alder Creek's fits on one page:</p>
+<ol>
+  <li><strong>Use the approved tool</strong>, on the business account, for work.</li>
+  <li><strong>Never paste</strong> card numbers, bank details, Social Security numbers, passwords, or anyone's health information into any AI tool.</li>
+  <li><strong>You own what you send.</strong> Read and check anything AI drafted before it goes to a customer.</li>
+  <li><strong>AI never promises</strong> prices, discounts, dates or refunds that a person hasn't approved.</li>
+  <li><strong>Customers are told</strong> when they're talking to an AI.</li>
+  <li><strong>Report mistakes</strong> to Dana the same day, without blame. That's how the system gets better.</li>
+</ol>
+
+<h2>AI-enabled fraud is the owner's problem too</h2>
+<p>The FBI's 2025 Internet Crime Report counted about $893 million in losses to AI-related scams, and business email compromise caused about $3 billion in reported losses overall. The FBI described criminals adding cloned voices to these schemes: a follow-up call that sounds like the owner or a supplier, confirming a fake request to change bank details or wire money. Small businesses are targets precisely because they have no finance team.</p>
+<p>The defense is a procedure, not a tool. Any request to change payment details or send an urgent payment, however it arrives and whoever it sounds like, is confirmed by calling back on a number already on file, never one given in the request. Put it in writing, brief every staff member who can pay a bill, and rehearse it once.</p>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>You flag risks and the client's lawyer decides; say so in every engagement.</li>
+  <li>Know where data goes: business plans, retention, subprocessors, and agreements such as HIPAA BAAs.</li>
+  <li>In Washington, watch for consumer health data under My Health My Data, all-party consent for recordings, and the 2027 chatbot laws.</li>
+  <li>Disclose AI at the start, write a one-page policy with an approved tool, and confirm every payment change by calling a known number.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">Riverbend Dental's receptionist vendor won't sign a business associate agreement. What can the receptionist do?</p>
+<ol><li><button>Everything, if calls are encrypted</button></li><li><button>Take symptoms but not insurance details</button></li><li><button>Only front-desk work with no patient information, such as hours, directions and callback requests</button></li><li><button>Anything, if patients consent verbally</button></li></ol>
+<p class="q-why">Without a BAA, protected health information can't go to that vendor.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Does Washington's HB 2225 require Alder Creek's customer-service assistant to make the disclosures it describes?</p>
+<ol><li><button>The law targets AI companion chatbots that sustain human-like relationships, not customer-service bots in general, but disclosing anyway is the simple, safe design</button></li><li><button>Yes, every three hours of every conversation</button></li><li><button>No, and the assistant may say it's human</button></li><li><button>Only for callers under 18</button></li></ol>
+<p class="q-why">Know the scope of each law, and design to disclose regardless.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Marisol gets a call that sounds exactly like Dana, asking her to pay a supplier's "new" bank account today. What should the procedure say?</p>
+<ol><li><button>Pay it; it's Dana's voice</button></li><li><button>Ask a question only Dana would know</button></li><li><button>Run the audio through a deepfake detector</button></li><li><button>Hang up and call Dana and the supplier back on numbers already on file before changing anything</button></li></ol>
+<p class="q-why">Voices can be cloned. Out-of-band confirmation on known numbers is the control.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w9)"><h2>Exercise: the register for a third client</h2>
+<p>Write a risk register for a Washington fitness studio that wants an AI assistant to answer membership questions, take sign-ups, and send workout tips by text. Flag every rule it touches, mark each red, amber or green, and write the questions you'd send their lawyer.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.hollandhart.com/ai-chatbots-and-hipaa-what-healthcare-providers-need-to-know-1">AI chatbots and HIPAA</a> — Holland &amp; Hart</li>
+  <li><a href="https://atg.wa.gov/protecting-washingtonians-personal-health-data-and-privacy">Protecting Washingtonians' personal health data and privacy</a> — Washington Attorney General · <a href="https://lawfilesext.leg.wa.gov/Biennium/2023-24/Htm/Bill%20Reports/House/1155-S.E%20HBR%20FBR%2023.htm">HB 1155 final bill report</a></li>
+  <li><a href="https://lawfilesext.leg.wa.gov/biennium/2025-26/Htm/Bills/Session%20Laws/House/2225-S.SL.htm">ESHB 2225, AI companion chatbots</a> — Washington Legislature, 2026 · <a href="https://www.troutmanprivacy.com/2026/03/washington-legislature-passes-consumer-facing-interactive-ai-bill-with-private-right-of-action/">summary</a> — Troutman Pepper</li>
+  <li><a href="https://www.vaquill.ai/blog/ai-chatbot-and-ai-disclosure-laws-by-state">AI chatbot disclosure laws by state, as of October 2026</a> — Vaquill · <a href="https://compliancebeacon.app/learn/colorado-chatbot-safety-act">Colorado Chatbot Safety Act guide</a></li>
+  <li><a href="https://www.secureworld.io/industry-news/ai-enabled-fraud-topped-893m-fbi">FBI: AI-enabled fraud topped $893M in 2025</a> — SecureWorld, on the FBI Internet Crime Report</li>
+  <li><a href="https://app.leg.wa.gov/RCW/default.aspx?cite=9.73.030">RCW 9.73.030</a> — Washington's consent rule for recording</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

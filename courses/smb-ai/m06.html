@@ -1,0 +1,135 @@
+
+<section class="module" id="m5" data-title="Workflows with an AI step" data-wire="var(--w5)" data-group="Week 2: Build what pays">
+<div class="wire-band" style="--wire:var(--w5)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 2 · Day 2 · Module 5 of 12</p>
+  <h1>Workflows with an AI step</h1>
+  <p class="lede">Most of the AI that earns its keep in a small business is an ordinary workflow with one step a model is good at: reading a messy email and turning it into fields. Everything around that step is plain automation, and the price comes from a price list, not a model. This module builds Alder Creek's quote-request workflow with an approval queue, and makes it safe to run unattended: no duplicates, no silent failures, and a person in front of every price.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w5)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Design a workflow as trigger, extract, check, decide, approve, act and log.</li>
+    <li>Extract structured fields with a model, validate them, and ask for what's missing.</li>
+    <li>Keep business rules such as prices in code or data, and people in front of promises.</li>
+    <li>Make a workflow safe to run unattended: idempotent, retried, and loud when it fails.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w5)">
+  <h2>Build: the quote-request workflow</h2>
+  <ol>
+    <li>Write 20 realistic quote-request emails, some missing an address, one duplicate, one out of the service area and one that's really a complaint.</li>
+    <li>Extract each into a <code>QuoteRequest</code> with a model call; validate the fields; draft a reply asking for anything missing.</li>
+    <li>Look up the price from <code>price_list.csv</code> in code, draft the quote, and put it in an approval queue.</li>
+    <li>Log every step, skip duplicates by message id, and alert a person when a step fails or nothing has run for a day.</li>
+  </ol>
+  <p class="cost">Cost: well under a cent per request on a small model. On an automation platform, the same flow fits most entry plans.</p>
+</div>
+
+<h2>The shape of a workflow</h2>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>Quote requests at Alder Creek</th><th>Who does it</th></tr></thead>
+<tbody>
+<tr><td>Trigger</td><td>A new email in the quotes inbox, or a website form</td><td>The platform</td></tr>
+<tr><td>Extract</td><td>Name, address, service type, equipment, urgency, preferred times</td><td>A model, into a fixed schema</td></tr>
+<tr><td>Check</td><td>Required fields present? Address inside the service area? Already seen this message?</td><td>Code</td></tr>
+<tr><td>Decide</td><td>Which price-list items apply, and the total</td><td>Code and data</td></tr>
+<tr><td>Approve</td><td>The draft quote, with the original email beside it</td><td>Marisol</td></tr>
+<tr><td>Act</td><td>Send from the field-service tool, create the job</td><td>The platform</td></tr>
+<tr><td>Log</td><td>Every step, its inputs and outcome, and the time taken</td><td>The platform</td></tr>
+</tbody></table></div>
+<p>Only one of seven steps needs a model. That's normal, and it's why these workflows are cheap, reliable and easy to explain. On n8n, Make or Zapier each row is a node or a module; the Python below shows the same logic so you can see every decision.</p>
+
+<h2>Extract, then check</h2>
+<figure class="code"><figcaption>quotes.py: the model reads; code checks</figcaption><pre><code class="hl-py">from typing import Literal
+from pydantic import BaseModel
+
+class QuoteRequest(BaseModel):
+    is_quote_request: bool                   # some "quote" emails are complaints or spam
+    name: str | None
+    address: str | None
+    service: Literal["repair", "maintenance", "replacement", "new install", "unclear"]
+    equipment: str | None                    # "furnace", "heat pump", "ductless", as the customer said it
+    urgency: Literal["no heat or cooling now", "soon", "planning ahead"]
+    preferred_times: str | None
+
+def extract(email_text: str) -> QuoteRequest:
+    return llm_parse(QuoteRequest, system=EXTRACT_PROMPT, user=email_text)   # one structured call
+
+def check(req: QuoteRequest) -> list[str]:
+    problems = []
+    if not req.is_quote_request:
+        problems.append("not a quote request: route to the office")
+    if not req.address:
+        problems.append("missing address")
+    elif not in_service_area(req.address):          # a zip-code list, not the model's opinion
+        problems.append("outside the service area")
+    if req.service == "unclear":
+        problems.append("service unclear")
+    return problems</code></pre></figure>
+<p>When something's missing, the workflow drafts a short reply asking for it, and that draft goes to the same approval queue. Customers forgive a question; they don't forgive a quote for the wrong house.</p>
+
+<h2>Prices come from the price list</h2>
+<p>A model asked to price a furnace replacement will produce a confident, plausible number. That number is a promise the business may have to honor. Keep the price list in a spreadsheet the owner maintains, have code look it up, and have the model do only what it's good at: turning "my upstairs is freezing and the furnace is like 20 years old" into <code>service="replacement", equipment="furnace"</code>.</p>
+<div class="note principle"><h4>Earned autonomy</h4>
+<p>Start with every draft going through approval, and record whether Marisol sent it as drafted, edited it, or rejected it. When one category, say maintenance tune-ups, goes a month with almost no edits, propose letting that category send on its own, with a daily summary. Autonomy is granted one category at a time, on evidence.</p></div>
+
+<div class="sim" data-sim="quote-pipeline" style="--wire:var(--w5)" data-title="Run a week of quote requests" data-lede="Push 40 requests through the workflow. Turn the checks, the approval step and duplicate detection on and off, and see what reaches customers."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Safe to run unattended</h2>
+<ul>
+  <li><strong>Idempotent.</strong> Email triggers and webhooks get delivered twice. Record each message id and skip repeats, or one customer gets two quotes.</li>
+  <li><strong>Retried, then parked.</strong> Retry a failed model or API call a few times with a growing delay. If it still fails, put the item on a "needs a person" list rather than dropping it.</li>
+  <li><strong>Loud when it fails.</strong> Send an alert when a step fails, and a daily heartbeat when nothing has run at all. The worst automation failure is the one that stopped two weeks ago and nobody noticed.</li>
+  <li><strong>Logged.</strong> Every run keeps its input, what the model extracted, what code decided, who approved it and when. That log is how you answer "why did this customer get that quote?"</li>
+</ul>
+<figure class="code"><figcaption>The run loop: idempotent, retried, parked, logged</figcaption><pre><code class="hl-py">def handle(message):
+    if log.seen(message.id):
+        return
+    log.start(message.id)
+    try:
+        req = retry(lambda: extract(message.text), attempts=3, backoff=2.0)
+    except Exception as e:
+        needs_a_person.add(message, reason=f"extraction failed: {e}")
+        alert.send(f"Quote workflow: couldn't read message {message.id}")
+        return
+    problems = check(req)
+    draft = draft_reply(req, problems) if problems else draft_quote(req, prices.lookup(req))
+    approval_queue.add(message, req, draft)
+    log.finish(message.id, extracted=req.model_dump(), problems=problems)</code></pre></figure>
+<div class="note pitfall"><h4>The automation nobody owns</h4>
+<p>Every workflow needs a named owner at the client who gets the alerts and knows what to do with them. If the alerts go to you, write that into the retainer. If they go nowhere, the workflow will fail quietly and the client will decide AI doesn't work.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Most useful automations are workflows with one model step; the rest is plain logic.</li>
+  <li>The model extracts into a schema; code checks the fields, applies the business rules and looks up prices.</li>
+  <li>Put a person in front of every promise, track edits, and widen autonomy one category at a time.</li>
+  <li>Idempotent, retried, parked, alerting and logged: that's what makes a workflow safe to leave running.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">Where should the price in a drafted quote come from?</p>
+<ol><li><button>The model, using its knowledge of typical HVAC prices</button></li><li><button>The model, given last year's invoices as examples</button></li><li><button>A price list the owner maintains, looked up by code</button></li><li><button>The customer's budget</button></li></ol>
+<p class="q-why">A price is a promise. Keep it in data the owner controls; let the model only classify the request.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">A customer got two identical quotes. What most likely went wrong?</p>
+<ol><li><button>The trigger fired twice and the workflow didn't skip a message id it had already handled</button></li><li><button>The model was too creative</button></li><li><button>The approval step was on</button></li><li><button>The price list had a duplicate row</button></li></ol>
+<p class="q-why">Triggers and webhooks repeat. Recording and checking message ids makes the workflow idempotent.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">When is it reasonable to let one category of quotes send without approval?</p>
+<ol><li><button>From day one, if the model is good</button></li><li><button>When the approval log shows that category has gone weeks with almost no edits, and the owner agrees</button></li><li><button>When Marisol is on vacation</button></li><li><button>Never</button></li></ol>
+<p class="q-why">Autonomy is earned with evidence, one category at a time, and the owner decides.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w5)"><h2>Exercise: a second workflow</h2>
+<p>Pick another task from your inventory that has a messy-text input, such as warranty claims, job applications or supplier invoices. Write its seven steps in the same table, mark the single step a model does, list the checks code does, and name the person who approves and the person who gets the alerts.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://docs.n8n.io/">n8n documentation</a> · <a href="https://www.make.com/en/help">Make help center</a> · <a href="https://help.zapier.com/">Zapier help center</a></li>
+  <li><a href="https://platform.openai.com/docs/guides/structured-outputs">Structured outputs</a> — OpenAI documentation</li>
+  <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> — Anthropic, on preferring workflows to agents when the steps are known</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

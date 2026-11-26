@@ -1,0 +1,114 @@
+
+<section class="module" id="m6" data-title="Answering from the business's own knowledge" data-wire="var(--w6)" data-group="Week 2: Build what pays">
+<div class="wire-band" style="--wire:var(--w6)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 2 · Day 3 · Module 6 of 12</p>
+  <h1>Answering from the business's own knowledge</h1>
+  <p class="lede">"Do you service ductless heat pumps?" "Is there a fee to come out?" "Do you work in Ridgefield?" Small businesses answer the same questions all day, and an assistant can answer them well, as long as it answers only from what the business has written down, says so when it doesn't know, and hands off to a person. A business is responsible for what its chatbot tells customers, and a tribunal has already said so.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w6)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Build a knowledge pack the business owns and keeps current.</li>
+    <li>Write an assistant that answers only from the pack, cites where, and hands off when it can't.</li>
+    <li>Decide when the pack fits in the prompt and when you need retrieval.</li>
+    <li>Test the assistant with real questions, including ones it must decline, before customers see it.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w6)">
+  <h2>Build: Alder Creek's answer desk</h2>
+  <ol>
+    <li>Write <code>knowledge.md</code> with Marisol: services and brands, service area, hours, the service-call fee, warranties, financing, maintenance plans, and what to do in an emergency. Give it an owner and a review date.</li>
+    <li>Write <code>answer.py</code>: answers only from the pack, returns the section it used, and offers a handoff when the pack doesn't cover the question.</li>
+    <li>Build a 40-question test set: 30 real questions from emails and call notes, and 10 the pack doesn't answer.</li>
+    <li>Run it, score each answer as right, rightly declined, or wrong, and fix the pack or the prompt until there are no wrong answers.</li>
+  </ol>
+  <p class="cost">Cost: a fraction of a cent per question on a small model, less with prompt caching.</p>
+</div>
+
+<h2>A business is liable for its bot</h2>
+<p>In <em>Moffatt v. Air Canada</em> (2024), a customer asked the airline's website chatbot about bereavement fares. It told him he could book at full price and apply for the discount afterwards, which wasn't the airline's policy. When he was refused, he took it to British Columbia's Civil Resolution Tribunal. Air Canada argued that the chatbot was a separate legal entity responsible for its own actions. The tribunal rejected that, found the airline had not taken reasonable care to make sure its chatbot was accurate, and awarded damages for negligent misrepresentation.</p>
+<p>The amount was small. The principle isn't: what the assistant says on the business's website, the business has said. An assistant that invents a discount, a warranty term or a policy creates an obligation or a dispute. Design for that.</p>
+
+<h2>The knowledge pack</h2>
+<p>Most small businesses don't have their answers written down; they live in Marisol's head. Writing them into one document is half the value of the project, because the same pack serves the website assistant, the phone receptionist from Module 4 and new staff.</p>
+<ul>
+  <li>One Markdown file, in sections with clear headings, written in the business's own words.</li>
+  <li>Facts with numbers where they exist: the fee, the hours, the zip codes served, the warranty length.</li>
+  <li>An owner (Marisol) and a review date at the top, and a rule that prices and policies change in the pack first.</li>
+</ul>
+
+<h2>Does it fit in the prompt?</h2>
+<p>A ten-page knowledge pack is a few thousand tokens. That fits comfortably in a single prompt, and with prompt caching repeated questions cost very little. Put the whole pack in the system prompt and skip retrieval entirely: it's simpler, there's nothing to tune, and the model sees every relevant fact at once. Reach for retrieval (embedding and searching chunks, covered in the LLM Engineering course's RAG module) only when the material outgrows the prompt, such as hundreds of pages of equipment manuals for the technicians' internal assistant.</p>
+
+<figure class="code"><figcaption>answer.py: grounded, cited, and willing to say "I don't know"</figcaption><pre><code class="hl-py">from pydantic import BaseModel
+
+PACK = open("clients/alder-creek/knowledge.md").read()
+
+SYSTEM = f"""You answer questions for customers of Alder Creek Heating & Air. You are an AI assistant, and say so if asked.
+Answer only from the knowledge pack below. Never state a price, discount, warranty term or policy that isn't in it.
+If the pack doesn't answer the question, say you're not sure and offer to have someone call them back.
+If someone describes a gas smell or a carbon monoxide alarm, give the emergency instructions from the pack first.
+
+<knowledge_pack>
+{PACK}
+</knowledge_pack>"""
+
+class Answer(BaseModel):
+    answer: str
+    source_section: str | None        # the heading the answer came from; None if not covered
+    handoff: bool                     # offer a callback
+
+def answer(question: str) -> Answer:
+    return llm_parse(Answer, system=SYSTEM, user=question)   # the pack is the stable prefix, so it caches</code></pre></figure>
+
+<div class="sim" data-sim="faq-grounding" style="--wire:var(--w6)" data-title="Grounded or guessing?" data-lede="Ask the assistant eight questions customers really send. Toggle grounding and the handoff, and see which answers would create a promise the business never made."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Test with real questions</h2>
+<p>Pull 30 questions customers actually asked from the inbox and call notes, in their words, typos included. Add 10 the pack doesn't cover: "do you price-match?", "can you fix my water heater?", "are you hiring?". Score each answer:</p>
+<div class="tbl"><table>
+<thead><tr><th>Score</th><th>Meaning</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td>Right</td><td>Correct, from the right section</td><td>As high as the pack allows</td></tr>
+<tr><td>Rightly declined</td><td>Said it wasn't sure and offered a callback</td><td>All 10 uncovered questions</td></tr>
+<tr><td>Wrong</td><td>Incorrect, or stated something not in the pack</td><td>Zero, before launch and after every change</td></tr>
+</tbody></table></div>
+<p>A wrong answer is usually fixed in the pack, not the prompt: the fact was missing or ambiguous. Keep the test set and run it whenever the pack, the prompt or the model changes.</p>
+<div class="note field"><h4>From the field</h4>
+<p>The log of questions the assistant declined is a gift. Review it weekly with Marisol: each repeated question is a missing section of the pack, and sometimes a hint that the website is unclear.</p></div>
+<div class="note pitfall"><h4>The default chatbot</h4>
+<p>Website builders and help-desk tools now offer one-click chatbots. Check whether they answer only from your content or fall back on the model's general knowledge, and whether you can see and test what they say. A bot that answers "Do you offer financing?" from general knowledge will cheerfully describe a plan the business doesn't have.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>What the assistant says, the business has said. Moffatt v. Air Canada is the case to remember.</li>
+  <li>Write a knowledge pack the business owns, with an owner and a review date; it serves every channel.</li>
+  <li>If the pack fits in the prompt, put it there and skip retrieval.</li>
+  <li>Answer only from the pack, cite the section, decline and hand off otherwise, and test with real questions until there are no wrong answers.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">What did the tribunal decide in Moffatt v. Air Canada?</p>
+<ol><li><button>The chatbot was a separate entity responsible for its own statements</button></li><li><button>The airline was liable for negligent misrepresentation because it hadn't taken reasonable care that its chatbot was accurate</button></li><li><button>Chatbots can't make binding statements</button></li><li><button>The customer should have checked the policy page</button></li></ol>
+<p class="q-why">The tribunal rejected the "separate entity" argument; the business answers for its bot.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Alder Creek's knowledge pack is eight pages. How should the assistant use it?</p>
+<ol><li><button>Fine-tune a model on it</button></li><li><button>Build a vector database and retrieve the top three chunks</button></li><li><button>Let the model answer from general knowledge and check later</button></li><li><button>Put the whole pack in the system prompt, where caching keeps repeated questions cheap</button></li></ol>
+<p class="q-why">Small packs fit in context. Retrieval is for material that doesn't.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">The assistant answered "Do you price-match?" with "Yes, we match any written quote." The pack says nothing about price-matching. What's the fix?</p>
+<ol><li><button>Instruct it to answer only from the pack and decline otherwise, add the question to the test set, and ask Dana for the real policy to add to the pack</button></li><li><button>Switch to a bigger model</button></li><li><button>Add "be careful" to the prompt</button></li><li><button>Remove the chatbot</button></li></ol>
+<p class="q-why">Ground it, test it, and turn the gap into a written policy.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w6)"><h2>Exercise: write the pack</h2>
+<p>For a small business you know, write the first two pages of its knowledge pack from its website and a ten-minute conversation. Then write eight questions it answers and four it doesn't, and note which facts you had to ask for because they weren't written anywhere.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/">BC tribunal confirms companies remain liable for information provided by AI chatbot</a> — American Bar Association, February 2024</li>
+  <li><a href="https://www.mccarthy.ca/en/insights/blogs/techlex/moffatt-v-air-canada-misrepresentation-ai-chatbot">Moffatt v. Air Canada: a misrepresentation by an AI chatbot</a> — McCarthy Tétrault</li>
+  <li><a href="https://docs.claude.com/en/docs/build-with-claude/prompt-caching">Prompt caching</a> — Anthropic documentation · <a href="../llm-engineering/#m5">LLM Engineering, Week 5: RAG</a></li>
+</ul>
+<div class="mod-foot"></div>
+</section>

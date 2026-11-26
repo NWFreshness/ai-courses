@@ -1,0 +1,137 @@
+
+<section class="module" id="m1" data-title="Discovery and the time audit" data-wire="var(--w1)" data-group="Week 1: Find the value">
+<div class="wire-band" style="--wire:var(--w1)"></div>
+<header class="mod-head">
+  <p class="mod-num">Week 1 · Day 2 · Module 1 of 12</p>
+  <h1>Discovery and the time audit</h1>
+  <p class="lede">Owners describe the business they think they run. The phone log, the inbox and a day beside the front desk describe the one they actually run. Discovery is where you find the difference, write down every recurring task with its hours and its risks, and sort it into what to automate, what to assist and what to leave alone. Everything later in the engagement is built on this list.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w1)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>Run discovery in three passes: talk to the owner, watch the work, pull the data.</li>
+    <li>Build a task inventory with frequency, minutes, rules, risk and data for each task.</li>
+    <li>Triage tasks into automate, assist or leave alone, and defend each call.</li>
+    <li>Collect a baseline before anything changes, so you can prove the result later.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w1)">
+  <h2>Build: the Alder Creek task inventory</h2>
+  <ol>
+    <li>Write a 45-minute interview guide for Dana and a 20-minute one for Marisol and Jerome.</li>
+    <li>Record a two-day tally of front-desk work (or simulate one): each task, when it happened and how long it took.</li>
+    <li>Turn it into <code>tasks.csv</code> and write <code>score.py</code>, which adds weekly hours and a triage for each task.</li>
+    <li>Request the baseline data: two weeks of call logs, the accounts receivable aging report, and the dates quotes were requested and sent.</li>
+  </ol>
+  <p class="cost">Cost: nothing but time. Discovery is usually a paid, fixed-fee engagement of its own (Module 11).</p>
+</div>
+
+<h2>Three passes</h2>
+<div class="tbl"><table>
+<thead><tr><th>Pass</th><th>What you do</th><th>What it catches</th></tr></thead>
+<tbody>
+<tr><td>1. Talk to the owner</td><td>Goals for the year, what keeps them up, what they've tried, what they pay for, what they'd never automate</td><td>Priorities, budget, constraints, and the words they use for their own problems</td></tr>
+<tr><td>2. Watch the work</td><td>Half a day beside the person who answers the phone; a ride-along or a call with a tech</td><td>The workarounds, the sticky notes, the five systems open at once, the tasks nobody mentioned</td></tr>
+<tr><td>3. Pull the data</td><td>Phone-system call reports, the field-service or CRM export, inbox counts, the AR aging report</td><td>How big each problem really is, and the baseline you'll measure against</td></tr>
+</tbody></table></div>
+
+<h3>Questions that work</h3>
+<ul>
+  <li>"Walk me through yesterday from the first call to locking up."</li>
+  <li>"What do you do every week that you hate doing?" Then: "What happens when it doesn't get done?"</li>
+  <li>"Where do customers fall through the cracks?"</li>
+  <li>"Which tools do you pay for, and which do you actually use?"</li>
+  <li>"What should never be automated here?" The answer tells you about trust and about the brand.</li>
+</ul>
+<div class="note field"><h4>From the field</h4>
+<p>Owners nearly always underestimate missed calls. They remember the calls they returned, not the ones that never left a message. The phone system knows. Ask for the report before you quote a number in a proposal.</p></div>
+
+<h2>The task inventory</h2>
+<p>Every recurring task gets one row. The columns are what you'll need to decide what to do about it.</p>
+<div class="tbl"><table>
+<thead><tr><th>Column</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Task, owner, systems used</td><td>Who you'll need to train, and which integrations exist</td></tr>
+<tr><td>Times per week × minutes each</td><td>Hours per week: the size of the prize</td></tr>
+<tr><td>Rules or judgment</td><td>Rules can be automated; language can be drafted by a model; judgment stays with a person</td></tr>
+<tr><td>Risk: money, promises, safety, legal, can it be undone?</td><td>Anything that spends, quotes, refunds or can't be reversed needs a person to approve it</td></tr>
+<tr><td>Data: where it lives, how clean, how sensitive</td><td>No data, no automation; sensitive data changes which tools you can use (Module 9)</td></tr>
+<tr><td>What goes wrong, and what it costs</td><td>Often worth more than the time saved</td></tr>
+</tbody></table></div>
+
+<h2>Triage: automate, assist, or leave alone</h2>
+<p>Census Bureau research on firms' AI use found that augmenting people's tasks dominates: about two-thirds of firms using AI use it only to augment tasks, and the leading uses are writing, document analysis and information search. That matches what works in small businesses. Most of your recommendations will be "assist": the system drafts, a person decides.</p>
+<div class="tbl"><table>
+<thead><tr><th>Task at Alder Creek</th><th>Hours per week</th><th>Call</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Returning missed calls and voicemails</td><td>4.5</td><td><span class="tri auto">Automate</span></td><td>Rules-based, high value, low risk if it only texts back and books</td></tr>
+<tr><td>Writing quotes from emailed requests</td><td>6</td><td><span class="tri assist">Assist</span></td><td>The model can read the request and draft; a price is a promise, so a person approves</td></tr>
+<tr><td>Answering "do you do X?" questions</td><td>3</td><td><span class="tri assist">Assist</span></td><td>Answers from documents, with a handoff when unsure</td></tr>
+<tr><td>Keying receipts into accounting</td><td>3.5</td><td><span class="tri auto">Automate</span></td><td>Extraction with a confidence check, and a person reviews exceptions</td></tr>
+<tr><td>Chasing overdue invoices</td><td>2</td><td><span class="tri assist">Assist</span></td><td>Drafted reminders, sent after a glance</td></tr>
+<tr><td>Diagnosing a system over the phone</td><td>2</td><td><span class="tri leave">Leave alone</span></td><td>Safety and judgment: a technician's job</td></tr>
+<tr><td>Calming an upset long-time customer</td><td>1</td><td><span class="tri leave">Leave alone</span></td><td>Relationship work is what the owner is for</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="time-audit" style="--wire:var(--w1)" data-title="Rank the work" data-lede="Change how much you weigh hours, fit and risk, and watch the ranking and the calls change. Then decide which weighting you'd defend to Dana."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<figure class="code"><figcaption>score.py: hours and a first triage from tasks.csv</figcaption><pre><code class="hl-py">import csv
+
+def triage(t: dict) -> str:
+    hours = int(t["per_week"]) * int(t["minutes"]) / 60
+    risky = t["risk"] in ("money", "promise", "safety", "legal")
+    if t["kind"] == "judgment" or hours < 1:
+        return "leave alone"
+    if risky or t["kind"] == "language":
+        return "assist"                      # the system drafts, a person decides
+    return "automate"
+
+with open("clients/alder-creek/data/tasks.csv") as f:
+    rows = list(csv.DictReader(f))
+for t in sorted(rows, key=lambda t: -int(t["per_week"]) * int(t["minutes"])):
+    hours = int(t["per_week"]) * int(t["minutes"]) / 60
+    print(f'{t["task"]:<45} {hours:5.1f} h/wk  {triage(t)}')</code></pre></figure>
+<p>A score like this starts the conversation; it doesn't end it. Dana may value an hour of her own time more than an hour of Marisol's, or refuse to let anything talk to customers in the first month. Record the override and the reason.</p>
+
+<h2>Measure before you change anything</h2>
+<p>You'll be asked in 30 days whether it worked. The only honest answer compares against a baseline taken before the change. For Alder Creek, that's two weeks of:</p>
+<ul>
+  <li>calls received, answered and missed, by hour of day and day of week;</li>
+  <li>quote requests received and the time until each quote went out;</li>
+  <li>the accounts receivable aging report, and how many reminders were sent;</li>
+  <li>hours Marisol spends on the tasks you plan to change, from her own tally.</li>
+</ul>
+<div class="note pitfall"><h4>Don't automate a broken process</h4>
+<p>If Alder Creek has no standard price list, a quote automation will produce fast, inconsistent quotes. If the shared inbox has no owner, an AI triage step will sort mail nobody reads. Fix the process first, often with nothing more than a spreadsheet and a decision, and then automate it.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Discover in three passes: the owner's goals, the work as it's really done, and the data.</li>
+  <li>Inventory every recurring task with hours, rules or judgment, risk and data.</li>
+  <li>Most good recommendations are "assist": the system drafts, a person decides. Money, promises and safety stay with people.</li>
+  <li>Take a two-week baseline before changing anything, and fix broken processes before automating them.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">Dana says they "hardly ever" miss calls. What should you do?</p>
+<ol><li><button>Take her word for it and move on to quotes</button></li><li><button>Ask for the phone system's call report and let the data answer</button></li><li><button>Use an industry statistic instead</button></li><li><button>Install an AI receptionist and see</button></li></ol>
+<p class="q-why">Owners remember the calls they returned. The call log shows the ones that never left a message.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Writing quotes takes six hours a week and involves prices. What's the right triage?</p>
+<ol><li><button>Automate: send quotes straight to customers</button></li><li><button>Leave alone: quotes are too important</button></li><li><button>Assist: the model drafts from the request and the price list, and a person approves before it's sent</button></li><li><button>Outsource to a call center</button></li></ol>
+<p class="q-why">A price is a promise. Drafting saves most of the time; approval keeps the risk where it belongs.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why take a baseline before building anything?</p>
+<ol><li><button>Without a "before", you can't honestly show an "after" at the results meeting</button></li><li><button>Vendors require it</button></li><li><button>It trains the AI</button></li><li><button>It's required by law</button></li></ol>
+<p class="q-why">The 30-day report compares against the baseline; it's how you prove the engagement worked.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w1)"><h2>Exercise: your owner's inventory</h2>
+<p>Using your notes from Module 0's interview, write ten rows of a task inventory for that business. Score them, triage them, and mark the two you'd propose first. Then write the one data request you'd send them to check your biggest guess.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.census.gov/library/working-papers/2026/adrm/CES-WP-26-25.html">The microstructure of AI diffusion: evidence from firms, business functions and worker tasks</a> — U.S. Census Bureau working paper, 2026</li>
+  <li><a href="https://www.nationalacademies.org/cdn/materials/a1eded24-0175-4cdc-bcfc-31ad03581297">AI supplement to the Business Trends and Outlook Survey</a> — summary of findings on task augmentation</li>
+</ul>
+<div class="mod-foot"></div>
+</section>
