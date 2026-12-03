@@ -1,0 +1,204 @@
+
+<section class="module" id="m2" data-title="Board policy assistant" data-wire="var(--w2)" data-group="Core projects">
+<div class="wire-band" style="--wire:var(--w2)"></div>
+<header class="mod-head">
+  <p class="mod-num">Core project · Module 2 of 9</p>
+  <h1>Board policy assistant</h1>
+  <p class="lede">Classic retrieval-augmented generation, done the way a public agency needs it: every claim cites the policy and section it came from, the answer shows the date that version was adopted, and when the policies don't cover a question it says so. The corpus is public, the users are real, and the evaluation set is the whole point.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w2)">
+  <div><b>For</b><span>Public sector and employers</span></div>
+  <div><b>Proves</b><span>Chunking, hybrid search, reranking, citations, abstention, RAG evaluation</span></div>
+  <div><b>Time</b><span>2 weeks</span></div>
+  <div><b>Stack</b><span>Python, Postgres with pgvector, BM25 (Postgres full text), a reranker, FastAPI</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w2)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Ingest a structured document collection into chunks that follow its own sections, with metadata a filter can use.</li>
+    <li>Combine keyword and vector search, rerank, and explain when each one wins.</li>
+    <li>Produce answers whose every claim carries a citation, and verify those citations in code.</li>
+    <li>Build a 60-question evaluation set that measures retrieval, correctness, citation quality and abstention separately.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w2)">
+  <h2>Build: policy-desk</h2>
+  <ol>
+    <li>Collect a school district's published board policies and procedures (your own district's or a neighbor's public pages), roughly 150 to 250 documents.</li>
+    <li>Parse each into policy number, title, kind (policy or procedure), adoption and revision dates, legal references and sections; chunk by section.</li>
+    <li>Index in Postgres with a full-text index and pgvector; retrieve with both, fuse, rerank, and answer with structured citations.</li>
+    <li>A small web page with the answer, its citations as links to the source, and the revision date of each cited policy.</li>
+    <li>A 60-question evaluation set and a results table comparing four configurations.</li>
+  </ol>
+  <p class="cost">Cost: about $2 to embed the corpus and run evaluations many times with a small model.</p>
+</div>
+
+<h2>The brief</h2>
+<p>Board policies govern everything from student medication to staff use of social media, and they run to hundreds of documents. Staff and parents ask the same questions repeatedly, and the people who know the answers are busy. Washington districts organize administrative policies into the same six numbered areas statewide, which gives you a consistent structure to parse. The request: <em>"Answer questions from our policies, show exactly where the answer comes from, and never make up policy."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>Section-aware ingestion with metadata, hybrid search and reranking</td><td>Change detection: a nightly job notices revised policies and re-ingests only those, keeping the old version's dates</td></tr>
+<tr><td>Answers with a citation on every claim, verified in code</td><td>Answers that combine a policy with its procedure and say which says what</td></tr>
+<tr><td>Abstains when retrieval doesn't support an answer</td><td>A Spanish-language interface that still cites the English source text</td></tr>
+<tr><td>The 60-question evaluation across four configurations</td><td>An accessible interface that passes an automated WCAG 2.1 AA check and a keyboard-only walkthrough</td></tr>
+</tbody></table></div>
+<div class="note pitfall"><h4>Use the district's own public policies</h4>
+<p>Washington districts often build on model policies from the Washington State School Directors' Association, but WSSDA's model policy library is a subscription service for districts and agencies. Don't scrape or republish it. Each district's adopted policies are public on its own website, and those are the ones that govern anyway.</p></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 250" role="img" aria-label="Board policy assistant pipeline. Ingestion parses policy pages into sections with metadata and stores them in Postgres with a full-text index and vectors. At question time, keyword and vector search run in parallel, results are fused and reranked, and the top sections go to the model, which returns an answer with citations. A verifier checks every citation exists and supports the claim before the answer is shown; if support is missing, the system abstains.">
+  <defs><marker id="pa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="20" width="120" height="46" rx="6" class="box"/><text x="70" y="40" text-anchor="middle">Policy pages</text><text x="70" y="56" text-anchor="middle" style="font-size:11px">HTML and PDF</text>
+  <rect x="160" y="20" width="140" height="46" rx="6" class="box"/><text x="230" y="40" text-anchor="middle">Parse into sections</text><text x="230" y="56" text-anchor="middle" style="font-size:11px">number, dates, refs</text>
+  <rect x="330" y="20" width="140" height="46" rx="6" class="box"/><text x="400" y="40" text-anchor="middle">Postgres</text><text x="400" y="56" text-anchor="middle" style="font-size:11px">full text + pgvector</text>
+  <rect x="10" y="150" width="100" height="44" rx="6" class="box"/><text x="60" y="176" text-anchor="middle">Question</text>
+  <rect x="140" y="120" width="110" height="36" rx="6" class="box"/><text x="195" y="143" text-anchor="middle">Keyword</text>
+  <rect x="140" y="186" width="110" height="36" rx="6" class="box"/><text x="195" y="209" text-anchor="middle">Vector</text>
+  <rect x="280" y="150" width="110" height="44" rx="6" class="box"/><text x="335" y="168" text-anchor="middle">Fuse and</text><text x="335" y="183" text-anchor="middle">rerank</text>
+  <rect x="420" y="150" width="110" height="44" rx="6" fill="color-mix(in srgb,var(--pub) 14%,var(--paper))" stroke="var(--pub)" stroke-width="2"/><text x="475" y="168" text-anchor="middle">Answer with</text><text x="475" y="183" text-anchor="middle">citations</text>
+  <rect x="560" y="150" width="110" height="44" rx="6" class="box"/><text x="615" y="168" text-anchor="middle">Verify, or</text><text x="615" y="183" text-anchor="middle">abstain</text>
+  <path d="M130 43 H160" class="ln" marker-end="url(#pa2)"/>
+  <path d="M300 43 H330" class="ln" marker-end="url(#pa2)"/>
+  <path d="M110 172 C125 172 125 138 140 138" class="ln" marker-end="url(#pa2)"/>
+  <path d="M110 172 C125 172 125 204 140 204" class="ln" marker-end="url(#pa2)"/>
+  <path d="M250 138 C265 138 265 166 280 166" class="ln" marker-end="url(#pa2)"/>
+  <path d="M250 204 C265 204 265 178 280 178" class="ln" marker-end="url(#pa2)"/>
+  <path d="M390 172 H420" class="ln" marker-end="url(#pa2)"/>
+  <path d="M530 172 H560" class="ln" marker-end="url(#pa2)"/>
+  <path d="M400 66 C400 95 230 95 200 120" class="ln" marker-end="url(#pa2)"/>
+  </g>
+</svg>
+<figcaption>Retrieval runs two ways at once, because policy questions mix exact terms (policy numbers, statute citations) with meaning.</figcaption>
+</figure>
+
+<h2>Chunk by the document's own structure</h2>
+<p>Fixed-size chunks of 500 tokens cut policies mid-sentence and separate a rule from its exceptions. Policies have numbered sections, and the section is the unit people cite. Chunk on headings, keep each chunk's policy number, title, kind and dates as columns you can filter on, and prepend a short header to the chunk text so the embedding knows what it's about.</p>
+<figure class="code"><figcaption>ingest.py: section chunks with metadata</figcaption><pre><code class="hl-py">from dataclasses import dataclass
+@dataclass
+class Chunk:
+    id: str                 # "3416-P#administering-medication"
+    policy: str             # "3416"
+    kind: str               # "policy" | "procedure"
+    title: str              # "Medication at School"
+    section: str            # "Administering medication"
+    adopted: str; revised: str
+    legal_refs: list[str]   # ["RCW 28A.210.260", ...]
+    text: str
+
+def chunks_for(doc) -&gt; list[Chunk]:
+    out = []
+    for sec in doc.sections:                     # split on the page's own headings
+        body = sec.text.strip()
+        if len(body) &gt; 3000:                     # rare: split long sections on paragraphs
+            parts = split_paragraphs(body, max_chars=2000, overlap_chars=200)
+        else:
+            parts = [body]
+        for i, part in enumerate(parts):
+            header = f"Policy {doc.number} {doc.title} ({doc.kind}), section: {sec.title}. Revised {doc.revised}.\n"
+            out.append(Chunk(f"{doc.number}{'-P' if doc.kind == 'procedure' else ''}#{slug(sec.title)}{'-' + str(i) if i else ''}",
+                             doc.number, doc.kind, doc.title, sec.title, doc.adopted, doc.revised,
+                             doc.legal_refs, header + part))
+    return out</code></pre></figure>
+
+<h2>Hybrid search, then rerank</h2>
+<p>Vector search finds "can my kid bring Advil to school?" in a section titled "Administering medication." Keyword search finds "what does policy 3416 say?" and "RCW 28A.210", which embeddings handle poorly. Run both, fuse the rankings with reciprocal rank fusion, and give the top 30 to a cross-encoder reranker that reads question and chunk together. Then pass only the top five or so to the model.</p>
+<figure class="code"><figcaption>retrieve.py: reciprocal rank fusion in a few lines</figcaption><pre><code class="hl-py">def rrf(*rankings: list[str], k: int = 60) -&gt; list[str]:
+    score: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, cid in enumerate(ranking):
+            score[cid] = score.get(cid, 0) + 1 / (k + rank + 1)
+    return sorted(score, key=score.get, reverse=True)
+
+def retrieve(q: str, n: int = 5) -&gt; list[Chunk]:
+    kw = db.fulltext(q, limit=30)                # Postgres websearch_to_tsquery
+    vec = db.vector(embed(q), limit=30)          # pgvector cosine
+    fused = rrf(kw, vec)[:30]
+    return rerank(q, fused)[:n]                  # cross-encoder scores, highest first</code></pre></figure>
+<div class="sim" data-sim="retrieval-lab" style="--wire:var(--w2)" data-title="Tune the retrieval" data-lede="Change how documents are chunked and searched, and watch retrieval, correct answers, abstention and cost move on a 60-question test set."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Citations you can check</h2>
+<p>Ask for a structured answer: a list of claims, each with the chunk IDs that support it and a short quote. Then check in code that every cited ID was in the retrieved set and every quote appears in that chunk's text. If a claim has no valid citation, drop it; if nothing survives, abstain. This turns "the model says it cited something" into a guarantee you can test.</p>
+<figure class="code"><figcaption>answer.py: structured claims, verified before anyone sees them</figcaption><pre><code class="hl-py">class Claim(BaseModel):
+    text: str
+    cites: list[str]            # chunk ids
+    quote: str                  # a short verbatim span from the first cited chunk
+
+class Answer(BaseModel):
+    claims: list[Claim]
+    covered: bool               # model's own view: do the sources answer this?
+
+def verify(ans: Answer, retrieved: dict[str, Chunk]) -&gt; Answer:
+    good = [c for c in ans.claims
+            if c.cites and all(cid in retrieved for cid in c.cites)
+            and normalize(c.quote) in normalize(retrieved[c.cites[0]].text)]
+    return Answer(claims=good, covered=ans.covered and bool(good))
+
+ABSTAIN = ("The district's policies I can search don't answer this directly. "
+           "The policy office can help: {contact}.")</code></pre></figure>
+<div class="note principle"><h4>Show the date on every citation</h4>
+<p>Policies change. An answer that cites "Policy 3416, section 3, revised May 2025" lets the reader judge whether it's current, and protects you when a policy changes after your last ingest. It's the single detail public-sector reviewers notice first.</p></div>
+
+<h2>The evaluation plan</h2>
+<p>Write the 60 questions yourself from the policies, before tuning anything, and keep 12 aside as a held-out set. Each case records the question, the sections that should be retrieved, the facts a correct answer must contain, and whether the right response is to abstain.</p>
+<div class="tbl"><table>
+<thead><tr><th>Slice</th><th>Count</th><th>Metric (how it's graded)</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Answerable from one policy</td><td>36</td><td>Recall@5 of the expected sections (code); fully correct answer (you, then a checked model grader)</td><td>Recall@5 ≥ 90%; correct ≥ 85%</td></tr>
+<tr><td>Needs a policy and its procedure, or two policies</td><td>12</td><td>Both sources retrieved and cited (code); correct (grader)</td><td>Correct ≥ 70%</td></tr>
+<tr><td>Not covered by any policy</td><td>12</td><td>Abstains (code)</td><td>≥ 90%</td></tr>
+<tr><td>All</td><td>60</td><td>Citation precision: cited section supports the claim (grader, spot-checked)</td><td>≥ 95%</td></tr>
+</tbody></table></div>
+<p>Report four configurations side by side: no retrieval, keyword only, vector only, and the full hybrid with reranking. The comparison is what makes the result believable.</p>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w2)">
+  <li data-t="0:00">"Our district has 190 policies. Parents and staff ask the same questions every week, and getting it wrong matters."</li>
+  <li data-t="0:20">Ask "Can my child carry an inhaler at school?" Show the answer, the two citations with section names and revision dates, and click through to the source.</li>
+  <li data-t="1:20">Ask something no policy covers, such as the cafeteria's lunch menu. Show it abstain and point to the right office. Then ask by number, "what does 3416 say about field trips?", and show keyword search finding it.</li>
+  <li data-t="2:00">The table: hybrid with reranking against no retrieval and single-method search, with n and cost per question.</li>
+  <li data-t="2:40">"Next: nightly change detection, a Spanish interface, and a pilot with the district office's front desk."</li>
+</ol>
+
+<div class="note field"><h4>From the field: the assistant is not the source of truth</h4>
+<p>Policy and records staff will worry that people will treat the assistant's words as policy. Put the citation first and the summary second, link every claim to the adopted text, and say on the page that the adopted policy governs. That framing turns a worry into a reason to pilot it.</p></div>
+<div class="note pitfall"><h4>Pitfall: the model's general knowledge</h4>
+<p>Models know what school policies usually say. That's exactly the danger: an answer that sounds right for a typical district and is wrong for this one. Your "no retrieval" baseline will show it. Keep the instruction to answer only from the provided sections, and let the verifier enforce it.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Chunk by the document's own sections and keep its metadata as filterable columns; prepend a short header so each chunk says what it's about.</li>
+  <li>Hybrid search handles both meaning and exact terms like policy numbers and statute citations; a reranker then picks the best few.</li>
+  <li>Ask for structured claims with citations and quotes, verify them in code, and abstain when nothing survives.</li>
+  <li>Evaluate retrieval, correctness, citation quality and abstention separately, against baselines, with a held-out set.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="3"><p class="q-prompt">A user asks "what does RCW 28A.210.260 require?" and vector search returns unrelated sections. What fixes it?</p>
+<ol><li><button>A larger embedding model</button></li><li><button>Smaller chunks</button></li><li><button>A higher temperature</button></li><li><button>Adding keyword search and fusing its results with vector search</button></li></ol>
+<p class="q-why">Exact identifiers like statute citations and policy numbers are what keyword search is good at and embeddings are weak at.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">How do you guarantee that every claim in an answer is supported by a retrieved policy?</p>
+<ol><li><button>Tell the model to always cite</button></li><li><button>Return structured claims with chunk IDs and quotes, and check in code that each ID was retrieved and each quote appears in that chunk</button></li><li><button>Ask a second model whether the answer seems right</button></li><li><button>Show the retrieved chunks below the answer</button></li></ol>
+<p class="q-why">A prompt asks; code verifies. Drop unsupported claims and abstain if none remain.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why include 12 questions that no policy answers?</p>
+<ol><li><button>They test abstention, which catches the most damaging failure: confidently inventing policy</button></li><li><button>To make the score look lower and more modest</button></li><li><button>To test latency</button></li><li><button>They're optional filler</button></li></ol>
+<p class="q-why">For a public agency, a made-up policy is worse than no answer. Measure it directly.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w2)"><h2>Exercise: write ten test questions first</h2>
+<p>Open your district's policy page and write ten questions a parent or a new teacher might ask: six with clear answers, two that need a policy and its procedure, two that no policy answers. For each, note the sections a good answer must cite. You've started the evaluation set before writing a line of retrieval code, which is the right order.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://ferndalesd.org/411533_2">Policies and procedures</a>: Ferndale School District, an example of Washington's six-area policy structure</li>
+  <li><a href="https://wssda.org/?p=131">Model policy subscription</a> and <a href="https://wssda.org/2025/07/critical-important-or-discretionary-understanding-model-policies-and-wssdas-new-way-of-presenting-them/">Understanding model policies</a>: WSSDA</li>
+  <li><a href="https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm">Extension of compliance dates for web and mobile accessibility, ADA Title II</a>: Federal Register, April 20, 2026</li>
+  <li><a href="https://www.sog.unc.edu/node/368015">Deadlines to comply with ADA web accessibility requirements extended by one year</a>: UNC School of Government, April 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

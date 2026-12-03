@@ -1,0 +1,159 @@
+
+<section class="module" id="m4" data-title="Fine-tuned syslog triage" data-wire="var(--w4)" data-group="Core projects">
+<div class="wire-band" style="--wire:var(--w4)"></div>
+<header class="mod-head">
+  <p class="mod-num">Core project · Module 4 of 9</p>
+  <h1>Fine-tuned syslog triage</h1>
+  <p class="lede">A large model can label a log line well, but not millions of them a day at a sensible cost or speed. This project fine-tunes a small open model to sort network syslog into categories and actions, then compares it fairly against a large prompted model, a small prompted model and plain rules. The comparison is the deliverable: few candidates can show a fine-tune with honest numbers on both sides.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w4)">
+  <div><b>For</b><span>Employers</span></div>
+  <div><b>Proves</b><span>Data labeling, LoRA fine-tuning, leakage-safe evaluation, cost and latency trade-offs</span></div>
+  <div><b>Time</b><span>2 to 3 weeks</span></div>
+  <div><b>Stack</b><span>A small open-weights model, LoRA (Unsloth, PEFT or MLX), vLLM or llama.cpp, Graylog</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w4)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Build a labeled dataset with a large model as the labeler and yourself as the check on it.</li>
+    <li>Split data so the test set measures generalization, not memorized templates.</li>
+    <li>Fine-tune a small model with LoRA and serve it.</li>
+    <li>Compare four approaches on accuracy, recall on the rare important class, latency and cost, and design a cascade.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w4)">
+  <h2>Build: log-triage</h2>
+  <ol>
+    <li>A generator for realistic Cisco IOS and IOS XE, and PAN-OS system log lines from about 120 message templates, with varied hosts, interfaces, users and timings. Keep any real lines you use for private testing only.</li>
+    <li>Labels for 12,000 lines: category (link, routing, auth, hardware, environment, security policy, config change, noise) and action (ignore, watch, page), produced by a large model and checked by you on a 400-line stratified sample.</li>
+    <li>A LoRA fine-tune of a small model on the training split, a served endpoint, and a sidecar that labels lines from a Graylog stream.</li>
+    <li>A comparison of rules, small prompted, large prompted and fine-tuned small on the same held-out test set, then a cascade.</li>
+  </ol>
+  <p class="cost">Cost: $5 to $15 for labeling; training a small model with LoRA fits on one consumer GPU, an Apple Silicon Mac, or an hour or two of rented GPU time.</p>
+</div>
+
+<h2>The brief</h2>
+<p>A district's Graylog takes in syslog from every switch, router and firewall at 40 sites. Most lines are routine. A few mean a building is about to lose connectivity, a power supply is failing, or someone is guessing passwords. Rules catch the patterns someone thought to write. The request: <em>"Tell me which lines matter, as they arrive, without paying a frontier model to read every DHCP renewal."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>A labeled dataset with your measured agreement with the labeler</td><td>A cascade: the small model handles confident lines and escalates the rest to a large model</td></tr>
+<tr><td>A LoRA fine-tune, served, with throughput measured</td><td>A drift check: weekly, sample live lines, label them, and alert when accuracy drops</td></tr>
+<tr><td>A four-way comparison on a leakage-safe test set</td><td>Integration: labels flow back into Graylog as a field you can alert on</td></tr>
+<tr><td>A results table with cost per million lines and p95 latency</td><td>A short write-up on what the model gets wrong and why</td></tr>
+</tbody></table></div>
+
+<h2>Labels you can trust</h2>
+<p>Using a large model to label training data for a small one is standard practice, sometimes called distillation. It's only as good as the labels, so measure them. Label a stratified sample of 400 lines yourself without looking at the model's labels, then compare. If you agree less than about 90% of the time on the action, fix the labeling prompt or the label definitions before training anything. Most disagreements will be about definitions, such as whether a single interface flap is "watch" or "ignore." Write those decisions into a short labeling guide and give it to the labeler.</p>
+<figure class="code"><figcaption>One training example in chat format</figcaption><pre><code class="hl-py">{"messages": [
+  {"role": "system", "content": "Classify one network syslog line. Reply with JSON: {\"category\": ..., \"action\": ...}."},
+  {"role": "user", "content": "Oct 14 07:12:44 LIN-IDF2-SW01 %PLATFORM_ENV-1-PWR: Power supply 2 failed"},
+  {"role": "assistant", "content": "{\"category\": \"hardware\", \"action\": \"page\"}"}],
+ "template": "PLATFORM_ENV-1-PWR", "site": "LIN"}</code></pre></figure>
+
+<h2>Split by template, not by line</h2>
+<p>Generated or real, log lines come from a limited set of message templates. If lines from the same template land in both training and test sets, the test only measures whether the model memorized templates, and the score will be far higher than anything you'll see on new message types. Split by template family: hold out about a fifth of the templates entirely, so the test set contains message types the model has never seen. Keep a second test set with seen templates, and report both. The gap between them is one of the most interesting numbers in your write-up.</p>
+<figure class="code"><figcaption>split.py: leakage-safe splits</figcaption><pre><code class="hl-py">import random
+rows = load_jsonl("data/labeled.jsonl")
+templates = sorted({r["template"] for r in rows})
+random.Random(7).shuffle(templates)
+unseen = set(templates[: len(templates) // 5])          # never trained on
+
+test_unseen = [r for r in rows if r["template"] in unseen]
+seen_rows = [r for r in rows if r["template"] not in unseen]
+random.Random(7).shuffle(seen_rows)
+n = len(seen_rows)
+train, val, test_seen = seen_rows[: int(.8 * n)], seen_rows[int(.8 * n): int(.9 * n)], seen_rows[int(.9 * n):]
+assert not {r["template"] for r in train} &amp; unseen</code></pre></figure>
+<div class="note pitfall"><h4>Pitfall: the rare class disappears</h4>
+<p>Perhaps one line in a few hundred deserves a page. A model that never says "page" can still score over 99% accuracy. Report recall on the page class as its own headline number, use macro-averaged F1 rather than accuracy, and oversample page examples in training if recall is low.</p></div>
+
+<h2>Train, serve, compare</h2>
+<p>LoRA trains a small set of adapter weights instead of the whole model, which is why it fits on modest hardware. Start with conservative settings, such as a rank of 16, two or three epochs and a learning rate around 2e-4, and watch validation loss; stop when it turns up. Serve the merged model with vLLM on a GPU or llama.cpp on a CPU, and measure throughput in lines per second at a realistic batch size.</p>
+<div class="sim" data-sim="triage-cascade" style="--wire:var(--w4)" data-title="Which model reads the logs?" data-lede="Compare four ways to label log lines, then build a cascade and set the confidence threshold that decides what gets escalated."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+<p>The cascade is usually the answer you end up recommending: the fine-tuned model labels everything, and lines where its confidence is low go to a large model. Confidence can come from the probability of the first label token or from a small calibration step on the validation set. The threshold is a business decision: it trades cost against the chance of missing a line that should have paged someone.</p>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 200" role="img" aria-label="Triage pipeline. Syslog flows from devices to Graylog. A sidecar reads the stream and sends each line to the fine-tuned small model. Confident labels are written back. Low-confidence lines go to a large model. Lines labeled page trigger an alert. A weekly sample is labeled and compared to catch drift.">
+  <defs><marker id="pa4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="74" width="90" height="44" rx="6" class="box"/><text x="55" y="100" text-anchor="middle">Devices</text>
+  <rect x="130" y="74" width="90" height="44" rx="6" class="box"/><text x="175" y="100" text-anchor="middle">Graylog</text>
+  <rect x="250" y="74" width="90" height="44" rx="6" class="box"/><text x="295" y="100" text-anchor="middle">Sidecar</text>
+  <rect x="370" y="66" width="120" height="60" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="430" y="92" text-anchor="middle" style="font-weight:700">Fine-tuned</text><text x="430" y="108" text-anchor="middle">small model</text>
+  <rect x="530" y="10" width="140" height="40" rx="6" class="box" stroke-dasharray="4 3"/><text x="600" y="34" text-anchor="middle">Large model</text>
+  <rect x="530" y="76" width="140" height="40" rx="6" class="box"/><text x="600" y="100" text-anchor="middle">Label written back</text>
+  <rect x="530" y="142" width="140" height="40" rx="6" class="box" style="stroke:var(--w-bad);stroke-width:2"/><text x="600" y="166" text-anchor="middle">Page on-call</text>
+  <rect x="250" y="146" width="160" height="36" rx="6" class="box" stroke-dasharray="4 3"/><text x="330" y="168" text-anchor="middle">Weekly drift sample</text>
+  <path d="M100 96 H130" class="ln" marker-end="url(#pa4)"/>
+  <path d="M220 96 H250" class="ln" marker-end="url(#pa4)"/>
+  <path d="M340 96 H370" class="ln" marker-end="url(#pa4)"/>
+  <path d="M490 84 C510 84 510 30 530 30" class="ln" marker-end="url(#pa4)"/>
+  <path d="M490 96 H530" class="ln" marker-end="url(#pa4)"/>
+  <path d="M600 50 V76" class="ln" marker-end="url(#pa4)"/>
+  <path d="M600 116 V142" class="ln" marker-end="url(#pa4)"/>
+  <path d="M175 118 C175 164 220 164 250 164" class="ln" marker-end="url(#pa4)"/>
+  <text x="504" y="58" style="font-size:11px" class="muted">unsure</text>
+  </g>
+</svg>
+<figcaption>The small model does the volume; the large model handles what the small one isn't sure about.</figcaption>
+</figure>
+
+<h2>The evaluation plan</h2>
+<div class="tbl"><table>
+<thead><tr><th>Measure</th><th>On</th><th>Report for each of the four approaches and the cascade</th></tr></thead>
+<tbody>
+<tr><td>Macro F1 for category and for action</td><td>Seen-template test set and unseen-template test set, separately</td><td>Both numbers, and the gap</td></tr>
+<tr><td>Recall on "page"</td><td>Both test sets</td><td>The headline number; a miss here is the costly error</td></tr>
+<tr><td>Agreement with your own labels</td><td>Your 400-line hand-labeled sample</td><td>Shows the labeler's ceiling</td></tr>
+<tr><td>p95 latency per line and lines per second</td><td>A 10,000-line replay at realistic batch size</td><td>On the hardware you name</td></tr>
+<tr><td>Cost per million lines</td><td>Measured token counts times current prices, plus hosting for the small model</td><td>Shown with your assumptions</td></tr>
+</tbody></table></div>
+<p>A reasonable bar: the fine-tuned model within a few points of the large prompted model on macro F1 for seen templates, page recall of at least 95% for the cascade, and cost per million lines at least ten times lower than the large model alone. If your results miss that, publish them anyway with an explanation; an honest negative result with a clear analysis is still strong evidence.</p>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w4)">
+  <li data-t="0:00">"Our Graylog takes in millions of lines a day. The few that matter are buried, and reading them all with a frontier model would cost more than the problem."</li>
+  <li data-t="0:20">Replay a burst of 10,000 lines through the sidecar. Show labels appearing in real time, a page firing on a failed power supply, and the lines-per-second counter.</li>
+  <li data-t="1:20">Show a line from a template it never saw being escalated to the large model because confidence was low, and the large model labeling it correctly.</li>
+  <li data-t="2:00">The comparison table: four approaches and the cascade, on seen and unseen templates, with page recall and cost per million lines.</li>
+  <li data-t="2:40">"Next: run it alongside our existing alerts for a month and compare what each catches."</li>
+</ol>
+<div class="note field"><h4>From the field: the comparison is the product</h4>
+<p>Hiring managers have seen plenty of fine-tunes with one impressive number. What they rarely see is a fair comparison that shows where the small model loses, what the cascade costs, and why you'd recommend it anyway. That table, and your explanation of the unseen-template gap, is what turns this into a strong interview story.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Label with a large model, but measure its agreement with you on a stratified sample before training on its labels.</li>
+  <li>Split by template family so the test measures generalization; report seen and unseen results separately.</li>
+  <li>Report macro F1 and recall on the rare important class, never accuracy alone.</li>
+  <li>A cascade often wins: the small model does the volume and escalates what it's unsure about, with the threshold set as a business decision.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">Your fine-tuned model scores 98% on a randomly split test set but 81% on lines from new templates. What explains the gap?</p>
+<ol><li><button>The model is broken</button></li><li><button>Random splitting put lines from the same templates in training and test, so the 98% partly measures memorized templates</button></li><li><button>The test set is too small</button></li><li><button>Temperature was too high</button></li></ol>
+<p class="q-why">Template leakage inflates scores. Holding out whole template families measures what happens with message types the model hasn't seen.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Only 0.3% of lines should page someone. Which metric belongs in the headline?</p>
+<ol><li><button>Overall accuracy</button></li><li><button>Precision on "ignore"</button></li><li><button>Training loss</button></li><li><button>Recall on "page"</button></li></ol>
+<p class="q-why">A model that never pages scores 99.7% accuracy. Recall on the rare, costly class is what matters.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">What does raising the cascade's confidence threshold do?</p>
+<ol><li><button>Escalates more lines to the large model: higher cost, usually fewer misses</button></li><li><button>Escalates fewer lines and lowers cost with no trade-off</button></li><li><button>Retrains the small model</button></li><li><button>Has no effect on cost</button></li></ol>
+<p class="q-why">More lines fall below a higher threshold and go to the large model. The threshold trades cost against risk.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w4)"><h2>Exercise: write the labeling guide</h2>
+<p>Before generating any data, write one page that defines each category and each action with two examples apiece, including the hard borderline cases: one interface flap, a burst of failed logins from a known scanner, a config change made at 2 a.m. Label 50 lines with your own guide, wait a day, label them again, and measure how often you agree with yourself. That number is the ceiling for any model.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://docs.unsloth.ai/">Unsloth documentation</a>: LoRA fine-tuning on a single GPU</li>
+  <li><a href="https://huggingface.co/docs/peft/index">PEFT documentation</a>: LoRA and other parameter-efficient methods, Hugging Face</li>
+  <li><a href="https://docs.vllm.ai/">vLLM documentation</a>: serving fine-tuned models</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

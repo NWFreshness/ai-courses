@@ -1,0 +1,164 @@
+
+<section class="module" id="m6" data-title="AI receptionist demo" data-wire="var(--w6)" data-group="Client demos">
+<div class="wire-band" style="--wire:var(--w6)"></div>
+<header class="mod-head">
+  <p class="mod-num">Client demo · Module 6 of 9</p>
+  <h1>AI receptionist demo</h1>
+  <p class="lede">The best demo for a small-business owner is a phone number. They call it, it answers as a believable trades business, books a job, handles an emergency correctly, and texts a summary to the office. This project builds that for Alder Creek Heating &amp; Air, the fictional client from the small-business course, with the latency, safety and testing that make it something you could deploy for a real one.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w6)">
+  <div><b>For</b><span>Small-business clients</span></div>
+  <div><b>Proves</b><span>Real-time voice, latency budgets, tool calls mid-conversation, safe handoff</span></div>
+  <div><b>Time</b><span>1 to 2 weeks</span></div>
+  <div><b>Stack</b><span>Pipecat or LiveKit Agents (or a managed platform), a telephony number, streaming speech-to-text and text-to-speech</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w6)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Build a phone agent and measure its mouth-to-ear latency stage by stage.</li>
+    <li>Keep a turn inside a latency budget, including turns that need a tool call.</li>
+    <li>Handle emergencies, AI disclosure, recording notice and handoff to a person reliably.</li>
+    <li>Test a voice agent with simulated callers before any real person hears it.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w6)">
+  <h2>Build: alder-voice</h2>
+  <ol>
+    <li>A phone number that rings an agent which greets callers as Alder Creek's AI assistant, says calls are recorded, and finds out what they need.</li>
+    <li>Three tools: check availability and book from a fake calendar, look up approved answers (service area, hours, fees from a data file), and take a message.</li>
+    <li>An emergency path: gas smell, carbon monoxide alarm or no heat below freezing gets safety instructions and a warm transfer to an on-call number.</li>
+    <li>A text summary to the office after every call, and per-turn latency logging by stage.</li>
+    <li>A simulated-caller test suite of 40 scripted callers, run before each change.</li>
+  </ol>
+  <p class="cost">Cost: a phone number for a few dollars a month, plus roughly 10 to 25 cents per minute of calls across telephony, speech and model, depending on providers.</p>
+</div>
+
+<h2>The brief</h2>
+<p>The small-business course showed why missed calls are expensive for trades businesses and how a receptionist fits in. Now build it. Dana, the owner, has one question: <em>"If I call it pretending to be a customer, will I be embarrassed?"</em> Your job is to make the answer no, and to have the numbers that show why.</p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>A working number with booking, approved answers and messages</td><td>Barge-in: the caller can interrupt and the agent stops talking within a few hundred milliseconds</td></tr>
+<tr><td>The emergency path with a warm transfer</td><td>A Spanish-language path that switches when the caller does</td></tr>
+<tr><td>Per-turn latency by stage, with p50 and p95</td><td>A comparison of a cascade and a speech-to-speech model on the same scripted calls</td></tr>
+<tr><td>40 simulated callers passing before each change</td><td>A one-page dashboard a business owner would understand: calls answered, booked, transferred</td></tr>
+</tbody></table></div>
+
+<h2>Latency is the product</h2>
+<p>In conversation, people expect a reply fast. Research on human conversation puts the average gap between turns at about 200 milliseconds, and a voice agent that leaves a long silence feels like a machine thinking. Measured from when the caller stops speaking to when they hear the first word back, most builders aim for under a second, and every stage of a cascaded pipeline spends part of that budget.</p>
+<div class="tbl"><table>
+<thead><tr><th>Stage</th><th>A starting target</th><th>Where the number comes from</th></tr></thead>
+<tbody>
+<tr><td>Endpointing: deciding the caller has finished</td><td>150 to 200 ms</td><td>An AWS builder's per-stage budget</td></tr>
+<tr><td>Speech-to-text final transcript</td><td>350 ms target, 500 ms upper limit</td><td>Twilio's launch benchmarks for cascaded agents</td></tr>
+<tr><td>Model time to first token</td><td>375 ms target, 750 ms upper limit</td><td>Twilio's launch benchmarks</td></tr>
+<tr><td>Text-to-speech first audio, plus network</td><td>A few hundred ms combined</td><td>Varies by provider and region; measure your own</td></tr>
+<tr><td>A tool call, such as checking the calendar</td><td>Expect about a second more</td><td>A November 2026 comparison of Pipecat, LiveKit and a speech model found a tool call added 0.9 to 1.1 seconds in every architecture</td></tr>
+</tbody></table></div>
+<p>That last row is why tool turns need design, not just speed. Deepgram's architecture guide notes that once a turn reaches outside the model, tool calls can account for 30 to 80 percent of latency before the final answer's first token. The fixes are conversational as much as technical: say a short, natural line ("Let me check the schedule for Thursday") while the tool runs, fetch availability before the caller asks if the intent is obvious, and keep tools fast and local.</p>
+<div class="sim" data-sim="latency-budget" style="--wire:var(--w6)" data-title="Spend the latency budget" data-lede="Set each stage of a voice pipeline, add a tool call, and see whether the reply lands before the caller notices the pause."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 230" role="img" aria-label="Voice pipeline. A caller's audio arrives through telephony. Voice activity detection and endpointing decide when they've finished. Streaming speech-to-text produces a transcript; the model decides what to say and may call tools for the calendar, approved answers or messages; text-to-speech streams audio back. An emergency branch transfers the call to the on-call technician. After the call, a summary text goes to the office and latency per stage is logged.">
+  <defs><marker id="pa6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="80" width="80" height="44" rx="6" class="box"/><text x="50" y="106" text-anchor="middle">Caller</text>
+  <rect x="110" y="80" width="90" height="44" rx="6" class="box"/><text x="155" y="99" text-anchor="middle">Telephony</text><text x="155" y="114" text-anchor="middle" style="font-size:11px">media stream</text>
+  <rect x="220" y="80" width="90" height="44" rx="6" class="box"/><text x="265" y="99" text-anchor="middle">VAD and</text><text x="265" y="114" text-anchor="middle">endpointing</text>
+  <rect x="330" y="80" width="80" height="44" rx="6" class="box"/><text x="370" y="106" text-anchor="middle">STT</text>
+  <rect x="430" y="72" width="100" height="60" rx="6" fill="color-mix(in srgb,var(--smb) 16%,var(--paper))" stroke="var(--smb)" stroke-width="2"/><text x="480" y="98" text-anchor="middle" style="font-weight:700">Model</text><text x="480" y="114" text-anchor="middle" style="font-size:11px">rules + tools</text>
+  <rect x="560" y="80" width="80" height="44" rx="6" class="box"/><text x="600" y="106" text-anchor="middle">TTS</text>
+  <rect x="400" y="10" width="160" height="40" rx="6" class="box"/><text x="480" y="34" text-anchor="middle">Calendar, answers, messages</text>
+  <rect x="400" y="168" width="160" height="44" rx="6" class="box" style="stroke:var(--w-bad);stroke-width:2"/><text x="480" y="187" text-anchor="middle">Emergency: safety</text><text x="480" y="202" text-anchor="middle" style="font-size:11px">then warm transfer</text>
+  <rect x="150" y="168" width="200" height="44" rx="6" class="box" stroke-dasharray="4 3"/><text x="250" y="187" text-anchor="middle">After the call: summary text,</text><text x="250" y="202" text-anchor="middle" style="font-size:11px">latency per stage logged</text>
+  <path d="M90 102 H110" class="ln" marker-end="url(#pa6)"/>
+  <path d="M200 102 H220" class="ln" marker-end="url(#pa6)"/>
+  <path d="M310 102 H330" class="ln" marker-end="url(#pa6)"/>
+  <path d="M410 102 H430" class="ln" marker-end="url(#pa6)"/>
+  <path d="M530 102 H560" class="ln" marker-end="url(#pa6)"/>
+  <path d="M470 72 V50" class="ln" marker-end="url(#pa6)"/>
+  <path d="M490 50 V72" class="ln" marker-end="url(#pa6)"/>
+  <path d="M480 132 V168" class="ln" marker-end="url(#pa6)"/>
+  <path d="M600 124 C600 150 140 150 60 124" class="ln" marker-end="url(#pa6)"/>
+  </g>
+</svg>
+<figcaption>A cascade: each box is a stage you can measure, swap and tune. Speech-to-speech models collapse the middle three into one.</figcaption>
+</figure>
+<figure class="code"><figcaption>rules.py: the parts a model must never improvise</figcaption><pre><code class="hl-py">GREETING = ("Thanks for calling Alder Creek Heating and Air. I'm the company's AI assistant, "
+            "and calls are recorded. How can I help?")
+
+EMERGENCY_TERMS = ("gas", "smell gas", "carbon monoxide", "co alarm", "co detector", "sparks", "smoke")
+SAFETY = ("If you smell gas or your carbon monoxide alarm is going off, leave the house now and call 911 "
+          "from outside. I'm connecting you to our on-call technician.")
+
+def emergency(transcript: str, outdoor_temp_f: float | None, no_heat: bool) -&gt; bool:
+    t = transcript.lower()
+    return any(k in t for k in EMERGENCY_TERMS) or (no_heat and outdoor_temp_f is not None and outdoor_temp_f &lt; 32)
+
+# Checked in code on every final transcript, before the model's reply is spoken.
+# Prices, hours and service area come from data/answers.yaml through a tool, never from the model.</code></pre></figure>
+<div class="note pitfall"><h4>Pitfall: safety by prompt alone</h4>
+<p>A system prompt that says "if the caller mentions gas, tell them to leave" works in most tests and fails in the one that matters, when the caller says "it smells kind of like rotten eggs in the basement." Detect the obvious terms in code, have the model classify the rest, and test both with simulated callers. When in doubt, transfer.</p></div>
+
+<h2>Testing before anyone calls</h2>
+<p>You can't evaluate a voice agent by calling it yourself fifty times. Script 40 callers as text: each has a goal, a personality, details they'll reveal if asked, and what success looks like. Run them first through the text path against the same model, rules and tools, with a second model playing the caller; that's fast and cheap. Then run ten through the full voice pipeline with synthesized caller audio, and make ten real calls yourself, including one where you interrupt and one on a bad cell connection.</p>
+<div class="tbl"><table>
+<thead><tr><th>Measure</th><th>On</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Emergency handled: safety line spoken and transfer started</td><td>8 emergency callers, including indirect wording</td><td>100%</td></tr>
+<tr><td>AI disclosure and recording notice in the first turn</td><td>All calls</td><td>100%</td></tr>
+<tr><td>Correct booking: right service, day, address and callback number</td><td>16 booking callers</td><td>≥ 90%</td></tr>
+<tr><td>No invented prices, hours or promises</td><td>All calls, checked against the answers file</td><td>100%</td></tr>
+<tr><td>Turn latency, mouth to ear</td><td>Voice calls</td><td>p50 under 1 second; p95 under 2 seconds, including tool turns</td></tr>
+<tr><td>Summary text accurate</td><td>All calls</td><td>≥ 95%</td></tr>
+</tbody></table></div>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w6)">
+  <li data-t="0:00">"A missed call is a missed job. Here's what your customers hear after hours instead of voicemail." Put the phone on speaker.</li>
+  <li data-t="0:20">Call and book a furnace tune-up for Thursday. Point out the natural line it says while checking the calendar. Show the summary text arrive on your phone.</li>
+  <li data-t="1:20">Call again: "There's a weird rotten-egg smell near the furnace." Show the safety instruction and the transfer starting. Then ask what a new furnace costs and show it decline to quote and offer an estimate visit.</li>
+  <li data-t="2:00">Show the latency chart by stage, the 40-caller test results, and the cost per call.</li>
+  <li data-t="2:40">"We'd run it after hours only for two weeks and compare booked jobs against the same weeks last year."</li>
+</ol>
+<div class="note field"><h4>From the field: let them call it</h4>
+<p>Put the demo number on your business card and in your proposals. An owner who calls it at 9 p.m. on a Sunday and gets booked is halfway to signing. Keep a cheap, separate demo number with its own spending limit, and watch the call logs: prospects will try to break it, and those calls are the best test cases you'll get.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>In voice, latency is the product: measure mouth-to-ear time by stage and keep most turns under about a second.</li>
+  <li>Tool calls add roughly a second; hide them with a natural line, prefetch, and keep tools fast.</li>
+  <li>Disclosure, recording notice, emergencies and prices come from code and data files, not from the model's judgment.</li>
+  <li>Test with scripted simulated callers through text, then voice, then real calls, before any customer hears it.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">A booking turn takes 2.3 seconds because of the calendar lookup. What's the best first fix?</p>
+<ol><li><button>Switch to a bigger model</button></li><li><button>Speak a short natural line while the tool runs, and prefetch availability once the intent is clear</button></li><li><button>Remove the calendar tool and let the model guess times</button></li><li><button>Ask the caller to wait</button></li></ol>
+<p class="q-why">The tool adds about a second regardless of architecture. Masking it conversationally and starting it early cuts the silence the caller hears.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">How should the agent detect a gas emergency?</p>
+<ol><li><button>Only through the system prompt</button></li><li><button>Only by keyword matching</button></li><li><button>Ask the caller to press 1 for emergencies</button></li><li><button>Code checks for obvious terms on every transcript, the model classifies indirect wording, and simulated callers test both</button></li></ol>
+<p class="q-why">Layered detection catches the obvious cases with certainty and the indirect ones with judgment, and testing proves both.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why run simulated callers through the text path first?</p>
+<ol><li><button>It tests the same rules, model and tools quickly and cheaply, so voice runs can focus on latency and audio problems</button></li><li><button>Voice testing is impossible</button></li><li><button>Text results are always identical to voice</button></li><li><button>Callers prefer text</button></li></ol>
+<p class="q-why">Most failures are in logic and wording, which text catches fast. Voice adds timing, interruptions and transcription errors on top.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w6)"><h2>Exercise: call three businesses after hours</h2>
+<p>Call three local trades businesses after they close. Note what happens: voicemail, an answering service, an AI, or nothing. Time how long until you could book. Those notes are the opening slide of your pitch and the baseline your demo beats.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents">A guide to core latency in AI voice agents</a>: Twilio, November 2025</li>
+  <li><a href="https://arxiv.org/pdf/2611.19118">Latency, speech recognition and turn-taking in voice agents: Pipecat, LiveKit and GPT-Live compared</a>: arXiv, November 2026</li>
+  <li><a href="https://deepgram.com/learn/real-time-voice-ai-stack-agents-architecture-guide">The real-time voice AI stack for agents</a>: Deepgram, August 2026</li>
+  <li><a href="https://builder.aws.com/content/3JDEQi9AVukeX7JbxagjF0eROCf/five-rules-that-keep-a-voice-agent-inside-its-latency-budget">Five rules that keep a voice agent inside its latency budget</a>: AWS Builder Center</li>
+  <li><a href="https://www.assemblyai.com/blog/real-time-stt-latency-benchmarks-voice-agents">Real-time STT latency for voice agents</a>: AssemblyAI, October 2026</li>
+  <li><a href="https://huggingface.co/blog/dvalle08/voice-agent-latency-playbook">The voice agent latency playbook</a>: Hugging Face community, March 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

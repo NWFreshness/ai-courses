@@ -103,7 +103,32 @@ def hero_day(cfg):
             f'<ol>{"".join(rows)}</ol></div>')
 
 
-HEROES = {"loom": hero_loom, "tokens": hero_tokens, "trace": hero_trace, "queue": hero_queue, "day": hero_day}
+AUDIENCE = {"Employers": "var(--emp)", "SMB clients": "var(--smb)", "Public sector": "var(--pub)", "Private sector": "var(--prv)"}
+
+
+def hero_matrix(cfg):
+    """Proving Ground: projects against the skills each one proves; a row's name gets a tick when you finish it."""
+    cols = cfg["matrix_cols"]
+    out = ['<div class="mx-table mx-headrow" aria-hidden="true"><span></span>' +
+           "".join(f'<span class="mx-colh">{htmlmod.escape(c)}</span>' for c in cols) + '</div>']
+    d = 0
+    for mid, name, aud, cells in cfg["matrix_rows"]:
+        if mid == cfg["matrix_rows"][-2][0]:
+            out.append('<p class="mx-sep" aria-hidden="true">Capstones</p>')
+        dots = []
+        for i in range(len(cols)):
+            on = i in cells
+            dots.append(f'<span class="mx-cell"><i class="{"on" if on else "off"}"' + (f' style="--d:{d}"' if on else "") + '></i></span>')
+            d += on
+        label = f'Project {mid[1:]}: {name}, for {aud.lower()}. Proves {", ".join(cols[i] for i in cells)}.'
+        out.append(f'<a class="mx-table mx-row" href="#{mid}" data-mod="{mid}" style="--rc:{AUDIENCE[aud]}" aria-label="{htmlmod.escape(label)}">'
+                   f'<span class="mx-name">{htmlmod.escape(name)}<small>{htmlmod.escape(aud)}</small></span>{"".join(dots)}</a>')
+    key = "".join(f'<span style="--c:{v}">{k}</span>' for k, v in AUDIENCE.items())
+    return (f'<div class="mx"><p class="mx-head"><b>{htmlmod.escape(cfg["hero_title"])}</b><span>each row is a project; select one to open it</span></p>'
+            + "".join(out) + f'<p class="mx-key">{key}</p></div>')
+
+
+HEROES = {"loom": hero_loom, "tokens": hero_tokens, "trace": hero_trace, "queue": hero_queue, "day": hero_day, "matrix": hero_matrix}
 
 
 # ---------------------------------------------------------------- charts
@@ -498,7 +523,7 @@ def build_review(courses):
 
 if __name__ == "__main__":
     folders = sorted(p for p in (ROOT / "courses").iterdir() if (p / "course.json").exists())
-    order = {"llm-engineering": 0, "agents": 1, "harness-engineering": 2, "ai-fde": 3, "smb-ai": 4}
+    order = {"llm-engineering": 0, "agents": 1, "harness-engineering": 2, "ai-fde": 3, "smb-ai": 4, "projects": 5}
     folders.sort(key=lambda p: order.get(p.name, 9))
     print("Building courses:")
     built = [build_course(f) for f in folders]

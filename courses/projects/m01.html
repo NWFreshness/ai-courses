@@ -1,0 +1,192 @@
+
+<section class="module" id="m0" data-title="What makes a demo count" data-wire="var(--w0)" data-group="The standard">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head">
+  <p class="mod-num">The standard · Module 0 of 9</p>
+  <h1>What makes a demo count</h1>
+  <p class="lede">Most portfolio projects fail for the same reason: they show that something ran once. A project that counts shows how well it works, how you know, what it costs, where it breaks, and what you decided along the way. This module sets that standard and gives you the proof pack every project in this track ships with.</p>
+</header>
+
+<div class="objectives" style="--wire:var(--w0)">
+  <h2>By the end of this module you can</h2>
+  <ul>
+    <li>List the parts of a proof pack and say what each one proves to an employer or a client.</li>
+    <li>Build a small, versioned evaluation set and report results with the sample size and a baseline.</li>
+    <li>Write a README whose first screen tells a stranger what the project does and how well.</li>
+    <li>Plan a three-minute demo that includes a failure handled on purpose.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w0)">
+  <h2>Build: a project template you'll reuse nine times</h2>
+  <ol>
+    <li>Create a GitHub template repo, <code>proof-template</code>, with the folder layout below, a <code>Makefile</code> with <code>check</code>, <code>eval</code> and <code>demo</code> targets, and a CI workflow that runs <code>make check</code> on every push.</li>
+    <li>Write <code>evals/run.py</code>: it loads cases from <code>evals/cases.jsonl</code>, runs a system function on each, applies graders, and writes <code>evals/results.md</code> with a table, the sample size, the git commit and the date.</li>
+    <li>Write the README skeleton, a decision-log template and a demo-script template.</li>
+  </ol>
+  <p class="cost">Cost: free.</p>
+</div>
+
+<h2>What a reviewer actually does</h2>
+<p>A hiring manager opens your repo for a few seconds before deciding whether to read on. A client watches your demo for a minute before deciding whether to take the meeting. In both cases they're scanning for evidence that you build things that work for other people, not just on your laptop. A 2026 guide to AI engineering portfolios ranked the signals in rough order of weight and put an evaluation suite first: a repo with an <code>evals/</code> directory, a config for an eval tool and a results table in the README is rare and immediately impressive. A live URL with a real eval suite, it added, beats a polished repo with many stars and no deployed link.</p>
+<p>Interviews then go one level deeper. Mid-level screening, as one 2026 career guide put it, is about whether you know what broke and why, not just that it shipped. For forward deployed roles, the take-home is often the job itself in miniature: build a customer-shaped system, then defend your choices in a live call.</p>
+<div class="sim" data-sim="portfolio-scan" style="--wire:var(--w0)" data-title="The first screen" data-lede="Choose what your project shows above the fold, then see what a hiring manager and a small-business owner each take away in their first look."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>The proof pack</h2>
+<p>Every project in this track ships with the same seven things. Together they answer the questions any reviewer has, in the order they ask them.</p>
+<div class="tbl"><table>
+<thead><tr><th>Part</th><th>What it answers</th><th>Where it lives</th></tr></thead>
+<tbody>
+<tr><td>The headline</td><td>What does it do, for whom, and how well? One sentence and one number.</td><td>First line of the README</td></tr>
+<tr><td>A 90-second video or GIF</td><td>Does it really work? Show it running on a realistic input.</td><td>Top of the README</td></tr>
+<tr><td>A live URL or a one-command run</td><td>Can I try it myself? <code>docker compose up</code> or a deployed demo with fake data.</td><td>README, under the video</td></tr>
+<tr><td>The evaluation table</td><td>How well, measured how, against what baseline, on how many cases?</td><td><code>evals/results.md</code>, summarized in the README</td></tr>
+<tr><td>Architecture and decisions</td><td>Why is it built this way, and what did you reject?</td><td>A diagram, plus <code>docs/decisions/</code>, one short file per decision</td></tr>
+<tr><td>Cost, latency and limits</td><td>What does a run cost, how long does it take, and when shouldn't anyone use it?</td><td>README section near the end</td></tr>
+<tr><td>The write-up</td><td>What did you learn? The story of one hard problem and how you solved it.</td><td>A blog post, linked from the README</td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>The layout every project starts from</figcaption><pre><code class="hl-sh">proof-template/
+  README.md               # headline, video, run it, results, architecture, cost and limits
+  Makefile                # check (lint, types, tests), eval, demo
+  src/                    # the system
+  evals/
+    cases.jsonl           # the test set: versioned, never edited silently
+    graders.py            # code checks first; a model grader only where code can't decide
+    run.py                # runs everything, writes results.md
+    results.md            # generated: table, n, commit, date
+  docs/
+    decisions/0001-*.md   # context, options, choice, consequences
+    demo-script.md        # the three minutes, beat by beat
+  .github/workflows/check.yml</code></pre></figure>
+
+<h2>Evaluations that hold up</h2>
+<p>An evaluation set is a list of inputs with what a good answer must contain or must not do. It doesn't have to be large. Thirty to a hundred well-chosen cases beat a thousand scraped ones, as long as they cover the cases that matter: the common ones, the hard ones, and the ones where the right answer is to refuse or hand off.</p>
+<figure class="diagram">
+<svg viewBox="0 0 680 230" role="img" aria-label="The evaluation loop. A versioned test set feeds the system. Graders score each output, code checks first and a model grader only where needed. A results report records the table, sample size and commit. You change one thing, and the loop runs again. Failures found in real use are added back to the test set.">
+  <defs><marker id="pa0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="80" width="120" height="58" rx="6" class="box"/><text x="70" y="104" text-anchor="middle" style="font-weight:700">Test set</text><text x="70" y="121" text-anchor="middle" style="font-size:11px">versioned cases</text>
+  <rect x="180" y="80" width="120" height="58" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="240" y="104" text-anchor="middle" style="font-weight:700">Your system</text><text x="240" y="121" text-anchor="middle" style="font-size:11px">one config</text>
+  <rect x="350" y="80" width="130" height="58" rx="6" class="box"/><text x="415" y="104" text-anchor="middle" style="font-weight:700">Graders</text><text x="415" y="121" text-anchor="middle" style="font-size:11px">code first, model second</text>
+  <rect x="530" y="80" width="140" height="58" rx="6" class="box"/><text x="600" y="104" text-anchor="middle" style="font-weight:700">results.md</text><text x="600" y="121" text-anchor="middle" style="font-size:11px">table, n, commit, date</text>
+  <rect x="300" y="178" width="150" height="40" rx="6" class="box" stroke-dasharray="4 3"/><text x="375" y="202" text-anchor="middle">Change one thing</text>
+  <rect x="20" y="12" width="210" height="36" rx="6" class="box" stroke-dasharray="4 3"/><text x="125" y="34" text-anchor="middle">Failures from real use</text>
+  <path d="M130 109 H180" class="ln" marker-end="url(#pa0)"/>
+  <path d="M300 109 H350" class="ln" marker-end="url(#pa0)"/>
+  <path d="M480 109 H530" class="ln" marker-end="url(#pa0)"/>
+  <path d="M600 138 C600 198 520 198 450 198" class="ln" marker-end="url(#pa0)"/>
+  <path d="M300 198 C240 198 240 160 240 138" class="ln" marker-end="url(#pa0)"/>
+  <path d="M70 48 V80" class="ln" marker-end="url(#pa0)"/>
+  </g>
+</svg>
+<figcaption>Change one thing per run, so a movement in the numbers has one cause. Every failure you find later becomes a new case.</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Always report a baseline</td><td>"84% correct" means nothing alone. Against a plain prompt with no retrieval, or last week's version, it means something.</td></tr>
+<tr><td>Always report n</td><td>On 40 cases, one case is 2.5 points. A 3-point improvement is one case and probably noise.</td></tr>
+<tr><td>Grade with code wherever you can</td><td>Did it cite a document that exists? Did it call the right tool? Is the date in range? Code is free, fast and never drifts.</td></tr>
+<tr><td>Check any model grader against yourself</td><td>Grade 30 outputs by hand, run the model grader on the same 30, and report how often you agree. Below about 85%, fix the grader before trusting it.</td></tr>
+<tr><td>Keep a held-out set</td><td>If you tune prompts against every case, your score measures how well you memorized the test. Keep a fifth of the cases aside until the end.</td></tr>
+<tr><td>Include the refusals</td><td>Cases where the right answer is "the documents don't say" or "I'll pass you to a person" catch the most dangerous failures.</td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>evals/run.py: the whole harness is about forty lines</figcaption><pre><code class="hl-py">import json, subprocess, statistics, datetime, pathlib
+from src.system import answer                   # the one function under test
+from evals.graders import GRADERS               # name -&gt; fn(case, output) -&gt; bool
+
+cases = [json.loads(l) for l in open("evals/cases.jsonl")]
+split = "heldout" if "--final" in __import__("sys").argv else "dev"
+cases = [c for c in cases if c.get("split", "dev") == split]
+
+rows, lat, cost = [], [], []
+for c in cases:
+    out = answer(c["input"])                    # returns text, citations, tool_calls, ms, usd
+    lat.append(out.ms); cost.append(out.usd)
+    rows.append({g: GRADERS[g](c, out) for g in c["graders"]} | {"id": c["id"]})
+
+def rate(g):
+    hits = [r[g] for r in rows if g in r]
+    if not hits: return "n/a"
+    return f"{sum(hits)}/{len(hits)} ({100 * sum(hits) / len(hits):.0f}%)"
+
+commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+lines = [f"# Results ({split}, n={len(cases)}, commit {commit}, {datetime.date.today()})", "",
+         "| Grader | Passed |", "|---|---|"] + [f"| {g} | {rate(g)} |" for g in GRADERS]
+lines += ["", f"Median latency {statistics.median(lat):.0f} ms; p95 {sorted(lat)[int(.95 * len(lat)) - 1]:.0f} ms; "
+          f"cost per case ${statistics.mean(cost):.4f}"]
+lines += ["", "## Failures"] + [f"- {r['id']}: {[g for g in r if r[g] is False]}" for r in rows if False in r.values()]
+pathlib.Path("evals/results.md").write_text("\n".join(lines) + "\n")</code></pre></figure>
+<div class="note principle"><h4>List the failures, not just the score</h4>
+<p>The failures section is the most useful part of the report, to you and to a reviewer. It shows you looked. In an interview, "here are the four cases it still gets wrong, and why" is a stronger answer than any score.</p></div>
+
+<h2>The README's first screen</h2>
+<figure class="code"><figcaption>README.md, the part a reviewer reads</figcaption><pre><code class="hl-sh"># Board Policy Assistant
+Answers staff and parent questions about a school board's 180 published policies, citing the
+policy and section for every claim. 91% of answers fully correct on a 60-question test set
+(plain prompting without retrieval: 38%). Says "the policies don't cover this" in 9 of 10 cases
+where that's the right answer.
+
+[90-second demo video]   [Try it: policy-demo.example.dev, public policies only]
+
+    docker compose up   # then open http://localhost:8000
+
+| | This system | No retrieval | Keyword search only |
+|---|---|---|---|
+| Fully correct (n=60) | 91% | 38% | 72% |
+| Every claim cited | 97% | n/a | 94% |
+| Median latency | 2.1 s | 1.4 s | 1.9 s |
+| Cost per question | $0.004 | $0.002 | $0.003 |</code></pre></figure>
+<p>Everything a reviewer needs to decide to keep reading is there: what it does, for whom, how well against what, and how to try it. The architecture, decisions and limits follow below.</p>
+
+<h2>The three-minute demo</h2>
+<p>Every project page has its own script, built on the same five beats. The timings matter: practice with a timer, because a demo that runs long gets cut off before the part that proves you're good.</p>
+<ol class="demo-script" style="--wire:var(--w0)">
+  <li data-t="0:00">The problem, in the user's words, and what it costs them today. No architecture yet.</li>
+  <li data-t="0:20">The happy path, live, on a realistic input. Narrate what the user sees, not what the code does.</li>
+  <li data-t="1:20">The failure, on purpose: an input it should refuse, a tool that times out, a question outside its knowledge. Show it handled safely.</li>
+  <li data-t="2:00">The evidence: the evaluation table, the cost per run, one decision you'd defend.</li>
+  <li data-t="2:40">What you'd do next with a real user, and what you'd need from them.</li>
+</ol>
+<div class="note field"><h4>From the field: the failure beat wins the room</h4>
+<p>Most demos only show success, so reviewers spend the demo wondering what you're hiding. Showing a failure you anticipated, and the safe behavior you built for it, answers that question before it's asked. It's also the moment an FDE interviewer is looking for: evidence you think about the customer's worst day, not just your best run.</p></div>
+
+<h2>Decisions worth writing down</h2>
+<p>A decision record is half a page: the context, the options you considered, what you chose and what it costs you. Write one whenever you pick between two reasonable options, such as pgvector or a hosted vector store, LangGraph or Temporal, a frontier model or a fine-tuned small one. They take five minutes each, they make the write-up easy, and in an interview they let you answer "why did you do it that way?" with the trade-off you actually weighed.</p>
+<div class="note pitfall"><h4>Pitfall: the framework tour</h4>
+<p>A README that lists ten frameworks and no results reads as a tutorial you followed. Name the stack in one line near the bottom. The top of the page is for the problem, the result and the evidence.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>A project counts when it shows how well it works, how you know, what it costs, where it breaks and what you decided.</li>
+  <li>Every project ships a proof pack: headline with a number, short video, a way to run it, an eval table, decisions, cost and limits, and a write-up.</li>
+  <li>Report evaluations with a baseline and the sample size, grade with code where you can, and check any model grader against your own judgment.</li>
+  <li>Demos follow five beats in three minutes, and one of them is a failure you show on purpose.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">Your RAG project scores 86% on 35 test questions. A prompt change takes it to 89%. What should the results say?</p>
+<ol><li><button>"Improved accuracy by 3 points"</button></li><li><button>The change is about one question on n=35, so it's within noise; report both runs with n and keep the change only if it helps on the held-out set too</button></li><li><button>Nothing; only report the final number</button></li><li><button>Re-run until it reaches 90%</button></li></ol>
+<p class="q-why">On 35 cases one question is about 3 points. Report n, compare against a baseline, and confirm on held-out cases before claiming an improvement.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Which belongs on the first screen of a project README?</p>
+<ol><li><button>A list of every framework and library used</button></li><li><button>Installation instructions for three operating systems</button></li><li><button>The story of how you got interested in AI</button></li><li><button>What it does, for whom, one measured result against a baseline, and a way to try it</button></li></ol>
+<p class="q-why">Reviewers decide in seconds. The headline, the number and the demo link are what earn the next minute of reading.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Why include a deliberate failure in a three-minute demo?</p>
+<ol><li><button>It shows you anticipated the risky cases and built safe behavior, which answers the reviewer's unspoken question</button></li><li><button>It fills time</button></li><li><button>Failures are more entertaining</button></li><li><button>It lowers expectations</button></li></ol>
+<p class="q-why">Clients and interviewers worry most about the bad day. Showing the handled failure is the strongest evidence you can give.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w0)"><h2>Exercise: audit an old project</h2>
+<p>Take any project you've already built, from these courses or elsewhere. Spend thirty minutes adding a proof pack: a headline with one measured number, a ten-case evaluation set with a baseline, and a list of the cases it fails. Notice how much more you can say about it afterwards.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://tonyx1998.github.io/modern-ai-engineer-guide/docs/career/career-portfolio">Portfolio anatomy</a>: Modern AI Engineer Guide, 2026</li>
+  <li><a href="https://dev.to/rishi_kora/show-your-work-the-ai-engineer-proof-of-work-portfolio-2f2k">Show your work: the AI engineer proof-of-work portfolio</a>: AI Tech Connect, 2026</li>
+  <li><a href="https://dev.to/klement_gunndu/5-ai-portfolio-projects-that-actually-get-you-hired-in-2026-5bpl">5 AI portfolio projects that actually get you hired in 2026</a>: DEV Community</li>
+  <li><a href="https://mentorcruise.com/blog/career-roadmap-how-to-build-an-ai-portfolio-that-gets-you-hired/">How to build an AI portfolio that gets you hired</a>: MentorCruise</li>
+  <li><a href="https://www.tryexponent.com/guides/openai-forward-deployed-engineer-interview">OpenAI forward deployed engineer interview guide</a>: Exponent, 2026</li>
+  <li><a href="https://www.designgurus.io/answers/detail/what-is-the-forward-deployed-engineer-interview-process-like-round-by-round">What is the forward deployed engineer interview process like?</a>: Design Gurus</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

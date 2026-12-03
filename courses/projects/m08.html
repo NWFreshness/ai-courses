@@ -1,0 +1,165 @@
+
+<section class="module" id="m7" data-title="AI visibility tracker" data-wire="var(--w7)" data-group="Client demos">
+<div class="wire-band" style="--wire:var(--w7)"></div>
+<header class="mod-head">
+  <p class="mod-num">Client demo · Module 7 of 9</p>
+  <h1>AI visibility tracker</h1>
+  <p class="lede">Business owners increasingly ask "does ChatGPT recommend us?" Ask an assistant once and you get an anecdote. Ask it the same thing a hundred times and you get a different list almost every time. This project builds a tracker that measures how often AI assistants mention a local business, with honest error bars, and turns it into a one-page monthly report an owner can read.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w7)">
+  <div><b>For</b><span>Small-business clients, and your own consulting practice</span></div>
+  <div><b>Proves</b><span>Measurement under randomness, entity extraction, scheduled jobs, reporting</span></div>
+  <div><b>Time</b><span>1 to 2 weeks</span></div>
+  <div><b>Stack</b><span>Python, model APIs with web search, SQLite or Postgres, a scheduler, a static report page</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w7)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Explain why a single AI answer says almost nothing about visibility, and what to measure instead.</li>
+    <li>Design a prompt panel and choose how many runs give a useful margin of error.</li>
+    <li>Extract brand mentions and cited sources reliably, and check that extraction against your own labels.</li>
+    <li>Run the panel on a schedule and report change over time without overclaiming.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w7)">
+  <h2>Build: visibility-tracker</h2>
+  <ol>
+    <li>A prompt panel for one category and area, such as HVAC repair in Clark County, Washington: about 20 buyer questions, each with three paraphrases.</li>
+    <li>A runner that sends each prompt to several assistants through their official APIs with web search turned on, a set number of times, and stores every raw answer with its citations.</li>
+    <li>An extractor that finds which businesses each answer mentions or recommends, and which websites it cites, checked against 200 answers you label by hand.</li>
+    <li>Weekly scheduled runs, mention rates with confidence intervals, and a one-page report for the business owner.</li>
+  </ol>
+  <p class="cost">Cost: roughly $5 to $20 per weekly run depending on the number of engines, prompts and repeats; set a hard limit per run.</p>
+</div>
+
+<h2>The brief</h2>
+<p>The small-business course covered why AI visibility matters and what businesses can do about it. This project builds the measurement. Dana at Alder Creek wants to know <em>"When people ask AI for a heating company around here, do we come up, how often compared with the competition, and is it getting better?"</em> The honest answer needs statistics, because the thing you're measuring is random.</p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>A prompt panel with paraphrases, run on two or more engines</td><td>A power calculation in the report: the smallest change the panel can reliably detect</td></tr>
+<tr><td>Mention rate per business with a 95% confidence interval</td><td>Source analysis: which sites the assistants cite most, and whether the client is on them</td></tr>
+<tr><td>Extraction checked against your labels</td><td>Sold as a service: a client-facing page per business, updated weekly</td></tr>
+<tr><td>A weekly schedule and a one-page owner report</td><td>A before-and-after study around a real change, such as new reviews or a fixed directory listing</td></tr>
+</tbody></table></div>
+
+<h2>One answer is an anecdote</h2>
+<p>Research in 2026 made the problem concrete. SparkToro and Gumshoe.ai had volunteers run identical brand-recommendation prompts nearly 3,000 times across ChatGPT, Claude and Google's AI. ChatGPT and Google's AI Overviews returned the same list of brands less than 1% of the time, and the same list in the same order less than 0.1% of the time. The researchers found that a brand's visibility percentage across many runs was more consistent than its ranking position. Search Engine Land's own test, running 12 prompts 100 times each, found only about five brands on average that ChatGPT mentioned in at least 80% of answers.</p>
+<p>So measure a rate, not a rank: of all the times the panel was run, what share of answers mentioned the business? And report it with its uncertainty, because a rate from a small sample swings a lot from week to week.</p>
+<div class="sim" data-sim="visibility-sampling" style="--wire:var(--w7)" data-title="How many runs is enough?" data-lede="Set how often the assistants really mention the business and how many answers you collect each week. A real improvement happens in week 5. Can your measurement see it?"><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 210" role="img" aria-label="Visibility tracker. A weekly schedule runs a prompt panel with paraphrases against several AI assistants through their APIs, repeating each prompt several times. Raw answers and citations are stored. An extractor finds business mentions and cited domains. Statistics compute mention rates with confidence intervals and compare to previous weeks. A report goes to the business owner.">
+  <defs><marker id="pa7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="80" width="90" height="48" rx="6" class="box"/><text x="55" y="100" text-anchor="middle">Weekly</text><text x="55" y="116" text-anchor="middle">schedule</text>
+  <rect x="120" y="80" width="100" height="48" rx="6" class="box"/><text x="170" y="100" text-anchor="middle">Prompt panel</text><text x="170" y="116" text-anchor="middle" style="font-size:11px">with paraphrases</text>
+  <rect x="245" y="10" width="110" height="34" rx="6" class="box"/><text x="300" y="32" text-anchor="middle">Assistant A</text>
+  <rect x="245" y="87" width="110" height="34" rx="6" class="box"/><text x="300" y="109" text-anchor="middle">Assistant B</text>
+  <rect x="245" y="164" width="110" height="34" rx="6" class="box"/><text x="300" y="186" text-anchor="middle">Assistant C</text>
+  <rect x="380" y="80" width="90" height="48" rx="6" class="box"/><text x="425" y="100" text-anchor="middle">Raw answers</text><text x="425" y="116" text-anchor="middle" style="font-size:11px">and citations</text>
+  <rect x="490" y="30" width="80" height="44" rx="6" class="box"/><text x="530" y="56" text-anchor="middle">Extract</text>
+  <rect x="490" y="134" width="80" height="44" rx="6" class="box"/><text x="530" y="152" text-anchor="middle">Rates and</text><text x="530" y="167" text-anchor="middle">intervals</text>
+  <rect x="592" y="80" width="80" height="48" rx="6" fill="color-mix(in srgb,var(--smb) 16%,var(--paper))" stroke="var(--smb)" stroke-width="2"/><text x="632" y="100" text-anchor="middle" style="font-weight:700">Owner</text><text x="632" y="116" text-anchor="middle" style="font-weight:700">report</text>
+  <path d="M100 104 H120" class="ln" marker-end="url(#pa7)"/>
+  <path d="M220 98 C232 98 232 27 245 27" class="ln" marker-end="url(#pa7)"/>
+  <path d="M220 104 H245" class="ln" marker-end="url(#pa7)"/>
+  <path d="M220 110 C232 110 232 181 245 181" class="ln" marker-end="url(#pa7)"/>
+  <path d="M355 27 C368 27 368 98 380 98" class="ln" marker-end="url(#pa7)"/>
+  <path d="M355 104 H380" class="ln" marker-end="url(#pa7)"/>
+  <path d="M355 181 C368 181 368 110 380 110" class="ln" marker-end="url(#pa7)"/>
+  <path d="M470 98 C480 98 480 52 490 52" class="ln" marker-end="url(#pa7)"/>
+  <path d="M530 74 V134" class="ln" marker-end="url(#pa7)"/>
+  <path d="M570 156 C582 156 582 104 592 104" class="ln" marker-end="url(#pa7)"/>
+  </g>
+</svg>
+<figcaption>Store every raw answer: the extractor will improve, and you'll want to re-score old runs with it.</figcaption>
+</figure>
+
+<h2>Design the panel</h2>
+<p>People phrase the same need in wildly different ways, and the SparkToro study found that assistants still returned similar sets of brands for the same underlying intent. So build the panel around intents, not exact wording: "emergency furnace repair," "AC replacement quote," "best-reviewed HVAC company near me." Write three paraphrases of each, and include the location the way a real person would ("in Vancouver WA," "near Battle Ground"). A July 2026 variance study found query language to be the largest systematic source of variation in brand answers, so if the client serves Spanish speakers, add Spanish paraphrases and report them separately.</p>
+<div class="note pitfall"><h4>Pitfall: API answers aren't app answers</h4>
+<p>The consumer ChatGPT app and the API can answer differently: different defaults, personalization, location handling and search behavior. Use the official APIs with web search turned on, document the settings, and say plainly in the report that this measures the API with those settings. Don't scrape consumer apps; it breaks their terms and your measurements will break whenever the interface changes.</p></div>
+
+<h2>The statistics</h2>
+<figure class="code"><figcaption>stats.py: a rate with an honest interval, and a change you can believe</figcaption><pre><code class="hl-py">from math import sqrt
+def wilson(k: int, n: int, z: float = 1.96) -&gt; tuple[float, float, float]:
+    """Mention rate k/n with a 95% Wilson interval; behaves well near 0% and 100%."""
+    if n == 0:
+        return 0.0, 0.0, 1.0
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return p, max(0.0, c - h), min(1.0, c + h)
+
+def changed(k1: int, n1: int, k2: int, n2: int, z: float = 1.96) -&gt; bool:
+    """Two-proportion z-test: is this week's rate different from the baseline?"""
+    p = (k1 + k2) / (n1 + n2)
+    se = sqrt(p * (1 - p) * (1 / n1 + 1 / n2))
+    return se &gt; 0 and abs(k2 / n2 - k1 / n1) / se &gt; z
+
+# 60 prompts x 3 runs x 2 engines = 360 answers a week:
+# a 25% rate is known to about plus or minus 4.5 points.</code></pre></figure>
+<p>Prompts aren't fully independent (paraphrases of one intent tend to agree), so these intervals are a little optimistic. Say so in the method note, or compute intervals by resampling whole intents rather than single answers. Either way, pool several weeks into a baseline before claiming a change.</p>
+
+<h2>Extraction you can trust</h2>
+<p>Finding mentions sounds easy until "Alder Creek HVAC," "Alder Creek Heating," and "the Alder Creek folks" all appear, or a competitor with a similar name shows up. Keep an alias list per business, match with code first, use a small model only for the ambiguous cases, and separate a <em>mention</em> from a <em>recommendation</em> ("Alder Creek is one option, but…"). Label 200 answers yourself and report the extractor's precision and recall; aim for at least 95% on both for the client's own name.</p>
+
+<h2>The evaluation plan</h2>
+<div class="tbl"><table>
+<thead><tr><th>What</th><th>How</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Extraction quality</td><td>200 hand-labeled answers across engines</td><td>Precision and recall ≥ 95% for the client; ≥ 90% for competitors</td></tr>
+<tr><td>Test-retest stability</td><td>Run the full panel twice in one day</td><td>The two rates fall within each other's intervals for every tracked business</td></tr>
+<tr><td>Sensitivity</td><td>From your sample size, compute the smallest change you can detect</td><td>Stated in the report; typically 8 to 12 points with a modest weekly panel</td></tr>
+<tr><td>Cost and reliability of the schedule</td><td>Four consecutive weekly runs</td><td>All complete within budget; failures retried and reported</td></tr>
+</tbody></table></div>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w7)">
+  <li data-t="0:00">"Your customers are asking AI for a heating company. Here's what it said when I asked once." Show one answer that leaves the business out.</li>
+  <li data-t="0:20">"Now here's what it says across 360 answers this week." Show the report: the client's mention rate and interval against the top five competitors, by engine.</li>
+  <li data-t="1:20">Show the trap: the same single prompt run five times, giving five different lists. That's why one screenshot from a salesperson means nothing.</li>
+  <li data-t="2:00">Show the sources the assistants cite most and which of them the business is missing from, with the extractor's measured accuracy.</li>
+  <li data-t="2:40">"We'd fix the top three sources, then re-measure monthly. If the rate moves by more than the margin, you'll see it; if it doesn't, you'll know that too."</li>
+</ol>
+<div class="note field"><h4>From the field: honesty is the differentiator</h4>
+<p>Many tools sell AI visibility scores from a handful of runs. A report that shows the margin of error, explains what it can and can't detect, and refuses to celebrate noise is rarer and more credible. It also protects you: you'll never have to explain why last month's "big win" disappeared.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>AI answers vary run to run; repeated studies found the same brand list less than 1% of the time. Measure a mention rate, not a rank.</li>
+  <li>Build the panel around buyer intents with paraphrases, and report language variants separately.</li>
+  <li>Report every rate with a confidence interval, state the smallest change you can detect, and pool a baseline before claiming a change.</li>
+  <li>Check the extractor against your own labels, store raw answers, and say exactly what you measured (API, settings, engines).</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">A competitor's salesperson shows a business owner a screenshot where ChatGPT recommends them first. What does it show?</p>
+<ol><li><button>They rank first in AI</button></li><li><button>The owner's business is invisible to AI</button></li><li><button>One sample from a highly variable process; repeated runs give a different list almost every time</button></li><li><button>ChatGPT is broken</button></li></ol>
+<p class="q-why">Studies found the same list less than 1% of the time across repeated runs. A single answer is an anecdote.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Last week's mention rate was 22% from 40 answers; this week it's 30% from 40 answers. What do you report?</p>
+<ol><li><button>The intervals overlap heavily and the change isn't statistically clear; keep collecting before claiming a rise</button></li><li><button>An 8-point improvement</button></li><li><button>A 36% relative increase</button></li><li><button>Nothing at all</button></li></ol>
+<p class="q-why">With n=40 each, the 95% interval on each rate is about plus or minus 13 points. An 8-point move is within noise.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Why use the official APIs with web search on, rather than scraping the consumer chat apps?</p>
+<ol><li><button>The APIs always match the apps exactly</button></li><li><button>APIs are allowed and stable, and you can document the settings; you then state clearly that you measured the API, not the app</button></li><li><button>Scraping is faster</button></li><li><button>Apps don't use web search</button></li></ol>
+<p class="q-why">Measure what you can measure legitimately and reproducibly, and be explicit about what it represents.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w7)"><h2>Exercise: run one prompt twenty times</h2>
+<p>Pick one buyer question for a local service category you know. Run it 20 times through one assistant's API and record which businesses each answer names. Compute each business's mention rate and its Wilson interval. Then run it 20 more times tomorrow and compare. You've just reproduced the core finding, and you have your first chart for a pitch.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://www.searchenginejournal.com/ai-recommendations-change-nearly-every-query-sparktoro/566242">AI recommendations change with nearly every query</a>: Search Engine Journal on the SparkToro study</li>
+  <li><a href="https://searchengineland.com/repeated-chatgpt-runs-brand-visibility-468552">What repeated ChatGPT runs reveal about brand visibility</a>: Search Engine Land</li>
+  <li><a href="https://arxiv.org/abs/2607.13304">Where does the noise come from? A variance-components decomposition of non-determinism in LLM brand answers</a>: arXiv, July 2026</li>
+  <li><a href="https://arxiv.org/pdf/2603.08924">Quantifying uncertainty in AI visibility: a statistical framework for generative search measurement</a>: arXiv preprint</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

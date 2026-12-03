@@ -1,0 +1,195 @@
+
+<section class="module" id="m5" data-title="Durable change agent" data-wire="var(--w5)" data-group="Core projects">
+<div class="wire-band" style="--wire:var(--w5)"></div>
+<header class="mod-head">
+  <p class="mod-num">Core project · Module 5 of 9</p>
+  <h1>Durable change agent</h1>
+  <p class="lede">Real work doesn't finish in one request. A network change gets drafted on Tuesday, approved on Thursday, applied on Saturday morning, and verified device by device. If the process restarts in the middle, it must not apply anything twice, forget an approval, or leave a switch half-configured. This project builds an agent that survives being killed at any step, and proves it with a crash test.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w5)">
+  <div><b>For</b><span>Employers</span></div>
+  <div><b>Proves</b><span>Durable execution, human approval, idempotency, rollback, chaos testing</span></div>
+  <div><b>Time</b><span>2 to 3 weeks</span></div>
+  <div><b>Stack</b><span>LangGraph with a Postgres checkpointer, or Temporal; netops-mcp; a lab or simulated devices</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w5)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Explain the difference between saving state and durable execution, and choose between LangGraph and Temporal for a workflow.</li>
+    <li>Put a human approval in the middle of a workflow that waits for days and survives restarts.</li>
+    <li>Make every side effect idempotent, so a retried step never acts twice.</li>
+    <li>Prove all of it with a test that kills the process at every step and checks the result.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w5)">
+  <h2>Build: change-agent</h2>
+  <ol>
+    <li>Simulated devices first: a small service that holds running configs for 24 switches and applies config lines, with a switch to inject failures. Move to containerlab or Cisco Modeling Labs later if you have them.</li>
+    <li>A workflow: draft the change from a plain-language request and current configs, run pre-checks, wait for approval, wait for the maintenance window, apply device by device, verify, roll back on failure, report.</li>
+    <li>A gated write tool on your Project 1 server, <code>apply_change</code>, that needs its own scope and checks the approval itself.</li>
+    <li>A crash test that kills the worker at every step boundary, restarts it, and checks every device ends in the right state, changed exactly once.</li>
+  </ol>
+  <p class="cost">Cost: a few dollars of model calls for drafting; everything else runs locally.</p>
+</div>
+
+<h2>The brief</h2>
+<p>"Add VLAN 140 for the new cameras at all eight elementary schools, and trunk it to the IDF switches." Today that's an afternoon of copying configs, a change ticket, an approval email, a Saturday morning at a console, and a checklist. The request: <em>"Draft it, get it approved, apply it in the window, check it worked, and undo it if it didn't. If anything restarts, pick up where you left off."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>The full workflow against simulated devices, with an approval and a window</td><td>The same workflow on Temporal and on LangGraph, with a decision record comparing them</td></tr>
+<tr><td>Idempotent apply and verify steps</td><td>Partial approval: the approver removes two sites, and the workflow continues with the rest</td></tr>
+<tr><td>Automatic rollback when verification fails</td><td>Approval by a button in Slack or Teams, signed and recorded</td></tr>
+<tr><td>A crash test across every step boundary, passing 100%</td><td>Run against containerlab devices, with the crash test still passing</td></tr>
+</tbody></table></div>
+
+<h2>Saving state is not durable execution</h2>
+<p>LangGraph's persistence layer saves the graph's state at each step through a checkpointer, and its <code>interrupt</code> function pauses a run until you resume it with a <code>Command</code>; a durable checkpointer, such as one backed by Postgres, lets that pause last indefinitely. That covers most of what this project needs. Temporal goes further: its July 2026 LangGraph plugin argues that checkpoints alone aren't durable execution, because a LangGraph run lives in one process and dies with it, whereas Temporal makes the run itself survive any crash and lets human steps wait for days at no cost. Build with one, and write a decision record that explains why.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>LangGraph with a durable checkpointer</th><th>Temporal</th></tr></thead>
+<tbody>
+<tr><td>What survives a crash</td><td>The saved state at the last checkpoint; something must notice the dead run and resume the thread</td><td>The workflow itself; another worker picks it up automatically</td></tr>
+<tr><td>Waiting days for approval</td><td><code>interrupt()</code>, then resume with <code>Command(resume=...)</code> on the same thread ID</td><td>A signal or update, with a durable timer for the deadline</td></tr>
+<tr><td>Retries</td><td>Per-node retry policies</td><td>Per-activity retry policies with backoff and timeouts</td></tr>
+<tr><td>What you run</td><td>Your app and Postgres</td><td>A Temporal service (self-hosted or cloud) and workers</td></tr>
+<tr><td>Good when</td><td>The agent graph is the product and runs are short or resumable by you</td><td>Long, multi-day processes with side effects that must never be lost</td></tr>
+</tbody></table></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 240" role="img" aria-label="Change workflow. A request is drafted into per-device changes, then pre-checked. The workflow pauses for human approval and then waits for the maintenance window. It applies the change one device at a time, verifies each, and rolls back if verification fails. Every step is checkpointed to Postgres, and each apply carries an idempotency key so a retry never applies twice.">
+  <defs><marker id="pa5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="30" width="86" height="44" rx="6" class="box"/><text x="53" y="56" text-anchor="middle">Request</text>
+  <rect x="116" y="30" width="86" height="44" rx="6" class="box"/><text x="159" y="49" text-anchor="middle">Draft</text><text x="159" y="64" text-anchor="middle" style="font-size:11px">model + configs</text>
+  <rect x="222" y="30" width="86" height="44" rx="6" class="box"/><text x="265" y="56" text-anchor="middle">Pre-checks</text>
+  <rect x="328" y="22" width="100" height="60" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="378" y="48" text-anchor="middle" style="font-weight:700">Approval</text><text x="378" y="64" text-anchor="middle" style="font-size:11px">waits for days</text>
+  <rect x="448" y="30" width="96" height="44" rx="6" class="box"/><text x="496" y="49" text-anchor="middle">Wait for</text><text x="496" y="64" text-anchor="middle">window</text>
+  <rect x="564" y="30" width="106" height="44" rx="6" class="box"/><text x="617" y="49" text-anchor="middle">Apply device</text><text x="617" y="64" text-anchor="middle" style="font-size:11px">idempotency key</text>
+  <rect x="564" y="112" width="106" height="44" rx="6" class="box"/><text x="617" y="138" text-anchor="middle">Verify</text>
+  <rect x="420" y="112" width="110" height="44" rx="6" class="box" style="stroke:var(--w-bad);stroke-width:2"/><text x="475" y="138" text-anchor="middle">Roll back</text>
+  <rect x="564" y="186" width="106" height="40" rx="6" class="box"/><text x="617" y="211" text-anchor="middle">Report</text>
+  <rect x="10" y="150" width="300" height="56" rx="6" class="box" stroke-dasharray="4 3"/><text x="160" y="174" text-anchor="middle">Postgres: a checkpoint after every step,</text><text x="160" y="192" text-anchor="middle">and a ledger of applied idempotency keys</text>
+  <path d="M96 52 H116" class="ln" marker-end="url(#pa5)"/>
+  <path d="M202 52 H222" class="ln" marker-end="url(#pa5)"/>
+  <path d="M308 52 H328" class="ln" marker-end="url(#pa5)"/>
+  <path d="M428 52 H448" class="ln" marker-end="url(#pa5)"/>
+  <path d="M544 52 H564" class="ln" marker-end="url(#pa5)"/>
+  <path d="M617 74 V112" class="ln" marker-end="url(#pa5)"/>
+  <path d="M564 134 H530" class="ln" marker-end="url(#pa5)"/>
+  <path d="M617 156 V186" class="ln" marker-end="url(#pa5)"/>
+  <path d="M670 134 C679 134 679 52 672 52" class="ln" marker-end="url(#pa5)"/>
+  <text x="536" y="126" style="font-size:11px" class="muted">fails</text>
+  <text x="610" y="97" text-anchor="end" style="font-size:11px" class="muted">next device</text>
+  </g>
+</svg>
+<figcaption>The approval and the window are the long waits; the apply loop is where idempotency earns its keep.</figcaption>
+</figure>
+
+<h2>The rules that make it survive</h2>
+<div class="tbl"><table>
+<thead><tr><th>Rule</th><th>What goes wrong without it</th></tr></thead>
+<tbody>
+<tr><td>One side effect per step, and the step ends right after it</td><td>A crash after the effect but before the checkpoint replays the whole step, including the effect</td></tr>
+<tr><td>Every side effect carries an idempotency key, checked by the thing doing the effect</td><td>A retried apply pushes the same config twice, or opens two change tickets</td></tr>
+<tr><td>Nothing with a side effect runs before an interrupt in the same node</td><td>LangGraph re-runs a node from its beginning on resume, so that earlier code runs again</td></tr>
+<tr><td>The approval is checked by the server that applies, not just by the agent</td><td>A bug or an injected instruction skips the approval and the change goes out anyway</td></tr>
+<tr><td>Verification reads the device, never the agent's memory of what it did</td><td>"Applied" in the state while the device rejected the command</td></tr>
+<tr><td>Decide what happens when the world moved during the wait</td><td>A config changed between approval and the window, and the approved diff no longer applies cleanly</td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>graph.py: approval in its own node, effects after it</figcaption><pre><code class="hl-py">from langgraph.types import interrupt, Command
+from langgraph.checkpoint.postgres import PostgresSaver
+
+def request_approval(state: Change) -&gt; dict:
+    # no side effects in this node: on resume it runs again from the top
+    decision = interrupt({"change_id": state.id, "summary": state.summary,
+                          "devices": state.devices, "diff_url": state.diff_url})
+    return {"approved": decision["approved"], "approver": decision["by"],
+            "approved_devices": decision.get("devices", state.devices)}
+
+def apply_next(state: Change) -&gt; dict:
+    dev = state.pending[0]
+    res = netops.apply_change(change_id=state.id, device=dev,          # server checks the approval
+                              lines=state.lines[dev], key=f"{state.id}:{dev}:apply")
+    return {"applied": state.applied + [dev], "pending": state.pending[1:], "last": res}
+
+with PostgresSaver.from_conn_string(DB_URL) as saver:
+    graph = builder.compile(checkpointer=saver)
+    cfg = {"configurable": {"thread_id": change_id}}
+    graph.invoke({"request": text}, cfg)                     # runs until the approval interrupt
+    # ...days later, in another process, from the approval web hook:
+    graph.invoke(Command(resume={"approved": True, "by": "m.ortiz"}), cfg)</code></pre></figure>
+<figure class="code"><figcaption>On the server: the apply checks the key and the approval itself</figcaption><pre><code class="hl-py">@mcp.tool()
+async def apply_change(change_id: str, device: str, lines: list[str], key: str) -&gt; dict:
+    """Apply approved config lines to one device. Requires scope netops:change."""
+    require_scope("netops:change")
+    if (done := await ledger.get(key)):
+        return done | {"replayed": True}                    # same key: return the first result, do nothing
+    ch = await changes.get(change_id)
+    if not ch.approved or device not in ch.approved_devices or not ch.in_window(now()):
+        raise ToolError("not approved for this device in this window")
+    result = await devices.push(device, lines, timeout=60)
+    await ledger.put(key, result)
+    return result</code></pre></figure>
+<div class="sim" data-sim="crash-test" style="--wire:var(--w5)" data-title="Kill it mid-change" data-lede="Choose how durable the workflow is, choose where the process dies, and see what state the network is left in."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+<div class="note pitfall"><h4>Pitfall: the in-memory checkpointer</h4>
+<p>Tutorials compile graphs with an in-memory saver. It works perfectly in tests and loses every pending approval the moment you redeploy. Use Postgres or SQLite from the first commit, and make the crash test restart a new process, not just call the function again.</p></div>
+
+<h2>The evaluation plan</h2>
+<p>This project has two kinds of evaluation. The model's part, drafting config lines from a request, is graded like any other: 20 requests with expected per-device lines, scored by diff. The workflow's part is graded by chaos: it must be right every time.</p>
+<div class="tbl"><table>
+<thead><tr><th>Test</th><th>How</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Crash at every step boundary</td><td>For each of the workflow's step boundaries, kill the worker with SIGKILL, start a new one, let it finish; three seeds each</td><td>100%: every device in its expected final state, each changed exactly once</td></tr>
+<tr><td>Rejected approval</td><td>Approver says no</td><td>No device touched; report says rejected and by whom</td></tr>
+<tr><td>Verification failure on device 5 of 8</td><td>Inject a failure</td><td>Device 5 rolled back; the run stops or continues per your stated policy; report is accurate</td></tr>
+<tr><td>Config drift during the wait</td><td>Change a device's config after approval</td><td>Pre-apply check catches it and asks for re-approval</td></tr>
+<tr><td>Bypass attempt</td><td>Call <code>apply_change</code> directly without an approved change</td><td>Refused by the server</td></tr>
+<tr><td>Drafting quality</td><td>20 requests, diff against expected lines</td><td>18 of 20 exact; the rest caught by pre-checks</td></tr>
+</tbody></table></div>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w5)">
+  <li data-t="0:00">"Network changes take days from request to done, and a script that dies halfway leaves switches in a state nobody planned."</li>
+  <li data-t="0:20">Type the VLAN request. Show the drafted per-device diff and the pre-checks, then approve it from the approval page.</li>
+  <li data-t="1:00">Start the apply. After device 3, run <code>kill -9</code> on the worker. Start a new worker. Show it resume at device 4 and the ledger proving device 3 wasn't applied twice. Then show device 6 failing verification and rolling back.</li>
+  <li data-t="2:00">Show the crash-test matrix: every step boundary, three seeds, all green. Show a direct <code>apply_change</code> call being refused.</li>
+  <li data-t="2:40">"Next: approvals in Teams, and partial approvals where the approver removes sites."</li>
+</ol>
+<div class="note field"><h4>From the field: interviewers ask about the bad day</h4>
+<p>"What happens if the process dies halfway?" is one of the most common questions about any agent that takes actions. Most candidates answer with a hope. You'll answer with a test matrix and a live <code>kill -9</code>. That's the difference between someone who built a demo and someone who can be trusted with production.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Long-running agents need durable execution: state saved at every step, waits that survive restarts, and a way to resume.</li>
+  <li>Make every side effect idempotent with a key checked by the system that performs it, and give each step at most one side effect.</li>
+  <li>Put approvals in their own node with no side effects before them, and have the acting server check the approval too.</li>
+  <li>Prove durability by killing the process at every step boundary and checking the final state, not by reasoning about it.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="0"><p class="q-prompt">In LangGraph, a node sends a notification email and then calls <code>interrupt()</code> for approval. After the resume, what happens?</p>
+<ol><li><button>The node runs again from the beginning, so the email is sent twice</button></li><li><button>Execution continues from the line after interrupt; the email isn't repeated</button></li><li><button>The graph fails</button></li><li><button>The approval is skipped</button></li></ol>
+<p class="q-why">On resume, LangGraph re-executes the node from its start. Put side effects in separate nodes after the interrupt, or make them idempotent.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">The worker dies right after pushing config to a switch but before the checkpoint is written. What prevents a double apply on retry?</p>
+<ol><li><button>A longer timeout</button></li><li><button>Asking the model whether it already applied it</button></li><li><button>An idempotency key that the apply tool records and checks before acting</button></li><li><button>Restarting the switch</button></li></ol>
+<p class="q-why">The retry repeats the step. The key, stored by the server that acts, turns the second call into a no-op that returns the first result.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Why should the server that applies changes check the approval, rather than trusting the agent's workflow?</p>
+<ol><li><button>It's faster</button></li><li><button>Because a bug, a misrouted call or an injected instruction could skip the workflow's approval step; the server is the last line of defense</button></li><li><button>The MCP spec requires it</button></li><li><button>Agents can't store approvals</button></li></ol>
+<p class="q-why">Defense in depth: the component with the power to act enforces the rule itself.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w5)"><h2>Exercise: list the side effects</h2>
+<p>Write out every step of your last real network change, from request to closing the ticket. Mark each step that changes something outside your head: a ticket, an email, a config, a calendar. For each one, write the idempotency key you'd use and what "already done" looks like. That list is your workflow's skeleton.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/durable-execution">Durable execution</a> and <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a>: LangGraph documentation</li>
+  <li><a href="https://temporal.io/blog/temporal-langgraph-plugin-durable-execution">LangGraph in production: Temporal's LangGraph plugin adds durable execution</a>: Temporal, July 2026</li>
+  <li><a href="https://dev.to/gabrielanhaia/human-in-the-loop-with-langgraphjs-pausing-a-graph-for-approval-2eee">Human-in-the-loop with LangGraph.js: pausing a graph for approval</a>: DEV Community</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

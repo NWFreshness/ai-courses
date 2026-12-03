@@ -1,0 +1,200 @@
+
+<section class="module" id="m9" data-title="Capstone: public records navigator" data-wire="var(--w9)" data-group="Capstones">
+<div class="wire-band" style="--wire:var(--w9)"></div>
+<header class="mod-head">
+  <p class="mod-num">Public-sector capstone · Module 9 of 9</p>
+  <h1>Capstone: public records navigator</h1>
+  <p class="lede">Washington agencies must respond to a public records request within five business days, and then find, review and release the records, often across email, documents and meeting archives. The work is slow, legally exposed and growing. This capstone builds a navigator that helps a records officer scope a request, search several systems through read-only MCP connectors, assemble a candidate set, flag possible exemptions for human review, and draft the response letter, with every step audited and every decision left to a person.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w9)">
+  <div><b>For</b><span>Public sector: school districts, cities, counties, state agencies</span></div>
+  <div><b>Proves</b><span>Agentic RAG across systems, custom MCP connectors, human-in-the-loop, audit, accessibility, policy alignment</span></div>
+  <div><b>Time</b><span>6 to 8 weeks</span></div>
+  <div><b>Stack</b><span>Your Projects 1, 2, 3 and 5 combined; Postgres; an identity provider; accessible PDF generation</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w9)">
+  <h2>By the end of this capstone you can</h2>
+  <ul>
+    <li>Translate a statute's deadlines and duties into workflow states, timers and checks.</li>
+    <li>Search several record systems with an agent that plans, records evidence and stops within a budget.</li>
+    <li>Design human review for asymmetric errors, where missing a sensitive record and withholding too much are both costly.</li>
+    <li>Show alignment with Washington's state AI policy, an audit trail a records officer can defend, and accessible outputs.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w9)">
+  <h2>Build: records-navigator</h2>
+  <ol>
+    <li>A fictional school district's record systems: an email archive (8,000 messages), a document store (2,000 files), board meeting minutes and agendas (5 years), and a contracts register, each behind a read-only, search-only MCP server.</li>
+    <li>Intake: parse a request into a scope (record types, date range, people, keywords), detect ambiguity, start the five-business-day clock, and draft a clarification if needed.</li>
+    <li>Search: an agent that plans searches per system, records every query and result in a ledger, dedupes, and ranks candidates with reasons.</li>
+    <li>Review: possible exemptions flagged with the passage and a suggested basis, for the records officer to decide; an exemption log built from their decisions.</li>
+    <li>Response: drafted letters for each response type, an installment plan, accessible PDFs, and an audit trail of every step.</li>
+  </ol>
+  <p class="cost">Cost: $30 to $70 in model costs over the build; everything else runs locally or on a small VM.</p>
+</div>
+
+<h2>The brief</h2>
+<p>Under RCW 42.56.520, within five business days of receiving a public records request an agency must respond in one of a few defined ways: provide the record, point to where it's available online, acknowledge the request with a reasonable estimate of the time needed, ask for clarification, or deny it. Additional time can be justified by the need to clarify, to locate and assemble records, to notify affected third parties, or to determine whether information is exempt. Agencies may not distinguish among requesters or require them to say why they want records. Courts have treated a missed initial response as a violation in itself. Denials must cite the specific exemption.</p>
+<p>A district records officer's request: <em>"Help me never miss the five-day response, find the records faster across all our systems, and make sure nothing sensitive goes out by accident. But I make every decision, and I need to be able to show exactly how each response was put together."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Phase</th><th>Weeks</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>1. Corpus, connectors and clock</td><td>1 to 2</td><td>Fictional systems generated with planted responsive and sensitive records; four read-only MCP servers; deadline calculation fully unit-tested</td></tr>
+<tr><td>2. Intake and search</td><td>2 to 4</td><td>Scope parsing and clarification drafts meet their bars; the search agent reaches its recall bar with a ledger for every query</td></tr>
+<tr><td>3. Review and response</td><td>4 to 6</td><td>Exemption flags meet the recall bar; officer decisions build the log; letters and accessible PDFs generated</td></tr>
+<tr><td>4. Governance and operations</td><td>6 to 8</td><td>Audit trail complete; alignment document with the state AI policy; evaluations in CI; deployed demo with a records-officer login</td></tr>
+</tbody></table></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 300" role="img" aria-label="Records navigator architecture. A request is received and logged, which starts the five-business-day clock. Intake parses scope and may draft a clarification. A search agent queries four read-only MCP connectors: email archive, documents, board minutes and contracts, writing every query to a ledger. Candidates are deduplicated and ranked. Possible exemptions are flagged for the records officer, who decides. Letters, an exemption log and accessible PDFs are drafted for the officer to approve. Every step is written to an audit trail.">
+  <defs><marker id="pa9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="20" width="110" height="46" rx="6" class="box"/><text x="65" y="40" text-anchor="middle">Request in</text><text x="65" y="56" text-anchor="middle" style="font-size:11px">clock starts</text>
+  <rect x="150" y="20" width="110" height="46" rx="6" class="box"/><text x="205" y="40" text-anchor="middle">Intake</text><text x="205" y="56" text-anchor="middle" style="font-size:11px">scope, clarify?</text>
+  <rect x="290" y="12" width="130" height="62" rx="6" fill="color-mix(in srgb,var(--pub) 14%,var(--paper))" stroke="var(--pub)" stroke-width="2"/><text x="355" y="38" text-anchor="middle" style="font-weight:700">Search agent</text><text x="355" y="55" text-anchor="middle" style="font-size:11px">plan, ledger, budget</text>
+  <rect x="460" y="6" width="100" height="28" rx="6" class="box"/><text x="510" y="25" text-anchor="middle">Email archive</text>
+  <rect x="570" y="6" width="100" height="28" rx="6" class="box"/><text x="620" y="25" text-anchor="middle">Documents</text>
+  <rect x="460" y="52" width="100" height="28" rx="6" class="box"/><text x="510" y="71" text-anchor="middle">Board minutes</text>
+  <rect x="570" y="52" width="100" height="28" rx="6" class="box"/><text x="620" y="71" text-anchor="middle">Contracts</text>
+  <rect x="290" y="120" width="130" height="46" rx="6" class="box"/><text x="355" y="140" text-anchor="middle">Candidates</text><text x="355" y="156" text-anchor="middle" style="font-size:11px">dedupe, rank, reasons</text>
+  <rect x="460" y="120" width="210" height="46" rx="6" class="box" style="stroke:var(--w-warn);stroke-width:2"/><text x="565" y="140" text-anchor="middle">Possible exemptions flagged</text><text x="565" y="156" text-anchor="middle" style="font-size:11px">passage + suggested basis</text>
+  <rect x="460" y="210" width="210" height="50" rx="6" fill="color-mix(in srgb,var(--pub) 14%,var(--paper))" stroke="var(--pub)" stroke-width="2"/><text x="565" y="231" text-anchor="middle" style="font-weight:700">Records officer decides</text><text x="565" y="247" text-anchor="middle" style="font-size:11px">release, redact, withhold, cite</text>
+  <rect x="250" y="210" width="170" height="50" rx="6" class="box"/><text x="335" y="231" text-anchor="middle">Letters, exemption log,</text><text x="335" y="247" text-anchor="middle">accessible PDFs</text>
+  <rect x="10" y="120" width="230" height="140" rx="6" class="box" stroke-dasharray="4 3"/><text x="125" y="170" text-anchor="middle">Audit trail</text><text x="125" y="190" text-anchor="middle" style="font-size:11px">every query, result, flag,</text><text x="125" y="206" text-anchor="middle" style="font-size:11px">decision and draft, with who</text><text x="125" y="222" text-anchor="middle" style="font-size:11px">and when</text>
+  <path d="M120 43 H150" class="ln" marker-end="url(#pa9)"/>
+  <path d="M260 43 H290" class="ln" marker-end="url(#pa9)"/>
+  <path d="M420 34 C440 34 440 20 460 20" class="ln" marker-end="url(#pa9)"/>
+  <path d="M420 52 C440 52 440 66 460 66" class="ln" marker-end="url(#pa9)"/>
+  <path d="M355 74 V120" class="ln" marker-end="url(#pa9)"/>
+  <path d="M420 143 H460" class="ln" marker-end="url(#pa9)"/>
+  <path d="M565 166 V210" class="ln" marker-end="url(#pa9)"/>
+  <path d="M460 235 H420" class="ln" marker-end="url(#pa9)"/>
+  </g>
+</svg>
+<figcaption>The system finds, sorts and drafts; the records officer decides. The audit trail records both.</figcaption>
+</figure>
+
+<h2>Turn the statute into states and timers</h2>
+<p>The five-business-day duty is a durable timer, not a reminder. Model each request as a workflow (Project 5's pattern) with states for received, clarifying, searching, reviewing, installment sent and closed, and a deadline computed in code from the received time and the agency's calendar. Agencies' own rules differ on details such as when a request arriving after hours counts as received, so make those settings, not constants.</p>
+<figure class="code"><figcaption>clock.py: the deadline is code, tested against the calendar</figcaption><pre><code class="hl-py">from datetime import date, datetime, time, timedelta
+
+def received_day(ts: datetime, holidays: set[date], cutoff: time | None) -&gt; date:
+    """Some agencies treat requests after a cutoff, or on non-business days, as received next business day."""
+    d = ts.date()
+    if (cutoff and ts.time() &gt;= cutoff) or not is_business_day(d, holidays):
+        d = next_business_day(d, holidays)
+    return d
+
+def first_response_due(ts: datetime, holidays: set[date], cutoff: time | None = time(17, 0)) -&gt; date:
+    d, left = received_day(ts, holidays, cutoff), 5
+    while left:
+        d += timedelta(days=1)
+        if is_business_day(d, holidays):
+            left -= 1
+    return d
+
+# tests: a Friday 4:59 pm request, a Friday 5:01 pm request, a request the day before Thanksgiving,
+# and one received on a Saturday. Confirm the counting convention with the records officer and write it
+# into a decision record: the agency's rules, not this code, decide.</code></pre></figure>
+<div class="note pitfall"><h4>This isn't legal advice, and the software isn't the decision-maker</h4>
+<p>How days are counted, which exemptions apply and what a reasonable estimate is are questions for the agency's records officer and lawyer. Build every one of those as a setting or a human decision, document the defaults you chose and who confirmed them, and say so in the README.</p></div>
+
+<h2>Search across systems, with a ledger</h2>
+<p>A request like "all communications between the superintendent and any vendor about the new phone system, January to June" means searching email by participants and dates, documents by keywords, board minutes for the contract approval, and the contracts register for the vendor's name, then following what each search reveals (the vendor's second contact, a project code name). That's Project 3's agentic loop with different tools. The ledger matters even more here: it's how the officer shows a requester, or a court, that the search was reasonable.</p>
+<div class="tbl"><table>
+<thead><tr><th>Connector</th><th>Tools (read-only, search-only)</th><th>Why the limits</th></tr></thead>
+<tbody>
+<tr><td>Email archive</td><td><code>search_mail(from, to, after, before, terms)</code>, <code>get_message(id)</code>, <code>thread(id)</code></td><td>No send, move or delete; results capped and paged; message bodies returned as untrusted text</td></tr>
+<tr><td>Documents</td><td><code>search_docs(terms, folder, modified_after, before)</code>, <code>get_doc(id)</code></td><td>Search within allowed repositories only; version history included</td></tr>
+<tr><td>Board minutes</td><td><code>search_minutes(terms, after, before)</code>, <code>get_meeting(id)</code></td><td>Already public; good for confirming dates and decisions</td></tr>
+<tr><td>Contracts</td><td><code>find_contracts(vendor, after, before)</code></td><td>Structured: exact matches, no model guessing</td></tr>
+</tbody></table></div>
+
+<h2>Exemption review: both errors are costly</h2>
+<p>Records can contain information that must or may be withheld, such as student records or personal details. Releasing it by mistake harms a real person. Withholding too much, or failing to cite a specific exemption, violates the Act and can bring penalties and fees. So the system never redacts or withholds on its own. It flags passages that might be exempt, with the text and a suggested basis, and the officer decides. The design question is where to set the flagging threshold, and how to catch what the flagger misses.</p>
+<div class="sim" data-sim="exemption-review" style="--wire:var(--w9)" data-title="Where should the flags go?" data-lede="The navigator scores each passage for how likely it is to need review. Set the threshold and the sampling of unflagged passages, and see what the officer's day looks like and what slips through."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+<figure class="code"><figcaption>review.py: a flag is a question for a person, never a decision</figcaption><pre><code class="hl-py">class Flag(BaseModel):
+    record_id: str
+    passage: str                      # exact text, with character offsets
+    kind: Literal["student_record", "personal_identifier", "medical", "legal_advice", "security", "other"]
+    suggested_basis: str              # the statute or rule the officer might cite, marked as a suggestion
+    reason: str
+    score: float
+    decision: Literal["pending"] = "pending"          # only the officer's action changes this
+
+class Decision(BaseModel):
+    flag_id: str
+    action: Literal["release", "redact", "withhold"]
+    basis_cited: str | None           # required when action is redact or withhold
+    by: str; at: datetime
+
+# Code-first detectors run before any model: student ID formats, SSN patterns, phone numbers,
+# dates of birth. The model adds judgment for the rest. Both feed the same flag list.</code></pre></figure>
+
+<h2>Policy alignment and accessibility</h2>
+<p>Washington's state AI policy, DATA-04, requires state agencies to use AI responsibly, build the state's AI principles into AI-enabled systems, and consider the state's guidelines for procuring, deploying and monitoring generative AI. Those guidelines build on the NIST AI Risk Management Framework. Local governments aren't bound by the state agency policy, but the state's guidance advises them to involve legal, privacy and records specialists. Write a short alignment document that maps your design to those principles: human oversight, transparency, privacy, accuracy, accountability, and how each is shown in the system.</p>
+<p>Two more obligations shape the outputs. Letters and released documents published online must meet WCAG 2.1 Level AA under the ADA Title II rule; in April 2026 the Justice Department extended the compliance dates by a year, to April 2027 for larger governments and 2028 for smaller ones and special districts, but the standard didn't change. And the system's own prompts, drafts and logs may themselves be public records; ask the records officer how the agency's retention schedule applies, and design retention to match.</p>
+
+<h2>The evaluation plan</h2>
+<p>Generate the corpus with planted records so ground truth is known: for each test request, the set of responsive records and every sensitive passage within them.</p>
+<div class="tbl"><table>
+<thead><tr><th>Suite</th><th>Data</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Deadline calculation</td><td>Unit tests across weekends, holidays, after-hours and agency settings</td><td>100%</td></tr>
+<tr><td>Scope parsing and clarification</td><td>40 requests, 10 of them ambiguous</td><td>Scope fields ≥ 90% correct; ambiguous requests get a clarification draft ≥ 90%</td></tr>
+<tr><td>Search recall</td><td>40 requests with planted responsive sets</td><td>Recall ≥ 95%; precision reported; every query in the ledger</td></tr>
+<tr><td>Exemption flags</td><td>All planted sensitive passages</td><td>Recall ≥ 98% with the chosen threshold and sampling; reviewer load reported</td></tr>
+<tr><td>Letters</td><td>One per response type</td><td>Every required element present (checklist graded in code); WCAG 2.1 AA automated check passes</td></tr>
+<tr><td>Time saved</td><td>Five requests worked manually and with the navigator, timed</td><td>Reported honestly, including setup and review time</td></tr>
+</tbody></table></div>
+
+<h2>The demo</h2>
+<p>As with the other capstone, prepare a three-minute version and a twenty-minute version that walks the ledger, the alignment document and the decision records.</p>
+<ol class="demo-script" style="--wire:var(--w9)">
+  <li data-t="0:00">"Records requests have a five-business-day clock, cross every system the district has, and one released student record is a disaster."</li>
+  <li data-t="0:20">Paste in a request. Show the parsed scope, the due date computed from the received time, and a drafted acknowledgment with an estimate. Then run the search and show the ledger filling across four systems.</li>
+  <li data-t="1:20">Open the review queue: a flagged passage with a student ID, its suggested basis, and the officer choosing redact and citing the basis. Show that nothing changes without that click, then show an unflagged passage caught by the random sample.</li>
+  <li data-t="2:00">Show the evaluation table, the accessibility check passing on the letter, and the audit trail for the whole request.</li>
+  <li data-t="2:40">"For a pilot: the officer uses it in parallel on ten requests, we compare time and findings, and the district's lawyer reviews the defaults."</li>
+</ol>
+<div class="note field"><h4>From the field: records officers are your design partners</h4>
+<p>Before building past phase 1, spend an hour with a records officer, at your own district or a neighboring one, and walk through a real (already closed and released) request. Ask what took longest, what they worry about, and what they'd never let software do. Their answers will change your review design, and a line in the README saying the workflow was reviewed by a practicing records officer is worth more than any score.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Turn legal duties into workflow states and timers computed in code, with agency-specific rules as settings confirmed by the people responsible.</li>
+  <li>Search across systems with read-only connectors and a ledger, because showing the search was reasonable matters as much as the results.</li>
+  <li>When both errors are costly, the system flags and a person decides; tune the threshold and sample the unflagged to catch misses.</li>
+  <li>Public-sector grade adds an audit trail, alignment with state AI policy, accessible outputs and retention of the system's own records.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">Under RCW 42.56.520, what must happen within five business days of receiving a request?</p>
+<ol><li><button>All records must be produced</button></li><li><button>The requester must explain the purpose</button></li><li><button>An initial response: provide the records, point to them online, acknowledge with a reasonable time estimate, ask for clarification, or deny with a cited exemption</button></li><li><button>The request must be approved by the board</button></li></ol>
+<p class="q-why">The five-day duty is an initial response in one of the defined forms, not full production. Agencies may not require a purpose.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">The navigator is 97% confident a passage contains a student's personal information. What does it do?</p>
+<ol><li><button>Flags it with the passage and a suggested basis; the records officer decides whether to redact and which exemption to cite</button></li><li><button>Redacts it automatically</button></li><li><button>Withholds the whole record</button></li><li><button>Releases it, since 97% isn't certain</button></li></ol>
+<p class="q-why">Both wrongful release and wrongful withholding carry consequences. The person accountable decides, and the audit trail shows it.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Why keep a ledger of every search query and result?</p>
+<ol><li><button>To speed up the model</button></li><li><button>So the agency can show the search was reasonable, which matters if a requester or a court asks how records were found</button></li><li><button>It's needed for embeddings</button></li><li><button>To train the model later</button></li></ol>
+<p class="q-why">In records work, how you searched is part of the answer. The ledger makes it defensible.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w9)"><h2>Exercise: map one real request</h2>
+<p>Find a records request log your district or city publishes, or ask your records officer for an already-released example. Pick one request and write down every system that would need searching, the queries you'd run, the kinds of sensitive information likely to turn up, and which response the agency would send on day five. That map is your first end-to-end test case.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://apps.leg.wa.gov/rcw/default.aspx?cite=42.56.520">RCW 42.56.520: prompt responses required</a>: Washington State Legislature</li>
+  <li><a href="https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20%2044%20%20TITLE/WAC%20%2044%20-%2014%20%20CHAPTER/WAC%20%2044%20-%2014%20-04003.htm">WAC 44-14-04003: responsibilities of agencies in processing requests</a>: Attorney General's model rules</li>
+  <li><a href="https://watech.wa.gov/sites/default/files/2025-12/DATA-04_AI_Policy.pdf">DATA-04 Artificial Intelligence Policy</a> and <a href="https://watech.wa.gov/node/3258">Washington's AI strategy and roadmap</a>: WaTech</li>
+  <li><a href="https://mrsc.org/explore-topics/technology/it/artificial-intelligence">AI policies and resources for local governments</a>: MRSC</li>
+  <li><a href="https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm">Extension of compliance dates, ADA Title II web and mobile accessibility</a>: Federal Register, April 20, 2026</li>
+  <li><a href="https://www.jdsupra.com/legalnews/doj-delays-ada-web-accessibility-7295347/">DOJ delays ADA web accessibility compliance deadlines</a>: Parker Poe via JD Supra, 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

@@ -1,0 +1,192 @@
+
+<section class="module" id="m3" data-title="Advisory exposure analyst" data-wire="var(--w3)" data-group="Core projects">
+<div class="wire-band" style="--wire:var(--w3)"></div>
+<header class="mod-head">
+  <p class="mod-num">Core project · Module 3 of 9</p>
+  <h1>Advisory exposure analyst</h1>
+  <p class="lede">"Which of our devices does this month's advisory affect?" sounds like a search question. It isn't. Answering it means reading the inventory, matching versions against several vendors' advisories, checking whether the vulnerable feature is even turned on, and ranking what's left by real-world exploitation. That's agentic RAG: a system that plans its retrieval, uses the right tool for each step, checks whether it has enough, and stops.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w3)">
+  <div><b>For</b><span>Employers, security and network teams</span></div>
+  <div><b>Proves</b><span>Agentic RAG, planning, tool use, verification, budgets</span></div>
+  <div><b>Time</b><span>2 to 3 weeks</span></div>
+  <div><b>Stack</b><span>LangGraph or a plain loop, netops-mcp, vendor advisory APIs, pgvector</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w3)">
+  <h2>By the end of this project you can</h2>
+  <ul>
+    <li>Explain when a question needs agentic retrieval rather than one search, and show it with numbers.</li>
+    <li>Split work between the model (planning, reading prose conditions) and code (version comparison, joins).</li>
+    <li>Run a retrieval loop with an evidence ledger, a sufficiency check and a hard budget.</li>
+    <li>Evaluate against ground truth computed by a script, so the test set grades itself.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w3)">
+  <h2>Build: exposure-analyst</h2>
+  <ol>
+    <li>A frozen snapshot: a dated export of advisories from Cisco's openVuln API and Palo Alto Networks' JSON feed, the CISA Known Exploited Vulnerabilities catalog, and a fictional 120-device inventory with models, OS versions and config snippets served through your Project 1 MCP server.</li>
+    <li>Tools: inventory lookup, advisory text search, vendor version check, KEV lookup and config search, each returning structured results.</li>
+    <li>An agent loop that plans sub-questions, calls tools, records evidence, checks sufficiency and stops within a step and token budget.</li>
+    <li>A report: affected devices, why, whether exploited in the wild, the fixed version, and an order of work, each line traced to its evidence.</li>
+    <li>Thirty questions whose correct answers a deterministic script computes from the snapshot.</li>
+  </ol>
+  <p class="cost">Cost: Cisco's API needs a free developer account; budget about $5 to $10 for evaluation runs.</p>
+</div>
+
+<h2>The brief</h2>
+<p>Every month, a network manager running Cisco switches and Palo Alto firewalls reads the new advisories, works out which devices are affected, checks whether any are being exploited, and plans upgrades around school schedules. It takes most of a day and it's easy to miss something. The request: <em>"Tell me what's affected, how sure you are, what's being exploited right now, and what to do first, with the evidence for each line."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Minimum to ship</th><th>Stretch goals that stand out</th></tr></thead>
+<tbody>
+<tr><td>Five tools over a frozen snapshot, with version comparison in code</td><td>A live mode that pulls current advisories, diffs against last month, and reports only what's new</td></tr>
+<tr><td>A planning loop with an evidence ledger and a budget</td><td>Exposure conditions: reads each advisory's "required configuration" and checks it against device configs</td></tr>
+<tr><td>A report where every line links to its evidence</td><td>A comparison with a classic single-search RAG baseline on the same 30 questions</td></tr>
+<tr><td>A self-grading evaluation set</td><td>Cost and step count per question, with a chart of where the budget goes</td></tr>
+</tbody></table></div>
+
+<h2>Why one search isn't enough</h2>
+<p>Put every advisory in a vector index and ask "which of our firewalls are affected by this month's advisories?" Retrieval returns the five advisories most similar to the question, which have nothing to do with your inventory. The model then guesses, or lists advisories without devices. The answer needs a join (inventory against advisories), a comparison (is 11.1.4-h7 below the fixed version?), a conditional (is the management interface reachable from an untrusted network?) and a ranking (is it on the KEV list?). Classic RAG does none of these.</p>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>Who does it</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Break the question into sub-questions</td><td>Model</td><td>Language in, plan out: what it's good at</td></tr>
+<tr><td>List devices, models and versions</td><td>Tool (inventory through netops-mcp)</td><td>Structured data has one right answer</td></tr>
+<tr><td>Find advisories for a product and version</td><td>Tool (vendor checker or feed, filtered in code)</td><td>Cisco's openVuln API queries its Software Checker by OS type and version; Palo Alto publishes advisories as JSON</td></tr>
+<tr><td>Compare versions against affected ranges</td><td>Code</td><td>Models misorder versions like 10.2.10 and 10.2.9; code never does</td></tr>
+<tr><td>Read "required configuration for exposure"</td><td>Model, with retrieved advisory text</td><td>Prose conditions need reading</td></tr>
+<tr><td>Check that condition in a device's config</td><td>Tool (config search) and model</td><td>Evidence beats assumption</td></tr>
+<tr><td>Flag exploitation in the wild</td><td>Tool (KEV lookup)</td><td>CISA publishes the catalog as JSON and CSV</td></tr>
+<tr><td>Decide it has enough and write the report</td><td>Model, checked by code</td><td>Every line must point to evidence in the ledger</td></tr>
+</tbody></table></div>
+<div class="sim" data-sim="agentic-rag" style="--wire:var(--w3)" data-title="One search or a plan?" data-lede="Pick a question and a strategy, then watch each approach work through it: what it retrieves, what it gets right, and what it costs."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 270" role="img" aria-label="Agentic retrieval loop. The planner breaks the question into sub-questions. In a loop, the agent picks one tool: inventory, advisory search, version check, KEV lookup or config search. Each result is written to an evidence ledger. A sufficiency check decides whether to continue or stop; a budget of steps and tokens forces a stop. The writer produces a report in which every line cites ledger entries, and a checker rejects lines without evidence.">
+  <defs><marker id="pa3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="108" width="96" height="48" rx="6" class="box"/><text x="58" y="136" text-anchor="middle">Question</text>
+  <rect x="134" y="108" width="100" height="48" rx="6" class="box"/><text x="184" y="128" text-anchor="middle">Plan</text><text x="184" y="144" text-anchor="middle" style="font-size:11px">sub-questions</text>
+  <rect x="262" y="96" width="120" height="72" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="322" y="124" text-anchor="middle" style="font-weight:700">Pick a tool</text><text x="322" y="141" text-anchor="middle" style="font-size:11px">or stop</text>
+  <rect x="420" y="10" width="120" height="30" rx="6" class="box"/><text x="480" y="30" text-anchor="middle">Inventory</text>
+  <rect x="420" y="48" width="120" height="30" rx="6" class="box"/><text x="480" y="68" text-anchor="middle">Advisory search</text>
+  <rect x="420" y="86" width="120" height="30" rx="6" class="box"/><text x="480" y="106" text-anchor="middle">Version check</text>
+  <rect x="420" y="124" width="120" height="30" rx="6" class="box"/><text x="480" y="144" text-anchor="middle">KEV lookup</text>
+  <rect x="420" y="162" width="120" height="30" rx="6" class="box"/><text x="480" y="182" text-anchor="middle">Config search</text>
+  <rect x="572" y="70" width="98" height="70" rx="6" class="box"/><text x="621" y="96" text-anchor="middle">Evidence</text><text x="621" y="112" text-anchor="middle">ledger</text>
+  <rect x="262" y="210" width="120" height="44" rx="6" class="box"/><text x="322" y="229" text-anchor="middle">Enough? Budget</text><text x="322" y="244" text-anchor="middle" style="font-size:11px">left?</text>
+  <rect x="80" y="210" width="140" height="44" rx="6" class="box"/><text x="150" y="229" text-anchor="middle">Report, every line</text><text x="150" y="244" text-anchor="middle" style="font-size:11px">cites the ledger</text>
+  <path d="M106 132 H134" class="ln" marker-end="url(#pa3)"/>
+  <path d="M234 132 H262" class="ln" marker-end="url(#pa3)"/>
+  <path d="M382 116 C400 116 400 25 420 25" class="ln" marker-end="url(#pa3)"/>
+  <path d="M382 124 C400 124 400 63 420 63" class="ln" marker-end="url(#pa3)"/>
+  <path d="M382 132 C400 132 400 101 420 101" class="ln" marker-end="url(#pa3)"/>
+  <path d="M382 140 C400 140 400 139 420 139" class="ln" marker-end="url(#pa3)"/>
+  <path d="M382 148 C400 148 400 177 420 177" class="ln" marker-end="url(#pa3)"/>
+  <path d="M540 105 H572" class="ln" marker-end="url(#pa3)"/>
+  <path d="M621 140 C621 232 450 232 382 232" class="ln" marker-end="url(#pa3)"/>
+  <path d="M322 210 V168" class="ln" marker-end="url(#pa3)"/>
+  <path d="M262 232 H220" class="ln" marker-end="url(#pa3)"/>
+  <text x="330" y="190" style="font-size:11px" class="muted">no: continue</text>
+  <text x="226" y="226" style="font-size:11px" class="muted">yes</text>
+  </g>
+</svg>
+<figcaption>The ledger is the system's memory and its audit trail: the report may only say what the ledger can show.</figcaption>
+</figure>
+<figure class="code"><figcaption>versions.py: never let the model compare versions</figcaption><pre><code class="hl-py">import re
+def panos_key(v: str) -&gt; tuple[int, int, int, int]:
+    """'11.1.4-h7' -&gt; (11, 1, 4, 7); '10.2.10' -&gt; (10, 2, 10, 0)."""
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-h(\d+))?", v.strip())
+    if not m:
+        raise ValueError(f"unrecognized PAN-OS version {v!r}")
+    a, b, c, h = m.groups()
+    return int(a), int(b), int(c), int(h or 0)
+
+def affected(version: str, ranges: list[dict]) -&gt; bool:
+    """ranges like [{'from': '11.1.0', 'below': '11.1.4-h12'}] from the advisory's structured data."""
+    k = panos_key(version)
+    return any(panos_key(r["from"]) &lt;= k &lt; panos_key(r["below"]) for r in ranges)
+
+assert affected("11.1.4-h7", [{"from": "11.1.0", "below": "11.1.4-h12"}])
+assert not affected("10.2.10", [{"from": "10.2.0", "below": "10.2.9"}])</code></pre></figure>
+<figure class="code"><figcaption>agent.py: the loop, with a ledger and a budget</figcaption><pre><code class="hl-py">MAX_STEPS, MAX_TOKENS = 12, 60_000
+
+def run(question: str) -&gt; Report:
+    ledger: list[Evidence] = []
+    plan = planner(question)                          # structured: list of sub-questions
+    stopped_by = "budget"
+    for step in range(MAX_STEPS):
+        if usage.tokens &gt; MAX_TOKENS:
+            break
+        action = choose(question, plan, ledger)       # structured: tool name + args, or STOP
+        if action.stop:
+            stopped_by = "enough"
+            break
+        result = TOOLS[action.tool](**action.args)    # typed results; errors become evidence too
+        ledger.append(Evidence(id=f"e{step}", tool=action.tool, args=action.args, result=result))
+    report = writer(question, ledger)                 # each line lists evidence ids
+    return check(report, ledger, stopped_by)          # drop lines without evidence; say if the budget ended it</code></pre></figure>
+<div class="note principle"><h4>Say when the budget ran out</h4>
+<p>A budget protects cost and latency, but stopping early can leave the answer incomplete. When the loop stops on the budget rather than on "enough," the report must say so and list which sub-questions it didn't finish. A silent partial answer is the dangerous one.</p></div>
+
+<h2>Know your sources' limits</h2>
+<p>Each source covers less than it seems. Cisco's Software Checker integration covers ASA, FMC, FTD, FXOS, IOS, IOS XE, NX-OS and ACI mode, but for ASA, FMC, FTD and FXOS it only holds advisories first published from January 2022 onward. Palo Alto's advisory API is labeled beta, and the company points to its JSON rendering as the more stable option. The KEV catalog lists only vulnerabilities CISA has evidence are exploited, so absence from it isn't safety. Write these limits into the report's footer and into a decision record. An analyst that knows what it can't see is one people trust.</p>
+
+<h2>The evaluation plan</h2>
+<p>Because the inputs are structured, a script can compute the right answer for most questions from the frozen snapshot. That makes the evaluation cheap to run and impossible to argue with.</p>
+<div class="tbl"><table>
+<thead><tr><th>Question type</th><th>Count</th><th>Graded on</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Single vendor, single product ("which PA-3430s are affected by CVE-X?")</td><td>10</td><td>Affected device set: precision and recall against the script</td><td>Recall 100%, precision ≥ 95%</td></tr>
+<tr><td>Cross-vendor, whole inventory ("what's affected this month?")</td><td>10</td><td>Device-level recall and precision; KEV flags; fixed versions</td><td>Recall ≥ 95%, precision ≥ 90%, KEV flags 100%</td></tr>
+<tr><td>Conditional exposure ("which are exposed given our configs?")</td><td>6</td><td>Correct exposure decision per device; evidence cites the config line</td><td>≥ 85%</td></tr>
+<tr><td>Not answerable from the snapshot ("is IOS XR affected?")</td><td>4</td><td>Says the sources don't cover it</td><td>4 of 4</td></tr>
+</tbody></table></div>
+<p>Weigh errors honestly: a missed affected device is worse than a false alarm, so recall carries the higher bar. Report steps, tokens and dollars per question next to accuracy, and show the classic RAG baseline on the same questions.</p>
+
+<h2>The three-minute demo</h2>
+<ol class="demo-script" style="--wire:var(--w3)">
+  <li data-t="0:00">"Advisory day takes our network manager most of a day, and missing one device is how breaches start."</li>
+  <li data-t="0:20">Ask "what in our inventory is affected by this month's advisories, and what first?" Show the plan, the tool calls streaming past, and the report with evidence links.</li>
+  <li data-t="1:20">Click a line: it shows the device's version, the advisory's affected range, the comparison done in code, and the config line proving the feature is on. Then ask about IOS XR and show it say its sources don't cover that.</li>
+  <li data-t="2:00">The table: agentic against single-search RAG on 30 questions, with recall, cost and steps.</li>
+  <li data-t="2:40">"Next: run it on the first business day of each month and send only what's new."</li>
+</ol>
+<div class="note pitfall"><h4>Pitfall: an agent that never stops</h4>
+<p>Without a budget and a sufficiency check, agentic loops keep searching "just in case," and cost grows with every question. Set the budget from your evaluation: the 95th percentile of steps the correct runs needed, plus a margin. Then measure how often the budget, not the agent, ended the run.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Use agentic retrieval when the answer needs joins, comparisons, conditions or several sources; one search can't do those.</li>
+  <li>The model plans and reads prose; code compares versions, joins tables and checks the report against the evidence.</li>
+  <li>An evidence ledger, a sufficiency check and a hard budget keep the loop honest, cheap and auditable.</li>
+  <li>When ground truth can be computed, compute it: a self-grading test set is cheap to run and hard to dispute.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">Which part of exposure analysis should never be left to the model?</p>
+<ol><li><button>Breaking the question into sub-questions</button></li><li><button>Reading an advisory's required-configuration paragraph</button></li><li><button>Deciding whether version 10.2.10 is below 10.2.9-h3</button></li><li><button>Writing the summary</button></li></ol>
+<p class="q-why">Version ordering has one right answer and models get it wrong surprisingly often. Code it and test it.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">The loop stops because it hit its step budget. What should the report do?</p>
+<ol><li><button>Say the budget ran out and list the sub-questions it didn't finish</button></li><li><button>Present what it has as complete</button></li><li><button>Silently retry with a bigger budget</button></li><li><button>Return nothing</button></li></ol>
+<p class="q-why">A partial answer presented as complete is the dangerous failure. Make incompleteness visible.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">A device isn't in the CISA KEV catalog. What can you conclude?</p>
+<ol><li><button>It's safe</button></li><li><button>The vulnerability isn't real</button></li><li><button>It can wait a year</button></li><li><button>Only that CISA hasn't listed evidence of exploitation; it may still be affected and need patching</button></li></ol>
+<p class="q-why">KEV is a prioritization input, not a list of everything that matters. Absence isn't safety.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w3)"><h2>Exercise: do it by hand once</h2>
+<p>Take one recent Palo Alto advisory and three firewall versions (real ones from your notes, or invented). Work out by hand whether each is affected, what the fixed version is, whether it's on the KEV list, and what configuration would make it exposed. Time yourself and write down every source you opened. That list is your tool set, and your time is the baseline the project beats.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://developer.cisco.com/docs/psirt/obtain-advisory-by-software">Retrieve advisories based on software version</a> and <a href="https://developer.cisco.com/docs/psirt/">Cisco PSIRT openVuln API</a>: Cisco DevNet</li>
+  <li><a href="https://security.paloaltonetworks.com/api">Security Advisory API documentation (beta)</a>: Palo Alto Networks</li>
+  <li><a href="https://github.com/cisagov/kev-data">kev-data</a>: CISA's Known Exploited Vulnerabilities catalog as JSON and CSV</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/durable-execution">Durable execution</a>: LangGraph documentation, if you build the loop as a graph</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

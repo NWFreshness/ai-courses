@@ -1,0 +1,111 @@
+
+<section class="module" id="cheatsheet" data-title="Templates and checklists" data-wire="var(--w0)" data-group="Reference">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head"><p class="mod-num">Reference</p><h1>Templates and checklists</h1>
+<p class="lede">The pieces every project reuses: the proof pack checklist, a decision record, the write-up outline, and the questions you should be ready to answer about any project you show.</p></header>
+
+<h2>Proof pack checklist</h2>
+<ul>
+  <li>First line of the README: what it does, for whom, and one measured result against a baseline.</li>
+  <li>A 90-second video or GIF on a realistic input.</li>
+  <li>A live demo with fake data, or <code>docker compose up</code> that works on a clean machine.</li>
+  <li><code>evals/</code> with versioned cases, code graders first, a held-out split, and a generated <code>results.md</code> showing n, the commit and the date.</li>
+  <li>A list of the cases it still fails, and why.</li>
+  <li>An architecture diagram and a decision record for each real choice.</li>
+  <li>Cost per run, latency at p50 and p95, and when not to use it.</li>
+  <li>A write-up telling the story of one hard problem.</li>
+  <li>No real data from any employer or client; fictional data labeled as such.</li>
+</ul>
+
+<h2>Decision record</h2>
+<figure class="code"><figcaption>docs/decisions/0003-durable-execution.md</figcaption><pre><code class="hl-sh"># 3. Use LangGraph with a Postgres checkpointer, not Temporal
+
+Date: 2026-12-04. Status: accepted.
+
+## Context
+Changes wait up to five days for approval and run in a Saturday window. The worker may restart.
+
+## Options
+1. LangGraph + Postgres checkpointer: one process type, state saved per step; we resume threads ourselves.
+2. Temporal: workflows survive crashes automatically; adds a service to run.
+
+## Decision
+Option 1. Our runs are resumable from checkpoints, and a small resumer job covers dead workers.
+
+## Consequences
+We own the resumer and its tests. Revisit if we need more than one long-running workflow type.</code></pre></figure>
+
+<h2>Write-up outline</h2>
+<ol>
+  <li>The problem, in one paragraph, from the user's side.</li>
+  <li>The obvious approach and why it didn't work, with a number.</li>
+  <li>What you changed, and the result, with a number and n.</li>
+  <li>One thing that surprised you.</li>
+  <li>What you'd do with a real user next.</li>
+</ol>
+<p>Keep it under 1,200 words, with one diagram and one table. Link it from the README.</p>
+
+<h2>Questions to be ready for</h2>
+<div class="tbl"><table>
+<thead><tr><th>Question</th><th>What a strong answer includes</th></tr></thead>
+<tbody>
+<tr><td>How do you know it works?</td><td>The test set, how it was built, the baseline, n, and the failures you still see</td></tr>
+<tr><td>What happens when it's wrong?</td><td>The failure modes you measured, what the user sees, and what limits the damage</td></tr>
+<tr><td>What does it cost at ten times the volume?</td><td>Cost per run, what scales, what you'd cache or move to a smaller model</td></tr>
+<tr><td>What would you change for a real customer?</td><td>Data access, permissions, evaluation on their data, a pilot plan with a success measure</td></tr>
+<tr><td>Why this design over the obvious one?</td><td>A decision record: the options, the trade-off, and when you'd revisit it</td></tr>
+<tr><td>What could an attacker do?</td><td>Untrusted inputs, what they can reach, and the layers that stop them</td></tr>
+</tbody></table></div>
+
+<h2>Project skill map</h2>
+<div class="tbl"><table>
+<thead><tr><th>Skill</th><th>Where you prove it</th></tr></thead>
+<tbody>
+<tr><td>Classic RAG: chunking, hybrid search, reranking, citations</td><td>2, 8</td></tr>
+<tr><td>Agentic RAG: planning, tools, ledgers, budgets</td><td>3, 8, 9</td></tr>
+<tr><td>Custom MCP servers and OAuth</td><td>1, 3, 5, 8, 9</td></tr>
+<tr><td>Evaluations and baselines</td><td>Every project</td></tr>
+<tr><td>Durable execution and approvals</td><td>5, 8, 9</td></tr>
+<tr><td>Voice and real-time latency</td><td>6</td></tr>
+<tr><td>Fine-tuning and cost trade-offs</td><td>4</td></tr>
+<tr><td>Security: least privilege, injection, isolation</td><td>1, 5, 6, 8</td></tr>
+<tr><td>Measurement under randomness</td><td>7</td></tr>
+<tr><td>Public-sector governance: records law, audit, accessibility</td><td>2, 9</td></tr>
+</tbody></table></div>
+<div class="mod-foot"></div>
+</section>
+
+<section class="module" id="sources" data-title="Sources" data-wire="var(--w0)" data-group="Reference">
+<div class="wire-band" style="--wire:var(--w0)"></div>
+<header class="mod-head"><p class="mod-num">Reference</p><h1>Sources</h1>
+<p class="lede">The main sources behind this track, gathered in one place. Each project page lists its own references too.</p></header>
+<h2>Portfolios and interviews</h2>
+<ul class="sources">
+  <li><a href="https://tonyx1998.github.io/modern-ai-engineer-guide/docs/career/career-portfolio">Portfolio anatomy</a>: Modern AI Engineer Guide</li>
+  <li><a href="https://dev.to/rishi_kora/show-your-work-the-ai-engineer-proof-of-work-portfolio-2f2k">Show your work: the AI engineer proof-of-work portfolio</a>: AI Tech Connect</li>
+  <li><a href="https://www.tryexponent.com/guides/openai-forward-deployed-engineer-interview">OpenAI forward deployed engineer interview guide</a>: Exponent</li>
+  <li><a href="https://careerservices.fas.harvard.edu/blog/2026/08/01/forward-deployed-engineer-interview-the-definitive-2026-guide-fde/">Forward deployed engineer interview: the definitive 2026 guide</a>: via Harvard Career Services</li>
+</ul>
+<h2>Protocols, security and frameworks</h2>
+<ul class="sources">
+  <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">MCP specification 2026-07-28: authorization</a></li>
+  <li><a href="https://cloudsecurityalliance.org/articles/the-owasp-top-10-for-llm-applications-2026-what-changed-and-why-it-matters">The OWASP Top 10 for LLM Applications (2026)</a>: Cloud Security Alliance</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/durable-execution">LangGraph durable execution</a> · <a href="https://temporal.io/blog/temporal-langgraph-plugin-durable-execution">Temporal's LangGraph plugin</a></li>
+</ul>
+<h2>Data sources</h2>
+<ul class="sources">
+  <li><a href="https://developer.cisco.com/docs/psirt/">Cisco PSIRT openVuln API</a> · <a href="https://security.paloaltonetworks.com/api">Palo Alto Networks advisory API</a> · <a href="https://github.com/cisagov/kev-data">CISA KEV data</a></li>
+  <li><a href="https://docs.librenms.org/">LibreNMS documentation</a></li>
+</ul>
+<h2>Voice and visibility</h2>
+<ul class="sources">
+  <li><a href="https://www.twilio.com/en-us/blog/developers/best-practices/guide-core-latency-ai-voice-agents">Core latency in AI voice agents</a>: Twilio · <a href="https://arxiv.org/pdf/2611.19118">Pipecat, LiveKit and GPT-Live compared</a>: arXiv</li>
+  <li><a href="https://www.searchenginejournal.com/ai-recommendations-change-nearly-every-query-sparktoro/566242">AI recommendations change with nearly every query</a>: Search Engine Journal</li>
+</ul>
+<h2>Public sector</h2>
+<ul class="sources">
+  <li><a href="https://apps.leg.wa.gov/rcw/default.aspx?cite=42.56.520">RCW 42.56.520</a> · <a href="https://watech.wa.gov/sites/default/files/2025-12/DATA-04_AI_Policy.pdf">WaTech DATA-04 AI Policy</a></li>
+  <li><a href="https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm">ADA Title II compliance date extension</a>: Federal Register, April 2026</li>
+</ul>
+<div class="mod-foot"></div>
+</section>

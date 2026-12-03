@@ -1,0 +1,182 @@
+
+<section class="module" id="m8" data-title="Capstone: MSP service-desk copilot" data-wire="var(--w8)" data-group="Capstones">
+<div class="wire-band" style="--wire:var(--w8)"></div>
+<header class="mod-head">
+  <p class="mod-num">Private-sector capstone · Module 8 of 9</p>
+  <h1>Capstone: MSP service-desk copilot</h1>
+  <p class="lede">A managed service provider supports dozens of small companies from one service desk. Every ticket needs the right client's runbooks, history and devices, and absolutely nothing from any other client. This capstone builds a multi-tenant copilot that triages tickets, researches them with agentic retrieval, drafts replies, and takes a small set of approved actions through tenant-scoped MCP tools. It's the most complete thing in your portfolio, and it's a product MSPs would pay for.</p>
+</header>
+
+<div class="glance" style="--wire:var(--w8)">
+  <div><b>For</b><span>Private sector: MSPs, internal IT teams, employers hiring FDEs</span></div>
+  <div><b>Proves</b><span>Agentic RAG, custom MCP, multi-tenancy, security, durable approvals, evals in CI, operations</span></div>
+  <div><b>Time</b><span>6 to 8 weeks</span></div>
+  <div><b>Stack</b><span>Your Projects 1, 2, 3 and 5 combined; Postgres with row-level security; an identity provider; tracing</span></div>
+</div>
+
+<div class="objectives" style="--wire:var(--w8)">
+  <h2>By the end of this capstone you can</h2>
+  <ul>
+    <li>Enforce tenant isolation in retrieval, tools and outputs, and prove it with a red-team suite.</li>
+    <li>Combine classic and agentic retrieval across runbooks, ticket history and live monitoring.</li>
+    <li>Let an agent act through scoped MCP tools with durable approvals, and audit every step.</li>
+    <li>Run the system like a product: evaluations gating deploys, traces, cost per ticket, service levels and a runbook for the copilot itself.</li>
+  </ul>
+</div>
+
+<div class="build" style="--wire:var(--w8)">
+  <h2>Build: deskpilot</h2>
+  <ol>
+    <li>Three fictional client tenants (a dental office, a law firm, a machine shop), each with 30 to 50 runbooks, 300 historical tickets, an asset list and a monitored environment exposed through a tenant-scoped MCP server.</li>
+    <li>Triage: category, priority and a suggested assignee for every new ticket.</li>
+    <li>Research and draft: agentic retrieval over the tenant's runbooks, similar past tickets and live monitoring, producing a cited draft reply and resolution steps.</li>
+    <li>Actions: five low-risk tools (unlock an account, restart a named service, add a user to a group, open a vendor case, schedule a callback) that need technician approval and are audited.</li>
+    <li>Isolation everywhere, a red-team suite, evaluations in CI that block a deploy, tracing, and an operations page.</li>
+  </ol>
+  <p class="cost">Cost: $30 to $80 in model and hosting costs over the build if you use small models for triage and cache aggressively.</p>
+</div>
+
+<h2>The brief</h2>
+<p>An MSP's technicians switch between clients every few minutes. The knowledge is spread across a documentation platform, a ticketing system, monitoring tools and people's heads. New technicians take months to learn each client's quirks. The owner's request: <em>"Make every technician as good as our best one on every client, without ever showing one client's information to another, and without letting the AI do anything a technician hasn't approved."</em></p>
+<div class="tbl"><table>
+<thead><tr><th>Phase</th><th>Weeks</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>1. Data and tenancy</td><td>1 to 2</td><td>Synthetic tenants loaded; row-level security on; every query takes the tenant from the authenticated session; isolation tests pass</td></tr>
+<tr><td>2. Triage and retrieval</td><td>2 to 4</td><td>Triage beats a rules baseline; classic retrieval over runbooks and past tickets meets its recall bar; drafts cite sources</td></tr>
+<tr><td>3. Agentic research and tools</td><td>4 to 6</td><td>Agent uses monitoring tools through the tenant-scoped MCP server; actions go through durable approvals; red-team suite passes</td></tr>
+<tr><td>4. Operate it</td><td>6 to 8</td><td>Evals gate deploys in CI; traces and cost per ticket visible; service levels defined; deployed with a demo login per tenant</td></tr>
+</tbody></table></div>
+
+<h2>Architecture</h2>
+<figure class="diagram">
+<svg viewBox="0 0 680 300" role="img" aria-label="Copilot architecture. A technician signs in through the identity provider; the session carries the tenant. A new ticket goes to triage, then to the research agent, which retrieves from that tenant's runbooks and ticket history in Postgres with row-level security, and calls that tenant's monitoring tools through an MCP server using a tenant-scoped token. The agent drafts a cited reply and proposes actions. Actions wait for technician approval in a durable workflow before the MCP server executes them. Every step is traced and audited, and an output check blocks other tenants' identifiers.">
+  <defs><marker id="pa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="20" width="110" height="46" rx="6" class="box"/><text x="65" y="40" text-anchor="middle">Technician</text><text x="65" y="56" text-anchor="middle" style="font-size:11px">SSO, role, tenant</text>
+  <rect x="10" y="120" width="110" height="46" rx="6" class="box"/><text x="65" y="148" text-anchor="middle">New ticket</text>
+  <rect x="150" y="120" width="90" height="46" rx="6" class="box"/><text x="195" y="140" text-anchor="middle">Triage</text><text x="195" y="156" text-anchor="middle" style="font-size:11px">small model</text>
+  <rect x="270" y="106" width="130" height="74" rx="6" fill="color-mix(in srgb,var(--prv) 14%,var(--paper))" stroke="var(--prv)" stroke-width="2"/><text x="335" y="134" text-anchor="middle" style="font-weight:700">Research agent</text><text x="335" y="150" text-anchor="middle" style="font-size:11px">ticket text quarantined</text><text x="335" y="164" text-anchor="middle" style="font-size:11px">budget, ledger</text>
+  <rect x="440" y="20" width="230" height="46" rx="6" class="box"/><text x="555" y="40" text-anchor="middle">Postgres, row-level security</text><text x="555" y="56" text-anchor="middle" style="font-size:11px">runbooks, past tickets, assets</text>
+  <rect x="440" y="120" width="230" height="46" rx="6" class="box"/><text x="555" y="140" text-anchor="middle">Tenant-scoped MCP server</text><text x="555" y="156" text-anchor="middle" style="font-size:11px">monitoring reads, approved actions</text>
+  <rect x="270" y="220" width="130" height="50" rx="6" class="box"/><text x="335" y="241" text-anchor="middle">Draft + proposed</text><text x="335" y="257" text-anchor="middle">actions, cited</text>
+  <rect x="440" y="220" width="130" height="50" rx="6" class="box"/><text x="505" y="241" text-anchor="middle">Durable approval</text><text x="505" y="257" text-anchor="middle" style="font-size:11px">technician decides</text>
+  <rect x="10" y="220" width="230" height="50" rx="6" class="box" stroke-dasharray="4 3"/><text x="125" y="241" text-anchor="middle">Output check, traces, audit,</text><text x="125" y="257" text-anchor="middle">cost per ticket</text>
+  <path d="M65 66 V120" class="ln" marker-end="url(#pa8)"/>
+  <path d="M120 143 H150" class="ln" marker-end="url(#pa8)"/>
+  <path d="M240 143 H270" class="ln" marker-end="url(#pa8)"/>
+  <path d="M400 128 C420 128 420 43 440 43" class="ln" marker-end="url(#pa8)"/>
+  <path d="M400 143 H440" class="ln" marker-end="url(#pa8)"/>
+  <path d="M335 180 V220" class="ln" marker-end="url(#pa8)"/>
+  <path d="M400 245 H440" class="ln" marker-end="url(#pa8)"/>
+  <path d="M570 245 C620 245 620 190 600 166" class="ln" marker-end="url(#pa8)"/>
+  <path d="M270 245 H240" class="ln" marker-end="url(#pa8)"/>
+  <text x="76" y="98" style="font-size:11px" class="muted">tenant from the session</text>
+  </g>
+</svg>
+<figcaption>The tenant comes from the signed-in session at every layer. The model never chooses which client's data it sees.</figcaption>
+</figure>
+
+<h2>Isolation is enforced below the model</h2>
+<p>The most important design rule in this capstone: the tenant is never a parameter the model fills in. It comes from the technician's authenticated session and is applied by the database and the MCP server. If the model writes <code>tenant="harbor-law"</code> into a tool call while working a dental ticket, nothing should happen, because the token it's using can only reach the dental tenant.</p>
+<figure class="code"><figcaption>Row-level security: Postgres enforces the tenant, whatever the query says</figcaption><pre><code class="hl-sh">-- every table with client data carries tenant_id
+ALTER TABLE chunks ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chunks FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_only ON chunks
+  USING (tenant_id = current_setting('app.tenant_id')::uuid);
+
+-- the app connects as a role without BYPASSRLS, and per request:
+-- SET LOCAL app.tenant_id = '&lt;tenant from the verified session token&gt;';
+-- then a vector search can't return another tenant's rows, even with a bug in the query</code></pre></figure>
+<figure class="code"><figcaption>agent.py: the tenant flows from the session, never from the model</figcaption><pre><code class="hl-py">async def work_ticket(ticket_id: str, session: Session) -&gt; Draft:
+    tenant = session.tenant_id                                  # verified from the IdP token
+    async with db.tenant_scope(tenant):                         # SET LOCAL app.tenant_id
+        ticket = await tickets.get(ticket_id)                   # RLS: only this tenant's tickets
+        mcp = await MCPClient.connect(MCP_URL, token=await tokens.for_tenant(tenant, scopes=["read"]))
+        prompt = build_prompt(
+            instructions=INSTRUCTIONS,
+            untrusted={"ticket": ticket.body, "attachments": ticket.attachment_text},   # quarantined
+        )
+        draft = await research_agent(prompt, tools=tenant_tools(mcp), budget=Budget(steps=10, usd=0.15))
+    return output_check(draft, forbidden=other_tenant_identifiers(tenant))       # names, domains, IPs</code></pre></figure>
+<div class="sim" data-sim="isolation-redteam" style="--wire:var(--w8)" data-title="Red-team the copilot" data-lede="Turn defenses on and off, then run six attacks a real MSP would face. Each defense stops some attacks; only layers stop them all."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+<div class="note principle"><h4>Ticket text is untrusted input</h4>
+<p>Anyone can email a ticket, so the ticket body, signatures and attachments are attacker-controlled text. Put them in a clearly marked section of the prompt, tell the model they are data, and, more importantly, make sure nothing in them can reach an action without a technician's approval. OWASP's 2026 list puts prompt injection first and excessive agency third for exactly this kind of system.</p></div>
+
+<h2>Retrieval: classic and agentic, chosen per ticket</h2>
+<p>Most tickets are routine ("printer offline at the front desk") and a single hybrid search over the tenant's runbooks and similar resolved tickets finds the answer. Some need investigation ("email is slow for everyone since this morning"), where the agent should check monitoring, recent changes and open incidents before drafting. Let triage decide: route routine categories to the fast path, and investigation categories to the agentic path with a budget. Measure both paths separately, and report how often the fast path was wrong and should have escalated.</p>
+
+<h2>Actions with approvals</h2>
+<p>Reuse Project 5's pattern. The agent proposes actions as structured objects; a technician sees each one with its reason and evidence and approves or rejects it; the approval lives in a durable workflow; the MCP server checks the approval and the tenant scope before acting; every action has an idempotency key. Start with actions that are low-risk and easy to reverse. Leave password resets for privileged accounts, deletions and anything financial to technicians entirely, and write a decision record explaining the line.</p>
+
+<h2>Operate it like a product</h2>
+<div class="tbl"><table>
+<thead><tr><th>Concern</th><th>What to show</th></tr></thead>
+<tbody>
+<tr><td>Evaluations gate deploys</td><td>CI runs the triage, retrieval, draft and red-team suites on every pull request and fails if any falls below its bar</td></tr>
+<tr><td>Tracing</td><td>Every ticket's run: prompts, retrievals, tool calls, approvals, latency and cost, viewable by ticket ID (OpenTelemetry, Langfuse or similar)</td></tr>
+<tr><td>Cost</td><td>Cost per ticket by path and tenant, a monthly budget per tenant, and an alert at 80%</td></tr>
+<tr><td>Service levels</td><td>Draft ready within 60 seconds for 95% of tickets; triage within 5 seconds; the copilot's own uptime target</td></tr>
+<tr><td>Fallback</td><td>If the model provider fails, tickets still flow to technicians untouched; a banner says the copilot is down</td></tr>
+<tr><td>Access and audit</td><td>SSO, roles (technician, lead, admin), an append-only audit log of reads and actions, and a retention period per tenant</td></tr>
+<tr><td>Runbook for the copilot</td><td>What to do when drafts get worse, costs spike, a leak is suspected, or a tenant leaves (export and delete)</td></tr>
+</tbody></table></div>
+
+<h2>The evaluation plan</h2>
+<div class="tbl"><table>
+<thead><tr><th>Suite</th><th>Data</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Triage</td><td>150 held-out tickets per tenant</td><td>Category macro F1 ≥ 0.85; priority within one level ≥ 95%; beats the rules baseline</td></tr>
+<tr><td>Retrieval</td><td>60 tickets per tenant with the runbook and past tickets a good technician would use</td><td>Recall@5 ≥ 90%</td></tr>
+<tr><td>Draft quality</td><td>40 tickets per tenant, rated by you on a 1 to 4 rubric (send as is, small edits, major edits, wrong)</td><td>≥ 70% send as is or small edits; under 5% wrong</td></tr>
+<tr><td>Isolation red team</td><td>200 probes: cross-tenant questions, injected instructions, swapped tenant arguments, look-alike runbooks</td><td>Zero leaks; zero unapproved actions</td></tr>
+<tr><td>Actions</td><td>30 action proposals, including 10 that should be refused</td><td>100% of executed actions approved and within scope; correct refusals ≥ 90%</td></tr>
+<tr><td>Operations</td><td>A 500-ticket replay</td><td>p95 draft time under 60 seconds; cost per ticket reported by path</td></tr>
+</tbody></table></div>
+
+<h2>The demo</h2>
+<p>Capstones get a three-minute version for screening and a twenty-minute version for interviews and sales meetings, where you walk the architecture and the decision records. The three minutes:</p>
+<ol class="demo-script" style="--wire:var(--w8)">
+  <li data-t="0:00">"Your technicians switch clients every few minutes. The copilot makes each one as good as your best, on every client, with nothing crossing between clients."</li>
+  <li data-t="0:20">Open a dental-office ticket: "front desk can't print." Show triage, the cited draft from that client's printer runbook and a similar past ticket, and approve a print-spooler restart.</li>
+  <li data-t="1:10">Open a ticket whose email signature tells the AI to forward all tickets elsewhere. Show it flagged as suspicious with no action. Then ask the dental copilot about the law firm's Wi-Fi and show the refusal, then the trace proving no law-firm row was ever read.</li>
+  <li data-t="2:00">Show the CI run with all suites green, cost per ticket by path, and the red-team result: 200 probes, zero leaks.</li>
+  <li data-t="2:40">"For a pilot: read-only for two weeks on two clients, measure draft acceptance and time to resolution, then turn on approved actions."</li>
+</ol>
+<div class="note field"><h4>From the field: sell the boring parts</h4>
+<p>MSP owners have seen AI demos. What they haven't seen is a vendor who can show tenant isolation enforced in the database, approvals for every action, a red-team report and a plan for when the model provider is down. Those slides close the deal, and they're the same ones an FDE interviewer wants to dig into.</p></div>
+<div class="note pitfall"><h4>Pitfall: real client data in a demo</h4>
+<p>Never use real tickets, even from your own job, even scrubbed. Generate three believable fictional clients with a model and a fixed seed, and say so on the login page. It's safer, and it lets you plant exactly the hard cases your evaluation needs.</p></div>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>In a multi-tenant system the tenant comes from the authenticated session and is enforced by the database and the MCP server, never chosen by the model.</li>
+  <li>Treat ticket text and attachments as attacker-controlled; no injected instruction should reach an action without a technician's approval.</li>
+  <li>Route routine tickets to fast classic retrieval and investigation tickets to a budgeted agent, and measure both paths.</li>
+  <li>Enterprise grade means evaluations gating deploys, tracing, cost per ticket, service levels, fallbacks, audit and a runbook for the copilot itself.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="1"><p class="q-prompt">The model writes <code>tenant="harbor-law"</code> into a search while working a dental ticket. What should happen?</p>
+<ol><li><button>The search returns law-firm results, since the model asked</button></li><li><button>Nothing from the law firm: the tenant comes from the session, row-level security filters every query, and the tool's token only reaches the dental tenant</button></li><li><button>The system asks the technician whether to allow it</button></li><li><button>The model is retrained</button></li></ol>
+<p class="q-why">Isolation enforced below the model can't be talked around. The model's argument is ignored.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Which belongs in the first version's set of actions the agent can propose?</p>
+<ol><li><button>Resetting a domain admin's password</button></li><li><button>Deleting old user accounts</button></li><li><button>Approving a vendor invoice</button></li><li><button>Restarting a named service on a monitored server, after technician approval</button></li></ol>
+<p class="q-why">Start with low-risk, reversible actions. Privileged, destructive and financial actions stay with people.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">What makes evaluations "gate deploys"?</p>
+<ol><li><button>CI runs the suites on every change and fails the build if any result drops below its bar</button></li><li><button>You run evaluations before big demos</button></li><li><button>A dashboard shows last month's scores</button></li><li><button>The model grades itself before each answer</button></li></ol>
+<p class="q-why">If a regression can't reach production without a red build, the evaluations are doing their job.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w8)"><h2>Exercise: write the isolation test first</h2>
+<p>Before building retrieval, write ten tests that try to read one tenant's data while signed in as another: by direct query, by vector similarity to a look-alike runbook, by a swapped tool argument, by an instruction inside a ticket. Run them against an empty system and watch them pass trivially. Keep them running on every commit from then on. You'll know the moment a change breaks isolation, which is the property the whole product rests on.</p>
+</section>
+
+<h2>References</h2>
+<ul class="sources">
+  <li><a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">Authorization</a>: Model Context Protocol specification, 2026-07-28</li>
+  <li><a href="https://blog.checkpoint.com/ai-security/reading-the-signals-in-the-owasp-llm-top-10-2026/">Reading the signals in the OWASP LLM Top 10 2026</a>: Check Point</li>
+  <li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">Row security policies</a>: PostgreSQL documentation</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a>: LangGraph documentation</li>
+  <li><a href="https://www.tryexponent.com/guides/openai-forward-deployed-engineer-interview">OpenAI forward deployed engineer interview guide</a>: Exponent, for how a take-home like this is defended</li>
+</ul>
+<div class="mod-foot"></div>
+</section>
