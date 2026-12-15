@@ -106,6 +106,50 @@ def calculate_payout(lines: list[Line], per_item_limit: float, benefit_limit: fl
 <div class="note pitfall"><h4>Two different accuracies</h4>
 <p>The confusion matrix counts decisions only, so an approval with the wrong amount sits on the diagonal. Accuracy also checks the payout. Report both, and say which you mean.</p></div>
 
+<h2>Precision, recall and kappa on real numbers</h2>
+<p>Here are 40 claims, with the handler's decision down the side and the agent's across the top:</p>
+<div class="tbl"><table>
+<thead><tr><th>Handler ↓ / Agent →</th><th>Approve</th><th>Decline</th><th>Refer</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>Approve</td><td><strong>21</strong></td><td>1</td><td>2</td><td>24</td></tr>
+<tr><td>Decline</td><td>2</td><td><strong>5</strong></td><td>1</td><td>8</td></tr>
+<tr><td>Refer</td><td>2</td><td>0</td><td><strong>6</strong></td><td>8</td></tr>
+<tr><td>Total</td><td>25</td><td>6</td><td>9</td><td>40</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Agreement</strong>: the diagonal, 21 + 5 + 6 = 32 of 40, or 80%.</li>
+  <li><strong>Precision for approve</strong>: of the agent's 25 approvals, 21 were right: 84%. The other 4 paid claims the handler wouldn't have.</li>
+  <li><strong>Recall for approve</strong>: of the handler's 24 approvals, the agent found 21: 87.5%. The other 3 were customers owed money who didn't get it straight away.</li>
+  <li><strong>Cohen's kappa</strong> asks how much better than chance the agreement is. Chance agreement comes from the totals: (24 × 25 + 8 × 6 + 8 × 9) ÷ 40² = 720 ÷ 1,600 = 45%. Kappa = (80% − 45%) ÷ (100% − 45%) ≈ 0.64, usually read as substantial agreement.</li>
+</ul>
+<p>Compare "approve everything": it agrees on 24 of 40 claims, 60%, which sounds respectable. But its chance agreement is also (24 × 40) ÷ 1,600 = 60%, so its kappa is exactly zero. Kappa exposes a strategy that only looks good because most claims deserve approval.</p>
+<p>Finally, price the mistakes. If a wrongful approval costs the average claim of $300, a wrongful decline costs $150 in complaint handling and goodwill, and a needless referral costs $20 of handler time, the agent's mistakes here cost 4 × $300 + 1 × $150 + 3 × $20 = $1,410 over 40 claims. That's the number to put in front of the head of claims, next to what the same claims cost to handle by hand.</p>
+
+<h2>Model as judge: when and how</h2>
+<p>Some qualities have no answer key: is the rationale clear, does it cite the right section, is the tone right for a declined customer? For those, a second model can grade the output against a rubric. Done carelessly, it's unreliable in predictable ways:</p>
+<div class="tbl"><table>
+<thead><tr><th>Bias</th><th>What happens</th><th>Countermeasure</th></tr></thead>
+<tbody>
+<tr><td>Position</td><td>In A-versus-B comparisons, the judge favors whichever comes first</td><td>Run both orders and keep only consistent verdicts</td></tr>
+<tr><td>Length</td><td>Longer answers score higher regardless of quality</td><td>Say in the rubric that length isn't merit; cap answer length</td></tr>
+<tr><td>Self-preference</td><td>A judge rates its own model family's style higher</td><td>Use a judge from a different family than the model being judged</td></tr>
+<tr><td>Vagueness</td><td>"Rate quality from 1 to 10" gives noisy numbers</td><td>A few named grades with definitions, plus a reference answer to compare against</td></tr>
+</tbody></table></div>
+<p>Then calibrate: grade 30 or so outputs yourself, run the judge on the same ones, and compute kappa between you and the judge. If it's low, fix the rubric before trusting the judge with anything. Module 9 builds a grounded judge this way.</p>
+
+<h2>Reading a trace</h2>
+<p>A trace is the story of one run. Here's a sketch of what Langfuse shows for one claim, and what an experienced reader looks for:</p>
+<figure class="code"><figcaption>One claim's trace, simplified</figcaption><pre><code class="hl-sh">work_claim C-1042                         14.2 s   $0.0061   7 spans
+├─ generation  decide (step 1)             2.1 s   in 3,410 / out 120 tokens
+├─ tool        get_policy                  0.2 s
+├─ generation  decide (step 2)             1.8 s   in 3,980 / out 95
+├─ tool        search_documents "third claim"   0.3 s   → 5 hits
+├─ tool        search_documents "third claim in a year"   0.3 s   → 5 hits   ← same search again
+├─ tool        read_section manual §4.2    0.2 s   → 2,900 tokens            ← large result
+└─ generation  decide (step 3)             9.3 s   in 7,140 / out 410        ← slow, big context
+   output: refer, rationale cites §4.2</code></pre></figure>
+<p>Three things stand out: a repeated search (the tool's results may not be clear enough to act on), a large tool result that more than doubles the final context (return less, or summarize), and one slow step driven by that context size. None of this shows up in an accuracy score. Traces tell you why a score is what it is, and where the money and seconds go.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Start from a measurable business problem and one agent; add agents for specific reasons.</li>
   <li>Measure directly where you can, use judges for the rest, and calibrate with people.</li>
@@ -123,6 +167,9 @@ def calculate_payout(lines: list[Line], per_item_limit: float, benefit_limit: fl
 <div class="q" data-correct="0"><p class="q-prompt">Why give the agent a <code>calculate_payout</code> tool instead of a better prompt about arithmetic?</p>
 <ol><li><button>The calculation is business logic with one right answer; code does it exactly every time and can be tested</button></li><li><button>Models can't add</button></li><li><button>Tools are cheaper than prompts</button></li><li><button>Langfuse requires it</button></li></ol>
 <p class="q-why">Let the model judge what's covered and let code compute the amount.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">On a queue where 60% of claims deserve approval, "approve everything" agrees with handlers 60% of the time. What is its Cohen's kappa?</p>
+<ol><li><button>0.6</button></li><li><button>0: its agreement is exactly what chance predicts</button></li><li><button>1</button></li><li><button>It can't be computed</button></li></ol>
+<p class="q-why">Kappa subtracts chance agreement, which for a constant answer equals its observed agreement. It shows no skill.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w5)"><h2>Exercise: change the price of a mistake</h2>
@@ -134,6 +181,8 @@ def calculate_payout(lines: list[Line], per_item_limit: float, benefit_limit: fl
   <li><a href="https://langfuse.com/docs">Langfuse documentation</a> (tracing, datasets, experiments, scores)</li>
   <li><a href="https://en.wikipedia.org/wiki/Cohen%27s_kappa">Cohen's kappa</a></li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 2 Day 1 reference</a> — ed-donner/undercover (<code>week2day1</code>)</li>
+  <li><a href="https://langfuse.com/docs">Langfuse observability</a>: traces, spans and generations</li>
+  <li><a href="https://en.wikipedia.org/wiki/Cohen%27s_kappa">Cohen's kappa</a>: definition and interpretation</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

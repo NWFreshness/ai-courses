@@ -86,6 +86,22 @@ result = dispatcher.invoke({}, {"max_concurrency": 5})      # at most five claim
 <div class="note field"><h4>A claim waiting for sign-off doesn't block the swarm</h4>
 <p>Because each claim has its own thread, one paused for Rosa's sign-off simply stops; its worker finishes and the slot goes to the next claim. When she signs off, that claim resumes on its own, days later if need be.</p></div>
 
+<h2>Sizing a swarm: the arithmetic</h2>
+<p>Before choosing N, work out which limit you'll hit first. Three numbers about one claim are enough: how many model calls it makes, how many tokens it uses in total, and how long it takes. Suppose a claim makes 8 calls, uses 60,000 tokens and takes 40 seconds, and the provider allows 500 requests and 1,000,000 tokens a minute.</p>
+<p>With N agents working, the swarm finishes N × 60 ÷ 40 = 1.5N claims a minute. That's 12N requests a minute and 90,000N tokens a minute. The request limit allows N up to 41; the token limit allows N up to 11. So tokens are the binding limit: at N = 11 you process about 16 claims a minute, a thousand claims in about an hour, and N = 25 would just collect 429 errors and retries.</p>
+<figure class="code"><figcaption>swarm_size.py: the largest N your limits allow</figcaption><pre><code class="hl-py">def max_agents(calls=8, tokens=60_000, seconds=40, rpm_limit=500, tpm_limit=1_000_000, headroom=0.8):
+    claims_per_min_per_agent = 60 / seconds
+    by_requests = rpm_limit * headroom / (claims_per_min_per_agent * calls)
+    by_tokens = tpm_limit * headroom / (claims_per_min_per_agent * tokens)
+    n = int(min(by_requests, by_tokens))
+    return n, "tokens" if by_tokens &lt; by_requests else "requests"
+
+print(max_agents())   # (8, 'tokens'): keep 20% headroom for retries and other users of the key</code></pre></figure>
+<p>This is Little's law in disguise: work in progress equals throughput times time in the system. It also tells you where to push. Shorter claims (fewer tokens, through smaller tool results) raise the ceiling more than a higher N does, and asking the provider for a higher token limit beats retrying against the one you have.</p>
+
+<h2>When you don't need an answer now: batch APIs</h2>
+<p>A swarm is for claims that should be decided within minutes. Evaluations aren't urgent: you need the scores today, not this second. Major providers offer batch APIs for exactly this: you upload many requests at once, they're processed within a window of up to a day, and they cost about half the normal price. Batches suit single calls best, such as running a judge over 500 rationales or scoring a new model on the evaluation set. A multi-step agent, whose next call depends on the last answer, doesn't fit a batch as neatly, so use a small swarm for agents and batches for the single-call parts of an evaluation.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Independent work suits a swarm with a coordinator in code, not a model.</li>
   <li><code>Send</code> fans out, a reducer collects, <code>max_concurrency</code> caps.</li>
@@ -103,6 +119,9 @@ result = dispatcher.invoke({}, {"max_concurrency": 5})      # at most five claim
 <div class="q" data-correct="0"><p class="q-prompt">What makes it safe for <code>RetryPolicy</code> to re-run a claim agent that failed halfway?</p>
 <ol><li><button>Each claim's durable thread resumes its progress, and payment is idempotent</button></li><li><button>Retries never re-run nodes</button></li><li><button>The 429 error means nothing happened</button></li><li><button>max_concurrency prevents duplicates</button></li></ol>
 <p class="q-why">Retries are only safe when repeating work can't repeat side effects.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Each claim uses 60,000 tokens over 40 seconds, and your limit is 1,000,000 tokens a minute. Roughly how many claim agents can run at once?</p>
+<ol><li><button>About 40</button></li><li><button>25, the usual default</button></li><li><button>About 11, before any headroom</button></li><li><button>As many as you like; retries will handle it</button></li></ol>
+<p class="q-why">Each agent uses 90,000 tokens a minute (60,000 × 60 ÷ 40), and 1,000,000 ÷ 90,000 ≈ 11.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w8)"><h2>Exercise: score the run</h2>
@@ -114,6 +133,7 @@ result = dispatcher.invoke({}, {"max_concurrency": 5})      # at most five claim
   <li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#send">Send and map-reduce</a> — LangGraph</li>
   <li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api#add-retry-policies">Retry policies</a> — LangGraph</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 2 Day 4 reference</a> — ed-donner/undercover (<code>week2day4</code>, branch <code>week2day4-end</code>)</li>
+  <li><a href="https://en.wikipedia.org/wiki/Little%27s_law">Little's law</a>: throughput, concurrency and time</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

@@ -50,3 +50,4 @@
 .rt-sess span.killed{border-color:var(--w-bad);color:var(--w-bad)}
 .sim td.ok{color:#1C8C4E}.sim td.bad{color:#C0392B}
 [data-theme="dark"] .sim td.ok{color:#6CCF83}[data-theme="dark"] .sim td.bad{color:#F08A7E}
+@media (max-width:560px){.sim table{min-width:0}.sim td,.sim th{padding-left:.35rem;padding-right:.35rem}}

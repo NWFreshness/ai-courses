@@ -90,6 +90,58 @@ def pay_claim(claim_id: str, amount: float) -> dict:
 <div class="note field"><h4>Passing tests aren't a review</h4>
 <p>A build can pass every check and still be messy: duplicated logic, prompts that spell out every step instead of stating the goal, names nobody would choose. Read the code. Many teams now add a review by a fresh agent, with no memory of writing the code, before each commit, and keep a human review of anything that matters.</p></div>
 
+<h2>Vibe coding and agentic engineering</h2>
+<p>Andrej Karpathy coined "vibe coding" in early 2025 for a way of working where you describe what you want, accept whatever the AI writes, and don't read the code. For a weekend prototype that's fine and often delightful. For a client's claims system it isn't, because nobody can vouch for code that nobody has read or tested. The working style this course uses is sometimes called agentic engineering: the agent writes most of the code, and you supply everything that makes it trustworthy.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Vibe coding</th><th>Agentic engineering</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>A wish in a chat</td><td>A spec, a tech stack, a process document and success criteria</td></tr>
+<tr><td>Who checks the work</td><td>You, by trying the app</td><td>Automatic gates on every commit, then your review</td></tr>
+<tr><td>When it goes wrong</td><td>Start over or keep prompting</td><td>Roll back to the last good commit and fix the spec or the plan</td></tr>
+<tr><td>Good for</td><td>Prototypes, personal tools, exploring an idea</td><td>Anything a client will rely on</td></tr>
+</tbody></table></div>
+
+<h2>Permission modes and rules</h2>
+<p>A coding agent runs commands and edits files on your machine, so it needs a policy for what it may do without asking. Claude Code calls this its permission system, and other agents have the same idea under other names (Codex has approval modes and a sandbox; OpenCode has per-tool permissions). The modes in Claude Code:</p>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>What it does</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td><code>default</code> (shown as Manual)</td><td>Asks before most edits, shell commands and network requests</td><td>You're learning the agent, or working in an unfamiliar repo</td></tr>
+<tr><td><code>acceptEdits</code></td><td>Accepts file edits and common file commands in the working directory without asking</td><td>You trust it to edit, but want to see commands first</td></tr>
+<tr><td><code>plan</code></td><td>Reads and explores, but plans rather than changing things</td><td>The start of every substantial task</td></tr>
+<tr><td><code>auto</code></td><td>Runs without routine prompts; a background classifier checks risky actions against your request</td><td>Long tasks you supervise loosely</td></tr>
+<tr><td><code>dontAsk</code></td><td>Denies anything that would prompt, so only pre-approved tools run</td><td>Unattended runs with a fixed allow list, like Module 4's harness</td></tr>
+<tr><td><code>bypassPermissions</code></td><td>Skips prompts</td><td>Only inside a container or VM where it can't do damage</td></tr>
+</tbody></table></div>
+<p>Rules refine the mode. Each rule names a tool, optionally with a pattern, in an <code>allow</code>, <code>ask</code> or <code>deny</code> list. Rules are checked in that order of strictness: a matching deny always wins, then ask, then allow, however specific the allow is. Keep shared rules in the project's <code>.claude/settings.json</code>, committed for the team, and personal ones in <code>.claude/settings.local.json</code>.</p>
+<figure class="code"><figcaption>.claude/settings.json for the Wayfarer pilot</figcaption><pre><code class="hl-py">{
+  "permissions": {
+    "allow": ["Bash(uv run pytest *)", "Bash(npm run check)", "Bash(git status)", "Bash(git diff *)"],
+    "ask":   ["Bash(git push *)"],
+    "deny":  ["Read(./.env)", "Read(./.env.*)", "Bash(rm -rf *)", "Bash(curl *)"]
+  }
+}</code></pre></figure>
+<p>This lets the agent run the gates as often as it likes, asks before anything leaves your machine, and keeps your API keys out of its context entirely. That last rule matters more than it looks: once a key is in a model's context, it can end up in a log, a commit message or a test fixture.</p>
+
+<h2>The two meanings of ADLC</h2>
+<p>You'll meet the abbreviation used two ways, and this course uses both.</p>
+<div class="tbl"><table>
+<thead><tr><th>Name</th><th>What it describes</th><th>Phases</th><th>Where in the course</th></tr></thead>
+<tbody>
+<tr><td>Agent development lifecycle</td><td>How an organization takes an AI agent from idea to production and keeps it working</td><td>Discovery, R&amp;D, development, implementation, maintenance</td><td>Module 10, and the shape of the whole course</td></tr>
+<tr><td>AI-driven development lifecycle (AWS calls it AI-DLC)</td><td>How a team builds any software with AI agents doing much of the work while people approve the key decisions</td><td>Inception (what to build), construction (build and test), operations (deploy and run)</td><td>This module: the spec, the plan, the gates and your review</td></tr>
+</tbody></table></div>
+<p>The short version: you use the second to deliver the first. A coding agent, run with discipline, builds the claims agent that the client's lifecycle governs.</p>
+
+<h2>Working practices that hold up</h2>
+<ul>
+  <li><strong>Plan mode first.</strong> Ask for a plan in phases with success criteria, edit it, then let it build. Changing a plan costs seconds; changing code costs hours.</li>
+  <li><strong>Clear context between tasks.</strong> A long session accumulates stale assumptions. Start fresh (<code>/clear</code> in Claude Code) and let the instructions file and the docs carry what matters.</li>
+  <li><strong>Few MCP servers, chosen deliberately.</strong> Every server adds tool descriptions to the context on every turn. Add Playwright when the agent needs to see the app; remove what you aren't using.</li>
+  <li><strong>Subagents for side quests.</strong> "Find every place we compute a payout" is a good job for a subagent: it searches in its own context and returns a short answer, keeping the main session clean.</li>
+  <li><strong>Hooks for things that must always happen.</strong> A hook runs your command at a fixed point, such as formatting after every edit, so it doesn't depend on the agent remembering.</li>
+</ul>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Coding agents are harnesses around models; you are accountable for their output.</li>
   <li>Short instructions that point to detailed docs, a fresh context per task, a reviewed plan with verifiable criteria, frequent commits.</li>
@@ -107,6 +159,9 @@ def pay_claim(claim_id: str, amount: float) -> dict:
 <div class="q" data-correct="1"><p class="q-prompt">What makes a phase's success criteria useful to a coding agent?</p>
 <ol><li><button>They're written as goals, like "make it good"</button></li><li><button>The agent can check each one itself: a test, a command's output, a page in the browser</button></li><li><button>There's only one per plan</button></li><li><button>They're kept secret from the agent</button></li></ol>
 <p class="q-why">Verifiable criteria let the agent know when a phase is done, and let you check that it is.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Your settings allow <code>Bash(git *)</code> and deny <code>Bash(git push *)</code>. The agent runs <code>git push origin main</code>. What happens?</p>
+<ol><li><button>It runs, because the allow rule matched first</button></li><li><button>It runs, because the allow rule is broader</button></li><li><button>The agent asks you</button></li><li><button>It's blocked: a matching deny always wins over allow</button></li></ol>
+<p class="q-why">Rules are evaluated deny, then ask, then allow. An allow can't carve an exception out of a deny.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w2)"><h2>Exercise: review like a lead</h2>
@@ -119,6 +174,8 @@ def pay_claim(claim_id: str, amount: float) -> dict:
   <li><a href="https://docs.claude.com/en/docs/claude-code/mcp">Connect Claude Code to tools via MCP</a></li>
   <li><a href="https://github.com/microsoft/playwright-mcp">Playwright MCP server</a></li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/docs">Week 1 Day 3 reference</a> — ed-donner/undercover (the spec and process documents; branch <code>week1day3-end</code>)</li>
+  <li><a href="https://code.claude.com/docs/en/permissions">Configure permissions</a>: Claude Code documentation</li>
+  <li><a href="https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/">AI-Driven Development Life Cycle: reimagining software engineering</a>: AWS</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

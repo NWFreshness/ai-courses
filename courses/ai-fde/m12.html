@@ -86,6 +86,63 @@ when { context.input.amount.greaterThan(decimal("1000.00")) };</code></pre></fig
 <div class="note pitfall"><h4>The key lives in one place</h4>
 <p>The agent's API key belongs to the agent (or the gateway, which adds it for the agent) and the backend that checks it. It never goes in a frontend setting, where anyone with a browser can read it. Generate it with <code>python -c "import secrets; print(secrets.token_hex(32))"</code> and keep it in <code>.env</code> and the cloud's secret store.</p></div>
 
+<h2>Sandboxes and API scopes</h2>
+<p>Two ideas cover most of what an agent can do where it runs.</p>
+<p>A <strong>sandbox</strong> limits the agent's environment: a container or micro-VM with no access to the host, a file system it can only write in one folder, network access to an allow list of hosts, and short-lived credentials. If an injected instruction says "upload the database to this URL", a sandbox with no route to that URL makes the instruction harmless.</p>
+<p>An <strong>API scope</strong> limits what a credential permits. Instead of one all-powerful key, the agent gets a key or role that allows exactly its job. For Wayfarer's claim agent: read claims and policies, record decisions, and create payments only through the operation that enforces the $1,000 rule, with no access to change policies or see other customers. In AWS terms, the agent's role gets an IAM policy listing only the actions and resources it needs:</p>
+<figure class="code"><figcaption>An IAM policy for the agent's function: one secret, one table, nothing else</figcaption><pre><code class="hl-py">{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Effect": "Allow", "Action": "secretsmanager:GetSecretValue",
+     "Resource": "arn:aws:secretsmanager:us-east-1:111122223333:secret:wayfarer/openrouter-*"},
+    {"Effect": "Allow", "Action": ["dynamodb:GetItem", "dynamodb:PutItem"],
+     "Resource": "arn:aws:dynamodb:us-east-1:111122223333:table/wayfarer-decisions"}
+  ]
+}</code></pre></figure>
+<p>Anything not allowed is denied. If the agent's code is ever tricked or buggy, the damage is bounded by this list, not by what the model decides to try.</p>
+
+<h2>Four kinds of guardrails</h2>
+<div class="tbl"><table>
+<thead><tr><th>Kind</th><th>Where it acts</th><th>Wayfarer example</th><th>Depends on the model behaving?</th></tr></thead>
+<tbody>
+<tr><td>Input</td><td>Before the model reads content</td><td>Keyword and model checks for injected instructions in a claim</td><td>Partly: the model check is itself a model</td></tr>
+<tr><td>Output</td><td>On what the model produces, before it's used</td><td>Schema validation; payout can't exceed the claimed amount; rationale must cite a real section</td><td>No: code checks it</td></tr>
+<tr><td>Action</td><td>When a tool or API is called</td><td>The backend and the gateway's Cedar policy refuse payments over $1,000 without sign-off</td><td>No</td></tr>
+<tr><td>Environment</td><td>Around the whole agent</td><td>Sandboxed runtime, scoped role, no outbound internet except the model provider</td><td>No</td></tr>
+</tbody></table></div>
+<p>Notice the last column. Input guardrails reduce how often attacks reach the model, but only the other three still hold when an attack gets through, so put the rules that must never break there.</p>
+
+<h2>Console, boto3, Terraform or CDK</h2>
+<p>You can create the same cloud resource four ways. Here's a Lambda function URL, the public address for the Wayfarer app, in three of them; the fourth is clicking through the console.</p>
+<figure class="code"><figcaption>The same function URL, three ways</figcaption><pre><code class="hl-py"># boto3: a Python script calling the AWS API directly
+boto3.client("lambda").create_function_url_config(FunctionName="wayfarer-app", AuthType="NONE")
+
+# Terraform: declare the desired state; `terraform apply` makes it so, `terraform destroy` removes it
+resource "aws_lambda_function_url" "app" {
+  function_name      = aws_lambda_function.app.function_name
+  authorization_type = "NONE"
+}
+
+# AWS CDK (Python): real code that generates CloudFormation; `cdk deploy` / `cdk destroy`
+fn_url = app_function.add_function_url(auth_type=lambda_.FunctionUrlAuthType.NONE)</code></pre></figure>
+<div class="tbl"><table>
+<thead><tr><th>Approach</th><th>Good for</th><th>Weak at</th></tr></thead>
+<tbody>
+<tr><td>Console</td><td>Learning, one-off checks, reading logs</td><td>Repeatability: nobody can rerun your clicks</td></tr>
+<tr><td>boto3 scripts</td><td>Small setups and tasks inside an app or notebook</td><td>Knowing what exists; cleaning up means writing deletes yourself</td></tr>
+<tr><td>Terraform</td><td>Most client infrastructure; works across clouds; shows a plan before changing anything</td><td>Another language (HCL) and a state file to manage</td></tr>
+<tr><td>CDK</td><td>Teams who'd rather write Python or TypeScript; AWS only</td><td>AWS only; generated templates can be hard to read</td></tr>
+</tbody></table></div>
+<p>For a client, infrastructure as code (Terraform or CDK) is the professional default: the setup is reviewable, repeatable in a second account, and removable with one command, which makes the teardown in Module 14 trustworthy. The course uses boto3 and the CLI because they show each step plainly.</p>
+
+<h2>Reading CloudWatch</h2>
+<p>Each Lambda function writes to a log group named <code>/aws/lambda/&lt;function-name&gt;</code>. Logs only help if your code writes useful lines, so log one structured line per decision: the claim ID, decision, payout, agent version, cost and whether a guardrail fired. Then CloudWatch Logs Insights can answer questions in seconds:</p>
+<figure class="code"><figcaption>Logs Insights: refused payments in the last day</figcaption><pre><code class="hl-sh">fields @timestamp, claim_id, payout, reason
+| filter event = "payment_refused"
+| sort @timestamp desc
+| limit 20</code></pre></figure>
+<p>Add an alarm on the count of refused payments or flagged claims. A sudden rise is either an attack or a change that broke something, and either way someone should look.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Risks come from the environment, the APIs and injected instructions; the trifecta is the dangerous combination.</li>
   <li>Screen inputs with cheap and model checks, and measure catches and false alarms.</li>
@@ -103,6 +160,9 @@ when { context.input.amount.greaterThan(decimal("1000.00")) };</code></pre></fig
 <div class="q" data-correct="1"><p class="q-prompt">With both a <code>permit</code> for all tools and a <code>forbid</code> for large payments, a $1,500 payment is…</p>
 <ol><li><button>Allowed, because a permit matches</button></li><li><button>Refused, because forbid always wins</button></li><li><button>Sent to a person</button></li><li><button>Logged only</button></li></ol>
 <p class="q-why">In Cedar, an applicable forbid overrides any permit.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">An injected instruction slips past the input check and the model tries to pay $5,000. Which guardrails still stop it?</p>
+<ol><li><button>None; once the model is fooled, it's over</button></li><li><button>Only a second input check</button></li><li><button>The system prompt</button></li><li><button>Action and environment guardrails: the backend and gateway refuse the payment, and the scoped role limits what else is possible</button></li></ol>
+<p class="q-why">Guardrails that don't depend on the model keep holding after the model is fooled. Put must-never-break rules there.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w11)"><h2>Exercise: attack, then defend</h2>
@@ -116,6 +176,9 @@ when { context.input.amount.greaterThan(decimal("1000.00")) };</code></pre></fig
   <li><a href="https://docs.cedarpolicy.com/">Cedar policy language</a></li>
   <li><a href="https://mangum.io/">Mangum</a> — ASGI apps on AWS Lambda</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 3 Day 2 reference</a> — ed-donner/undercover (<code>week3day2_lab1</code>, <code>week3day2_lab2</code>)</li>
+  <li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta for AI agents</a>: Simon Willison</li>
+  <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">Security best practices in IAM</a> and <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html">CloudWatch Logs Insights</a>: AWS documentation</li>
+  <li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/lambda_function_url">aws_lambda_function_url</a>: Terraform registry</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

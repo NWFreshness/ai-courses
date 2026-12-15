@@ -298,6 +298,7 @@ pre.wrap{white-space:pre-wrap;word-break:break-word}
   /* tables */
   .tbl{margin-left:-.4rem;margin-right:-.4rem;-webkit-overflow-scrolling:touch}
   table{font-size:.92rem;min-width:30rem}
+  table:not(:has(tr > :nth-child(4))){min-width:0}
   th,td{padding:.55rem .55rem}
   /* touch targets */
   .q ol button{padding:.75rem .85rem;min-height:48px;font-size:1.02rem}

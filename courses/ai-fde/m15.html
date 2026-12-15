@@ -70,6 +70,28 @@ def check_success_criteria() -> dict:
 <div class="note principle"><h4>Your capstone</h4>
 <p>Build your own LangGraph solution to a business problem where an agent makes decisions within limits: a variation on Wayfarer, or something from your own work. It needs human sign-off above a limit, checkpoints in a database, a context layer, memory per user, and deployment to a runtime. Decide how you'll measure success before you build. Then find a real user for it: experience delivering to someone who depends on it is what turns these skills into the FDE role.</p></div>
 
+<h2>From the course to the job</h2>
+<p>The FDE market grew fast in 2026. Indeed counted 5,330 forward deployed engineer postings in April 2026, against 643 a year earlier. The postings are consistent about what they want. An analysis of about 1,000 of them by Bloomberry found Python in 66%, TypeScript in 35%, AWS in 32%, and experience with AI agents and LLMs in roughly a third, with customer-facing skills alongside. Smaller, closer readings of postings list production coding, stakeholder communication, customer discovery, agent development, integrations and owning adoption as the common requirements.</p>
+<div class="tbl"><table>
+<thead><tr><th>What postings ask for</th><th>Where you practiced it here</th><th>What to show an employer</th></tr></thead>
+<tbody>
+<tr><td>Production Python, APIs, cloud (often AWS)</td><td>The pilot app, Lambda, AgentCore (Modules 2, 11 to 13)</td><td>A deployed system with infrastructure you can tear down and rebuild</td></tr>
+<tr><td>LLMs and agents</td><td>Harness, RAG, memory, durable graphs, swarms (Modules 1 to 8)</td><td>An agent with a measured result against a baseline</td></tr>
+<tr><td>Evaluation and reliability</td><td>Kappa, cost of mistakes, noise, the improver (Modules 5 and 9)</td><td>An evaluation table with n, a baseline and the failures</td></tr>
+<tr><td>Customer discovery and communication</td><td>The discovery note, the risk review, the handover (Modules 10 and 14)</td><td>A one-page discovery note and a handover pack</td></tr>
+<tr><td>Integrations and security</td><td>Gateways, Cedar policies, the context layer (Modules 11 and 12)</td><td>A diagram of what the agent can reach, and why no more</td></tr>
+<tr><td>Owning adoption</td><td>The handover session and success criteria (Module 14)</td><td>Evidence a real person kept using something you built</td></tr>
+</tbody></table></div>
+<p>Two things to know when searching. The title varies: forward deployed AI engineer, applied AI engineer, solutions or deployment engineer all describe overlapping work, and searching only for the exact title misses a large share of it. And many postings mention travel, since the job is done alongside the customer; ask about it early. Interview loops for the role commonly include a case study where you scope an underspecified problem, which is exactly the discovery skill of Module 10, so practice it out loud.</p>
+
+<h2>Next steps</h2>
+<ol>
+  <li><strong>Finish your capstone</strong> on a problem you understand, ideally from your own work, with the success criteria written before you build.</li>
+  <li><strong>Turn it into evidence.</strong> The <a href="../projects/">Proving Ground track</a> on this site has project briefs, evaluation plans and demo scripts built for exactly this.</li>
+  <li><strong>Find one real user.</strong> A colleague, a small business, a nonprofit. Delivering to someone who depends on the result is the experience the role asks for, and no course can give it to you.</li>
+  <li><strong>Keep the habits:</strong> measure before and after, keep rules in code, ask per action how autonomous to be, and plan the handover from the first day.</li>
+</ol>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>A copilot acts as the person using it, asks before irreversible actions, and computes facts in code.</li>
   <li>Success criteria agreed in discovery are checked in code at handover.</li>
@@ -87,6 +109,9 @@ def check_success_criteria() -> dict:
 <div class="q" data-correct="0"><p class="q-prompt">Is an approval waiting for sign-off counted as straight-through?</p>
 <ol><li><button>Yes, if that's the agreed definition: the agent finished its part and didn't refer it</button></li><li><button>Never</button></li><li><button>Only once it's paid</button></li><li><button>Only under $1,000</button></li></ol>
 <p class="q-why">Agree definitions in discovery so the handover has no surprises.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Which piece of evidence most directly shows the "owning adoption" skill that FDE postings ask for?</p>
+<ol><li><button>Proof that a real person kept using something you built after you handed it over</button></li><li><button>A list of frameworks you've used</button></li><li><button>A certificate of completion</button></li><li><button>A high benchmark score</button></li></ol>
+<p class="q-why">Adoption is about people relying on the system without you, which only a real handover can show.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w14)"><h2>Exercise: write the handover pack</h2>
@@ -98,6 +123,9 @@ def check_success_criteria() -> dict:
   <li><a href="https://docs.aws.amazon.com/resource-explorer/latest/userguide/welcome.html">AWS Resource Explorer</a></li>
   <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a> — LangGraph</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 3 Day 5 reference</a> — ed-donner/undercover (<code>week3day5_lab1</code>, <code>week3day5_lab2</code>, branch <code>week3day5-end</code>)</li>
+  <li><a href="https://www.masaischool.com/blog/forward-deployed-engineer-skills/">Forward deployed engineer skills: what the 2026 postings ask for</a>: Masai, summarizing Bloomberry's analysis</li>
+  <li><a href="https://leaddev.com/hiring/the-rise-of-the-forward-deployed-engineer">The rise of the forward deployed engineer</a>: LeadDev, July 2026</li>
+  <li><a href="https://interviewkickstart.com/blogs/articles/forward-deployed-engineer-skills-job-posting-analysis">Forward deployed engineer skills employers ask for</a>: Interview Kickstart, August 2026</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

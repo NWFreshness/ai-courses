@@ -80,6 +80,40 @@ def cost(usage) -> float:
 <div class="note pitfall"><h4>A baseline before a leaderboard</h4>
 <p>Before comparing models, score the dumbest strategy: approve every claim. On a queue where most claims deserve approval, that alone can get most decisions right. A model that barely beats it isn't doing much, which is why Module 5 adds stricter scores.</p></div>
 
+<h2>Inference hardware in plain terms</h2>
+<p>Running a model has two phases. <strong>Prefill</strong> reads your whole prompt at once; it's a lot of arithmetic done in parallel, so it's limited by compute. <strong>Decode</strong> then writes the answer one token at a time, and for each token the hardware must read every active weight from memory. Decode is limited by <strong>memory bandwidth</strong>: how many gigabytes per second the chip can read. That's why a GPU's memory specification matters more for local models than its headline compute.</p>
+<div class="tbl"><table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>VRAM</td><td>A graphics card's own memory. Fast, but separate from the computer's main memory and limited in size; a model that doesn't fit spills into slow system memory</td></tr>
+<tr><td>Unified memory</td><td>On Apple silicon (and some newer PCs), the CPU and GPU share one pool. Slower than top GPU memory, but far larger, so bigger models fit</td></tr>
+<tr><td>Memory bandwidth</td><td>Gigabytes per second the chip can read; the ceiling on decode speed</td></tr>
+<tr><td>KV cache</td><td>Memory the model keeps for the conversation so far; it grows with context length and adds to what the weights need</td></tr>
+</tbody></table></div>
+<p>Some reference points. An RTX 4090 has 24 GB of VRAM at about 1,008 GB/s; an RTX 5090 has 32 GB at about 1,792 GB/s. An M4 Max offers up to 128 GB of unified memory at about 546 GB/s, and an M3 Ultra up to 512 GB at about 819 GB/s. The trade is plain: the GPUs are faster, the Macs hold bigger models.</p>
+<p>Worked example. An 8-billion-parameter dense model quantized to about 4.5 bits per weight is roughly 4.5 GB. On an M4 Max, the ceiling is 546 ÷ 4.5 ≈ 120 tokens a second; real systems reach perhaps 60 to 70% of the ceiling, so expect 70 to 85. A 70-billion-parameter model at the same quantization is about 40 GB. It doesn't fit an RTX 5090's 32 GB at all, and on the M4 Max its ceiling is 546 ÷ 40 ≈ 14 tokens a second: usable for a chat, slow for a queue of claims.</p>
+
+<h2>Dense versus mixture of experts, worked</h2>
+<p>In a mixture-of-experts model, each layer holds many expert blocks and a small router that picks a few of them for each token. Take a model with 30 billion parameters in total and about 3 billion active per token. At 4-bit quantization the whole model is about 17 GB, and all of it must sit in memory, because any token might need any expert. But each token only reads the active 3 billion parameters, about 1.7 GB, so the M4 Max's decode ceiling is 546 ÷ 1.7 ≈ 320 tokens a second. Compared with a dense 30B model, it needs the same memory but generates many times faster; compared with a dense 3B model, it needs ten times the memory but knows far more. That's why most large open-weight releases are now mixtures of experts.</p>
+
+<h2>Where the model runs: local, routed, or fast</h2>
+<div class="tbl"><table>
+<thead><tr><th>Route</th><th>What you get</th><th>What to watch</th></tr></thead>
+<tbody>
+<tr><td>Ollama or LM Studio on your machine</td><td>Free per token, private, works offline</td><td>Speed and model size are limited by your memory; your laptop is busy while it runs</td></tr>
+<tr><td>OpenRouter</td><td>Hundreds of models and several providers per model behind one key</td><td>Providers of the same model can differ in quantization, context limits and features, so results vary unless you pin providers</td></tr>
+<tr><td>A fast-inference provider such as Cerebras</td><td>Very high output speed on the models it hosts</td><td>A short list of models; prices and limits differ from GPU clouds</td></tr>
+</tbody></table></div>
+<p>Cerebras is fast for the reason the bandwidth section explains: it keeps model weights in on-chip SRAM on a single wafer-sized processor, so decode isn't held back by reading off-chip memory. Independent benchmarking by Artificial Analysis measured it at 981 output tokens a second on a trillion-parameter open model in 2026, several times faster than the fastest GPU cloud on the same model. What that buys Wayfarer: a claim decision that writes 400 tokens takes about 6.7 seconds at 60 tokens a second and under half a second at 1,000, plus the time to the first token. For a queue processed overnight, speed barely matters; for a handler waiting on a copilot, it matters a lot. Always check accuracy on your own claims too, because the same model name doesn't guarantee the same results across providers.</p>
+
+<h2>Open weights and security</h2>
+<ul>
+  <li><strong>File formats.</strong> Older PyTorch checkpoints use Python's pickle format, which can run arbitrary code when loaded. Prefer safetensors or GGUF, which store only numbers, and download from the publisher's official repository.</li>
+  <li><strong>Provenance.</strong> A fine-tuned variant uploaded by a stranger may behave differently from the original, deliberately or not. For client work, use releases from known publishers and record the exact file hash.</li>
+  <li><strong>Licenses.</strong> "Open weight" doesn't mean "anything goes": some licenses restrict commercial use, user counts or what the outputs may train. Read the license before proposing a model.</li>
+  <li><strong>Privacy is the point, so keep it.</strong> Running locally only protects data if the whole path is local. A local model that calls a hosted embedding service or logs to a SaaS tracer still sends data out.</li>
+</ul>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Open weights buy privacy and control; they aren't automatically cheaper.</li>
   <li>A model's name tells you its size, active parameters, quantization and format.</li>
@@ -97,6 +131,9 @@ def cost(usage) -> float:
 <div class="q" data-correct="0"><p class="q-prompt">Why pin providers when calling an open model through OpenRouter?</p>
 <ol><li><button>Providers differ in quantization, features and price, which changes results</button></li><li><button>OpenRouter requires it</button></li><li><button>It makes the model open-source</button></li><li><button>Pinning is free and fallbacks cost extra</button></li></ol>
 <p class="q-why">The same model name can behave differently at different precisions and serving stacks.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">A mixture-of-experts model has 30B parameters in total and 3B active. Compared with a dense 30B model at the same quantization, it…</p>
+<ol><li><button>Needs about the same memory but generates much faster</button></li><li><button>Needs a tenth of the memory and runs at the same speed</button></li><li><button>Needs less memory and runs faster</button></li><li><button>Is identical in memory and speed</button></li></ol>
+<p class="q-why">All experts must be in memory, but each token reads only the active ones, and decode speed is set by bytes read per token.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w3)"><h2>Exercise: a local pilot</h2>
@@ -109,6 +146,9 @@ def cost(usage) -> float:
   <li><a href="https://ollama.com">Ollama</a> · <a href="https://lmstudio.ai">LM Studio</a> · <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> · <a href="https://docs.vllm.ai">vLLM</a></li>
   <li><a href="https://huggingface.co/docs/hub/gguf">GGUF</a> — Hugging Face</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 1 Day 4 reference</a> — ed-donner/undercover (<code>week1day4</code>)</li>
+  <li><a href="https://cerebras.ai/blog/cerebras-kimi-k2-Enterprise">Cerebras brings trillion-parameter inference to enterprises</a>: Cerebras, May 2026, with Artificial Analysis's measurement</li>
+  <li><a href="https://bizon-tech.com/blog/mac-studio-mac-mini-vs-nvidia-gpus-llm">Mac Studio and Mac mini versus NVIDIA GPUs for local LLMs</a>: memory and bandwidth figures</li>
+  <li><a href="https://huggingface.co/docs/safetensors/index">safetensors</a>: Hugging Face</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

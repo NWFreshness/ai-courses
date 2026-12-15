@@ -106,6 +106,60 @@ def search_memory(customer_id: str, query: str) -> list[str]:
 <div class="note pitfall"><h4>Memory is eventually consistent</h4>
 <p>Extraction runs in the background, usually within a couple of minutes, so a memory written by one claim may not be searchable by the next one immediately. The agent also decides for itself whether to search, so a claim may not use memory at all; the "Context used" panel shows whether it did.</p></div>
 
+<h2>Context layer products and where they fit</h2>
+<p>The enterprise context layer has become a product category. In its 2026 Emerging Tech Impact Radar, Gartner named "AI context platforms" (software for building, governing and delivering organized business knowledge to AI agents) and listed Atlan, Databricks, Glean, Palantir and Snowflake among its sample vendors; it also published a playbook for establishing an enterprise context layer in July 2026. You'll hear these names in client meetings, so it helps to know what each kind of product contributes:</p>
+<div class="tbl"><table>
+<thead><tr><th>Kind of product</th><th>Examples</th><th>What it contributes to an agent</th></tr></thead>
+<tbody>
+<tr><td>Data catalogs and governance</td><td>Atlan, Collibra, Alation</td><td>What data exists, what it means, who owns it, where it came from, who may use it</td></tr>
+<tr><td>Semantic layers</td><td>dbt Semantic Layer, Cube</td><td>One agreed definition of each business metric, so "loss ratio" is calculated the same way everywhere</td></tr>
+<tr><td>Enterprise search</td><td>Glean and similar</td><td>Permission-aware search across documents, wikis and chat</td></tr>
+<tr><td>Data platforms</td><td>Databricks, Snowflake</td><td>The governed data itself, with catalogs and access controls built in</td></tr>
+<tr><td>Ontology platforms</td><td>Palantir Foundry</td><td>A model of the business's objects and actions that agents can reason and act over</td></tr>
+</tbody></table></div>
+<p>The FDE's stance: find out what the client already owns before building anything. If Wayfarer has a data catalog with a maintained glossary, the context server should read from it rather than from your copied files. Your four-part model (meaning, practice, permission, provenance) is a useful checklist for whatever product they use: does it carry all four, and can an agent reach it through a tool?</p>
+
+<h2>Integrating with systems of record</h2>
+<p>A system of record is the authoritative source for some piece of business data: the policy administration system for policies, the claims system for claims, the finance system for payments. Agents should almost never write to these directly. Three patterns keep integrations safe:</p>
+<ul>
+  <li><strong>Read through APIs, write through business operations.</strong> The agent reads a policy through an API, but it doesn't update a database row to pay a claim; it calls the "create payment" operation that applies every business rule, the same one a handler's screen uses.</li>
+  <li><strong>Decide whose permissions apply.</strong> A service identity (the agent acts as itself, with its own scoped role) suits back-office work like the claim queue. Acting on behalf of a user (the agent uses the signed-in person's identity) suits copilots, so a handler can't see more through the agent than they could directly. Module 14's copilot works this way.</li>
+  <li><strong>Make every write idempotent and traceable.</strong> Every write carries a key that makes a retry harmless and a reference back to the claim and the agent version that caused it.</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>Wayfarer system</th><th>Agent's access</th><th>Identity used</th></tr></thead>
+<tbody>
+<tr><td>Policy administration</td><td>Read a policy and its cover</td><td>Agent's service role</td></tr>
+<tr><td>Claims system</td><td>Read claims; record a decision with rationale</td><td>Agent's service role</td></tr>
+<tr><td>Payments</td><td>Create a payment through the business operation, under the limit</td><td>Agent's service role, through the gateway's policy</td></tr>
+<tr><td>Customer records</td><td>Read the current claim's customer only</td><td>Agent's role, filtered by the claim's customer ID set in code</td></tr>
+</tbody></table></div>
+
+<h2>IAM auth between your own services</h2>
+<p>The context server shouldn't be callable by anyone on the internet, but giving it a separate API key means another secret to store and rotate. On AWS, a function URL can require IAM authentication instead: every request must be signed with AWS credentials (Signature Version 4), and only roles granted <code>lambda:InvokeFunctionUrl</code> on that function get through. The agent's role already has credentials, so there's no new secret at all.</p>
+<figure class="code"><figcaption>Calling an IAM-protected function URL from Python</figcaption><pre><code class="hl-py">import json, boto3, requests
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
+
+def signed_post(url: str, payload: dict, region="us-east-1") -&gt; dict:
+    body = json.dumps(payload)
+    req = AWSRequest(method="POST", url=url, data=body, headers={"Content-Type": "application/json"})
+    SigV4Auth(boto3.Session().get_credentials(), "lambda", region).add_auth(req)   # signs with the caller's role
+    return requests.post(url, data=body, headers=dict(req.headers), timeout=10).json()</code></pre></figure>
+<p>The same idea applies on other clouds (workload identity on Google Cloud, managed identities on Azure): let services prove who they are with the platform's identity, and keep API keys for callers outside it.</p>
+
+<h2>Memory strategies, worked</h2>
+<p>Here's what each kind of long-term memory would keep after one conversation with a customer about a delayed bag:</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>What it extracts</th><th>Stored under, for example</th></tr></thead>
+<tbody>
+<tr><td>Semantic (facts)</td><td>"Customer travels monthly between Portland and Denver for work." "Has a frequent-flyer status that includes free checked bags."</td><td><code>/customers/{actorId}/facts</code></td></tr>
+<tr><td>Summary</td><td>"Claim C-1042: bag delayed 14 hours on arrival in Denver; $240 of essentials approved under §2.1."</td><td><code>/customers/{actorId}/sessions/{sessionId}</code></td></tr>
+<tr><td>User preference</td><td>"Prefers email to phone; asked for payment by bank transfer."</td><td><code>/customers/{actorId}/preferences</code></td></tr>
+<tr><td>Episodic</td><td>"When asked for receipts, the customer supplied photos within a day; a scanned PDF was unreadable and was re-sent."</td><td><code>/customers/{actorId}/episodes</code></td></tr>
+</tbody></table></div>
+<p>The namespace is what keeps memories apart: the <code>{actorId}</code> placeholder is filled from the actor ID your code passes, so a search for one customer can only reach that customer's records. Decide deliberately which strategies a client needs. Facts and summaries help a claims agent; preferences matter for a customer-facing assistant; episodic memory is most useful for an agent learning how its own past attempts went.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>A context layer covers meaning, practice, permission and provenance, governed like any data.</li>
   <li>Gateway for security rules, context layer for business knowledge, memory for the agent's notes, database for records.</li>
@@ -123,6 +177,9 @@ def search_memory(customer_id: str, query: str) -> list[str]:
 <div class="q" data-correct="0"><p class="q-prompt">What does provenance on each context file let you do?</p>
 <ol><li><button>Trace any fact the agent used to its owner and check it's current</button></li><li><button>Make the files smaller</button></li><li><button>Skip evaluations</button></li><li><button>Encrypt the files</button></li></ol>
 <p class="q-why">When a decision is challenged, you need to know where its facts came from.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">A handler's copilot should never show the handler more than they could see in the claims system themselves. Which integration choice achieves that?</p>
+<ol><li><button>Give the copilot an admin service account</button></li><li><button>Write the permissions into the system prompt</button></li><li><button>Have the copilot act on behalf of the signed-in handler, with their identity and permissions</button></li><li><button>Cache all records in the context layer</button></li></ol>
+<p class="q-why">On-behalf-of access inherits the user's permissions and audit trail, so the agent can't widen what they see.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w12)"><h2>Exercise: an episodic memory</h2>
@@ -134,6 +191,9 @@ def search_memory(customer_id: str, query: str) -> list[str]:
   <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory.html">AgentCore Memory</a> — AWS</li>
   <li><a href="https://py.sdk.modelcontextprotocol.io/">MCP Python SDK</a></li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 3 Day 3 reference</a> — ed-donner/undercover (<code>week3day3</code>, branch <code>week3day3-end</code>)</li>
+  <li><a href="https://atlan.com/know/ai-agent/context-layer/gartner-impact-radar-ai-context-platform/">What Gartner's 2026 Impact Radar says about AI context platforms</a>: Atlan</li>
+  <li><a href="https://www.gartner.com/en/documents/8180529">Playbook for establishing an enterprise context layer</a>: Gartner, July 2026 (abstract)</li>
+  <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html">Control access to Lambda function URLs</a>: AWS documentation</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

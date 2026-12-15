@@ -67,6 +67,65 @@ assert budgets, "Create a budget with alerts before deploying anything"</code></
 <div class="note pitfall"><h4>Account setup traps</h4>
 <p>Use the sign-up path that creates a full account with a root user, so you can choose the region and create IAM users; some newer simplified sign-ups restrict regions and IAM. Put MFA on root and never use it day to day. Exclude credits and refunds from the budget, or it will show zero spend and never alert. Use one region for everything, and check the region selector first when something seems to be missing in the console.</p></div>
 
+<h2>Prioritizing use cases, worked</h2>
+<p>Discovery usually turns up more ideas than a pilot can handle. Score each one on a few criteria the client agrees with, weight them, and let the totals start the conversation (not end it). Here are four ideas from a Wayfarer discovery session, scored 1 to 5:</p>
+<div class="tbl"><table>
+<thead><tr><th>Use case</th><th>Value (×3)</th><th>Data ready (×2)</th><th>Low risk when wrong (×2)</th><th>Time to value (×1)</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>Decide routine claims under $1,000</td><td>5</td><td>4</td><td>3</td><td>4</td><td><strong>33</strong></td></tr>
+<tr><td>Copilot answering handlers' questions</td><td>3</td><td>4</td><td>5</td><td>4</td><td><strong>31</strong></td></tr>
+<tr><td>Detect fraud rings across claims</td><td>5</td><td>2</td><td>2</td><td>1</td><td>24</td></tr>
+<tr><td>Instant decisions at the airport gate</td><td>4</td><td>2</td><td>2</td><td>1</td><td>21</td></tr>
+</tbody></table></div>
+<p>Routine claims win on value; the copilot is nearly as strong and much safer, which makes it a good second phase or even a safer first one if the client is nervous. Fraud detection is valuable but its data isn't ready, which is a finding in itself: tell the client what data work would unlock it. Scoring like this also makes your reasoning visible, so the client argues with the weights, not with you.</p>
+
+<h2>Three ways to host an agent</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Your own infrastructure</th><th>A managed agent runtime</th><th>A model lab's hosted agents</th></tr></thead>
+<tbody>
+<tr><td>Examples</td><td>Containers (ECS, Cloud Run, Kubernetes), serverless functions</td><td>Amazon Bedrock AgentCore and similar services from other clouds</td><td>Agent products offered by the model providers themselves</td></tr>
+<tr><td>You manage</td><td>Everything: scaling, sessions, isolation, identity</td><td>Your agent's code; the runtime handles sessions, isolation, identity and scaling</td><td>Configuration and tools; the provider runs the agent loop</td></tr>
+<tr><td>Control</td><td>Full</td><td>High: any framework, any model</td><td>Lower: their loop, usually their models</td></tr>
+<tr><td>Effort</td><td>Highest</td><td>Medium</td><td>Lowest</td></tr>
+<tr><td>Watch for</td><td>Long-running work on platforms with time limits; operations cost</td><td>Cloud lock-in; pricing per session</td><td>Where data is processed; switching costs</td></tr>
+</tbody></table></div>
+<p>For Wayfarer, the managed runtime is the middle path the course takes: the client keeps its choice of models and frameworks, and doesn't have to build session isolation and identity itself.</p>
+
+<h2>Managing many agents</h2>
+<p>One agent is a project; ten agents are an estate, and they need the same discipline as any other software estate. Keep a registry entry for each agent and review it like a system of record:</p>
+<figure class="code"><figcaption>agents/claim-agent.yaml: one entry in the agent registry</figcaption><pre><code class="hl-yaml">name: claim-agent
+purpose: Decide routine travel claims; refer anything needing judgment
+owner: Head of Claims (business) · Platform team (technical)
+version: 2026-12-10.3          # config version from the improvement loop
+models: [openai/gpt-6-luna]
+tools: [get_claim, get_policy, search_documents, read_section, calculate_payout, record_decision]
+data: claims, policies, claims manual · no access to payments history or other customers
+autonomy:
+  decide: automatic
+  pay_up_to_1000: automatic
+  pay_over_1000: handler sign-off
+  change_policy: never
+evaluation: held-out set weekly; full regression before any config change
+budget: $400 a month, alert at 80%
+kill_switch: set CLAIM_AGENT_ENABLED=false; queue falls back to handlers
+retire_by: review annually</code></pre></figure>
+<p>The registry answers the questions every risk team asks sooner or later: what agents do we run, who owns each one, what can it touch, how do we know it still works, and how do we stop it.</p>
+
+<h2>Facing the risk and compliance review</h2>
+<p>Expect a meeting with someone like Wayfarer's head of risk and compliance. Prepare short, specific answers to the questions that always come:</p>
+<div class="tbl"><table>
+<thead><tr><th>They ask</th><th>A strong answer</th></tr></thead>
+<tbody>
+<tr><td>Where does customer data go?</td><td>To one named model provider, in one region, under terms that exclude training on our data; nothing else leaves our cloud account</td></tr>
+<tr><td>What if it's wrong?</td><td>Here are the measured error rates and what each kind of mistake costs; large payouts need a handler's sign-off; customers can appeal to a person</td></tr>
+<tr><td>Is it fair?</td><td>Decisions use the policy wording and claim facts only; we test accuracy across customer groups and claim types and report any gap</td></tr>
+<tr><td>Who's accountable for a decision?</td><td>The head of claims owns the decision policy; each decision records the agent version and, where needed, the approving handler</td></tr>
+<tr><td>Can we explain a decision to a customer or regulator?</td><td>Every decision stores its rationale, the policy sections used and the full trace</td></tr>
+<tr><td>Can it be attacked?</td><td>Claims are screened for injected instructions, and payment limits are enforced outside the model (Module 11)</td></tr>
+<tr><td>How do we turn it off?</td><td>One setting; the queue falls back to handlers, tested in the last release</td></tr>
+</tbody></table></div>
+<p>Treat the reviewer as a collaborator. Their questions are the ones a regulator, a journalist or an unhappy customer will ask later, and answering them now is far cheaper.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Five phases, with ownership, governance, evals and change management throughout.</li>
   <li>Discovery sorts use cases and ends in a one-page note with a baseline and a target.</li>
@@ -84,6 +143,9 @@ assert budgets, "Create a budget with alerts before deploying anything"</code></
 <div class="q" data-correct="0"><p class="q-prompt">Why exclude credits from the AWS budget?</p>
 <ol><li><button>Credits offset charges, so a budget that counts them shows zero and never alerts</button></li><li><button>AWS charges extra for budgets with credits</button></li><li><button>Credits expire</button></li><li><button>It's required for IAM users</button></li></ol>
 <p class="q-why">You want to see what you're using, not the net bill after credits.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">A use case scores highest on value but its data isn't ready. What's the most useful thing to tell the client?</p>
+<ol><li><button>Which data work would unlock it, and start with a use case whose data is ready</button></li><li><button>Start it anyway; the model will cope</button></li><li><button>Drop it permanently</button></li><li><button>Raise its score so it wins</button></li></ol>
+<p class="q-why">Prioritization surfaces dependencies. A data gap is a finding, and a ready use case delivers value while it's fixed.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w10)"><h2>Exercise: a decision record</h2>
@@ -96,6 +158,8 @@ assert budgets, "Create a budget with alerts before deploying anything"</code></
   <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">IAM security best practices</a></li>
   <li><a href="https://www.microsoft.com/en-us/ai/principles-and-approach">Responsible AI principles</a> — Microsoft (one common set of pillars)</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 3 Day 1 reference</a> — ed-donner/undercover (<code>week3day1</code>; <code>week3day1free</code> for Render)</li>
+  <li><a href="https://aws.amazon.com/bedrock/agentcore/">Amazon Bedrock AgentCore</a>: AWS</li>
+  <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">AI Risk Management Framework</a>: NIST</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

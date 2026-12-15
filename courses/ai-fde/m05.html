@@ -112,6 +112,52 @@ queue_agent = create_agent(model=llm, tools=[list_waiting_claims, work_claim],
 <div class="note field"><h4>Goals, not scripts</h4>
 <p>Generated prompts tend to list every step: "first call get_claim, then call get_policy, then…". That makes the agent brittle and hides what matters. Write the goal (decide the claim as a careful handler would, against the wording and the manual), the rules that must hold, and what a good result looks like, and let the model choose its steps.</p></div>
 
+<h2>Distillation</h2>
+<p>Distillation trains a smaller "student" model to imitate a larger "teacher". In its simplest form you collect the teacher's answers to many prompts and fine-tune the student on them; more elaborate forms train on the teacher's full probability distribution over next tokens, which carries more information than its final choice. It's one reason small open-weight models improve so quickly: much of their skill is learned from bigger models' outputs.</p>
+<p>For Wayfarer, distillation is a later-stage cost lever. Once the claim agent works on a frontier model and you have a few thousand decisions a handler agreed with, a small model fine-tuned on them might reach the same accuracy at a fraction of the price, and could even run on the client's own hardware. Three cautions: the student can only be as good as the examples you keep, so filter out the teacher's mistakes; it learns the task, not general judgment, so new kinds of claims can trip it; and model providers' terms often restrict using their outputs to train competing models, so check the terms before collecting data.</p>
+
+<h2>Context engineering in practice</h2>
+<p>Context engineering is choosing what the model sees at each step. Four moves cover most of it, and Wayfarer's harness uses all four:</p>
+<div class="tbl"><table>
+<thead><tr><th>Move</th><th>Meaning</th><th>In Wayfarer</th></tr></thead>
+<tbody>
+<tr><td>Write</td><td>Save information outside the context, to bring back later</td><td>The claim agent writes its to-do list and notes to files or state instead of keeping everything in messages</td></tr>
+<tr><td>Select</td><td>Bring in only what this step needs</td><td><code>search_documents</code> and <code>read_section</code> fetch one section of the manual, not all of it</td></tr>
+<tr><td>Compress</td><td>Shrink what's there: summaries, trimmed tool output</td><td>Tool results return the key fields of a policy, not its full database record</td></tr>
+<tr><td>Isolate</td><td>Give a piece of work its own context</td><td>One claim agent per claim; the queue agent sees only one-line results</td></tr>
+</tbody></table></div>
+<p>When an agent misbehaves, ask which of the four went wrong before rewriting the prompt. Usually the model is missing a fact (select), drowning in irrelevant text (compress), or confused by leftovers from an earlier task (isolate).</p>
+
+<h2>Recursive self-improvement: the big idea and the small one</h2>
+<p>In AI safety and forecasting, recursive self-improvement means AI systems doing the research that produces better AI systems, each generation speeding up the next. Whether and how fast that happens is a live question: METR's November 2026 report says public evidence can't rule out a sharp acceleration of AI research within a couple of years.</p>
+<p>In this course the term means something much smaller and fully supervised: a harness that improves its own configuration. In Module 9, an improver agent reads evaluation results, proposes a change to the claim agent's model, settings or prompt, waits for the senior handler's approval, measures the change, and finally proposes improvements to its own recipe. Keep the two meanings apart when talking to clients. What you're offering is a disciplined improvement loop with a person approving each step, not a system that rewrites itself.</p>
+
+<h2>Subagents in the Claude Agent SDK</h2>
+<p>A subagent is a separate agent the main one can hand a focused task to. It starts with a fresh context and its own instructions, works with its own subset of tools, and returns a result, so the main agent's context stays small. In the Claude Agent SDK you define subagents in code; the main agent invokes them through the <code>Agent</code> tool, picking one by its description.</p>
+<figure class="code"><figcaption>claims_desk.py: a read-only researcher the claim agent can call</figcaption><pre><code class="hl-py">from claude_agent_sdk import query, ClaudeAgentOptions, AgentDefinition
+
+options = ClaudeAgentOptions(
+    cwd="wayfarer_docs",
+    allowed_tools=["Read", "Grep", "Glob", "Agent"],      # "Agent" lets it call subagents without asking
+    agents={
+        "manual-researcher": AgentDefinition(
+            description="Finds the section of the claims manual or policy wording that answers a rules question. "
+                        "Use it for any lookup in the manual or wording.",
+            prompt="You search Wayfarer's claims manual and policy wording. Quote the exact section with its heading. "
+                   "If nothing applies, say so. Never decide claims.",
+            tools=["Read", "Grep", "Glob"],                # read-only: it can't change anything
+            model="haiku",                                 # a cheaper model is enough for search
+        ),
+    },
+    permission_mode="dontAsk", setting_sources=[], max_budget_usd=1.00,
+)
+
+async def main():
+    async for message in query(prompt="Claim C-1042: third claim this year for delayed baggage. Decide it.",
+                               options=options):
+        print(message)</code></pre></figure>
+<p>Two design notes. The <code>description</code> is how the main agent decides when to delegate, so write it as "use this for…", like a tool description. And the subagent's isolation is the point: its search results, dead ends and long quotes stay in its context, and the claim agent receives only the quoted section it needs.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Agent = model + harness: context, workflow, state, subagents, permissions, observability, self-improvement.</li>
   <li>Ready-made harnesses give you files, planning and subagents; your own gives you control.</li>
@@ -129,6 +175,9 @@ queue_agent = create_agent(model=llm, tools=[list_waiting_claims, work_claim],
 <div class="q" data-correct="3"><p class="q-prompt">What's the advantage of <code>search_documents</code> and <code>read_section</code> over putting the whole manual in the prompt?</p>
 <ol><li><button>The model can't read long prompts</button></li><li><button>It makes the agent deterministic</button></li><li><button>The manual stays secret</button></li><li><button>The agent reads only the sections a claim needs, so contexts stay short and cheap</button></li></ol>
 <p class="q-why">Just-in-time retrieval saves tokens and keeps the relevant text prominent.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">An agent gets confused because results from the previous claim are still in its context. Which context-engineering move fixes that?</p>
+<ol><li><button>Write</button></li><li><button>Compress</button></li><li><button>Isolate: give each claim its own context</button></li><li><button>A longer system prompt</button></li></ol>
+<p class="q-why">Isolation keeps one task's leftovers from leaking into the next, which is why Wayfarer runs one claim agent per claim.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w4)"><h2>Exercise: make it yours</h2>
@@ -141,6 +190,9 @@ queue_agent = create_agent(model=llm, tools=[list_waiting_claims, work_claim],
   <li><a href="https://docs.langchain.com/oss/python/deepagents/overview">Deep Agents</a> and <a href="https://docs.langchain.com/oss/python/langchain/agents">create_agent</a> — LangChain</li>
   <li><a href="../harness-engineering/">Harness Engineering</a> — the companion course on the harness itself</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 1 Day 5 reference</a> — ed-donner/undercover (<code>week1day5_lab1</code>, <code>week1day5_lab2</code>, branch <code>week1day5-end</code>)</li>
+  <li><a href="https://code.claude.com/docs/en/agent-sdk/subagents">Subagents in the SDK</a>: Claude Agent SDK documentation</li>
+  <li><a href="https://blog.langchain.com/context-engineering-for-agents/">Context engineering for agents</a>: LangChain, on write, select, compress and isolate</li>
+  <li><a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">Q4 2026 capability update</a>: METR</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

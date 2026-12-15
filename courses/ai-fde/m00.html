@@ -36,8 +36,30 @@
 </ol>
 <p>Much of the product is built with a coding agent working from short written briefs, the way FDEs increasingly work. You stay accountable for what ships: you write the brief, check the plan, and review the result.</p>
 
+<h2>Lecture companion</h2>
+<p>If you're also taking the video course, here's where each day's topics are explained. Each module covers its day's lectures in the order a builder needs them, with worked examples; the deeper-dive sections near the end of each module cover the topics the videos treat as background, such as inference hardware, embeddings, permission modes and the job market.</p>
+<div class="tbl"><table>
+<thead><tr><th>Day</th><th>Module</th><th>Topics covered</th></tr></thead>
+<tbody>
+<tr><td>Week 1, day 1</td><td><a href="#m0">0</a></td><td>The FDE role and its origins, the three-week roadmap, setting up the workshop, free models through OpenRouter, an agent loop from scratch, tool calling on the wire, planning API costs</td></tr>
+<tr><td>Week 1, day 2</td><td><a href="#m1">1</a></td><td>How a language model becomes a chat product, tokens and context windows, comparing models (Artificial Analysis, the Pareto front, METR time horizons), what an agent is, structured outputs, a first claims agent</td></tr>
+<tr><td>Week 1, day 3</td><td><a href="#m2">2</a></td><td>Coding agents and vibe coding, AGENTS.md, permission modes, MCP and the Playwright server, the two meanings of ADLC, quality gates and a pre-commit hook, planning in phases</td></tr>
+<tr><td>Week 1, day 4</td><td><a href="#m3">3</a></td><td>GPUs, VRAM, unified memory and bandwidth, open-weight versus proprietary models, dense versus mixture of experts, quantization and file formats, local tools, provider routing and cost per claim, fast-inference providers</td></tr>
+<tr><td>Week 1, day 5</td><td><a href="#m4">4</a></td><td>Distillation, harness and context engineering, recursive self-improvement, build or buy (LangChain, Deep Agents, Claude Agent SDK), subagents</td></tr>
+<tr><td>Week 2, day 1</td><td><a href="#m5">5</a></td><td>Architecture traps, when to add subagents, business logic in code, evals, model as judge, confusion matrices, precision, recall, Cohen's kappa, Langfuse traces and experiments</td></tr>
+<tr><td>Week 2, day 2</td><td><a href="#m6">6</a></td><td>Embeddings and vector search, RAG and agentic RAG, retrieval evals, agent-to-agent communication, MCP architecture and server settings, short- and long-term memory</td></tr>
+<tr><td>Week 2, day 3</td><td><a href="#m7">7</a></td><td>Durable execution, LangGraph state, nodes, edges, reducers, super-steps, checkpoints and threads, human in the loop, Supabase and its MCP server, crash and resume</td></tr>
+<tr><td>Week 2, day 4</td><td><a href="#m8">8</a></td><td>Teams, swarms and fleets, a dispatcher without an LLM, rate limits and retries, sizing a swarm, batch APIs, scoring runs</td></tr>
+<tr><td>Week 2, day 5</td><td><a href="#m9">9</a></td><td>Model judges with reference answers, measuring noise, the improver agent, sign-in and roles</td></tr>
+<tr><td>Week 3, day 1</td><td><a href="#m10">10</a></td><td>The agent development lifecycle, discovery and prioritizing use cases, architecture and three ways to host, governance and autonomy, managing many agents, responsible AI, the risk review, a safe AWS account</td></tr>
+<tr><td>Week 3, day 2</td><td><a href="#m11">11</a></td><td>Sandboxes and API scopes, prompt injection and the lethal trifecta, four kinds of guardrails, API, MCP and model gateways, AgentCore Gateway and Cedar, console versus boto3, Terraform and CDK, CloudWatch</td></tr>
+<tr><td>Week 3, day 3</td><td><a href="#m12">12</a></td><td>The enterprise context layer and its products, systems of record and permissions, a context server behind IAM auth, AgentCore Memory strategies and namespaces</td></tr>
+<tr><td>Week 3, day 4</td><td><a href="#m13">13</a></td><td>Configuration and secrets, functions versus containers versus managed runtimes, the AgentCore CLI, resuming paused work, sign off or send back, a swarm in the cloud</td></tr>
+<tr><td>Week 3, day 5</td><td><a href="#m14">14</a></td><td>The copilot capstone, the handover, the teardown, FDE job postings and next steps</td></tr>
+</tbody></table></div>
+
 <h2>Where this syllabus comes from</h2>
-<p>The structure and the projects follow Ed Donner's <a href="https://github.com/ed-donner/undercover">undercover</a> repository, which accompanies his course <em>AI FDE: The Forward Deployed Engineer &amp; Agentic AI Architect</em>. There, the client is a fictional insurer called UnderCover. This course teaches the same subjects with its own client, data, code and exercises, so you don't need the repository; each module links to the matching day if you want a reference implementation. Written in November 2026. Model and cloud product names change quickly, so check what's current before you rely on one.</p>
+<p>The structure and the projects follow Ed Donner's <a href="https://github.com/ed-donner/undercover">undercover</a> repository, which accompanies his course <em>AI FDE: The Forward Deployed Engineer &amp; Agentic AI Architect</em>. There, the client is a fictional insurer called UnderCover. This course teaches the same subjects with its own client, data, code and exercises, so you don't need the repository; each module links to the matching day if you want a reference implementation. Written in November 2026 and expanded in December 2026 to cover every lecture topic. Model and cloud product names change quickly, so check what's current before you rely on one.</p>
 
 <div class="mod-foot"><span></span><a class="btn" href="#m0">Start Module 0</a></div>
 </div>

@@ -96,6 +96,56 @@ print(run_agent("How long do I have to file a claim?"))</code></pre></figure>
 <div class="note pitfall"><h4>Common setup problems</h4>
 <p>A <code>NameError</code> in a notebook usually means a cell above wasn't run, so run from the top. A missing key usually means an unsaved <code>.env</code>, or one named <code>.env.txt</code>. If imports fail, check the notebook is using the project's <code>.venv</code> kernel. A free model that wanders off course isn't broken: run it again, or try a paid one.</p></div>
 
+<h2>The workshop, tool by tool</h2>
+<p>Every project in this course uses the same five pieces of setup. It's worth knowing what each one does, because most setup problems come from one piece being missing or pointing somewhere unexpected.</p>
+<div class="tbl"><table>
+<thead><tr><th>Tool</th><th>What it does for you</th><th>The command you'll use most</th></tr></thead>
+<tbody>
+<tr><td>VS Code (or Cursor)</td><td>An editor that also runs notebooks and a terminal, with extensions for Python and Jupyter</td><td>Open the project folder, then pick the project's <code>.venv</code> as the notebook kernel</td></tr>
+<tr><td>Git</td><td>Version history: every commit is a point you can return to, which matters when a coding agent edits dozens of files</td><td><code>git clone</code> once, then <code>git add</code> and <code>git commit</code> often</td></tr>
+<tr><td>uv</td><td>Installs Python itself and your packages, fast. <code>pyproject.toml</code> lists what the project needs; <code>uv.lock</code> pins exact versions; <code>uv sync</code> builds a <code>.venv</code> folder that matches the lock exactly, so your environment is the same as everyone else's</td><td><code>uv sync</code>, <code>uv add httpx</code>, <code>uv run python app.py</code></td></tr>
+<tr><td>Node.js</td><td>Runs JavaScript tools. Many MCP servers, Playwright and web front ends are JavaScript, started with <code>npx</code></td><td><code>npx @playwright/mcp@latest</code></td></tr>
+<tr><td><code>.env</code></td><td>A file of secrets as environment variables, read by <code>python-dotenv</code>. It's listed in <code>.gitignore</code> so it never reaches GitHub</td><td><code>load_dotenv(override=True)</code></td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>check_env.py: confirm your keys are set without printing them</figcaption><pre><code class="hl-py">import os
+from dotenv import load_dotenv
+
+load_dotenv(override=True)   # override=True: the .env file wins over stale shell variables
+for name in ["OPENROUTER_API_KEY", "LANGFUSE_SECRET_KEY", "DATABASE_URL"]:
+    value = os.getenv(name)
+    print(f"{name}: {'set, starts ' + value[:6] + '…' if value else 'MISSING'}")</code></pre></figure>
+<p>A useful habit: when something works for you and not for a colleague, compare <code>uv.lock</code>, the Python version (<code>uv run python --version</code>) and which <code>.env</code> was loaded. Those three explain most "works on my machine" problems.</p>
+
+<h2>What tool calling looks like on the wire</h2>
+<p>Tool calling sounds as if the model runs code. It never does. The model writes a structured request; your code decides whether to run it, runs it, and sends back the result as another message. Here's one round trip in the chat completions format that OpenRouter and most providers use, from an agent that solves a maze with two tools, <code>look()</code> and <code>move(direction)</code>:</p>
+<figure class="code"><figcaption>The messages your loop sends and receives</figcaption><pre><code class="hl-py"># 1. You send: system prompt, the user's goal, and the tool definitions (name, description, JSON schema)
+{"role": "user", "content": "Find the exit. You start at the entrance."}
+
+# 2. The model answers with a tool call instead of text. Note: arguments is a JSON *string*
+{"role": "assistant", "content": None,
+ "tool_calls": [{"id": "call_7", "type": "function",
+                 "function": {"name": "move", "arguments": "{\"direction\": \"north\"}"}}]}
+
+# 3. Your code parses the arguments, checks them, runs move("north"), and replies, quoting the id
+{"role": "tool", "tool_call_id": "call_7", "content": "You moved north. Walls: east, west. Open: north, south."}
+
+# 4. You send the whole conversation again; the model calls another tool, or finally answers
+{"role": "assistant", "content": "I reached the exit in 14 moves: N, N, E, …"}</code></pre></figure>
+<p>Three things follow from this. The model can only use tools you described, so the descriptions are part of your prompt and deserve care. The arguments arrive as text that might be malformed or out of range, so validate them before acting. And the model sees only what your tool returns, so a tool result is your chance to guide it: "Wall to the north" helps; a stack trace doesn't.</p>
+
+<h2>Planning what an agent costs</h2>
+<p>A single call is easy to price: input tokens times the input price, plus output tokens times the output price. An agent is different, because every step sends the whole conversation again. The context grows each step, so the cost of a run grows faster than the number of steps.</p>
+<p>Worked example: a system prompt and tool definitions of 1,500 tokens, and each step adds about 300 tokens (the tool call and its result). Step 1 sends 1,500 tokens, step 2 sends 1,800, and step 20 sends 7,200. Across 20 steps that's 87,000 input tokens, not 20 × 1,500 = 30,000. At an illustrative $0.40 per million input tokens and $1.60 per million output tokens, with about 80 output tokens a step, one run costs about $0.037, and 1,000 runs about $37.</p>
+<figure class="code"><figcaption>cost.py: estimate before you run a thousand of them</figcaption><pre><code class="hl-py">def agent_run_cost(base=1_500, per_step=300, steps=20, out_per_step=80,
+                   usd_in=0.40, usd_out=1.60):
+    tokens_in = sum(base + per_step * i for i in range(steps))
+    tokens_out = out_per_step * steps
+    return (tokens_in * usd_in + tokens_out * usd_out) / 1_000_000
+
+print(f"${agent_run_cost():.3f} per run")          # ≈ $0.037
+print(f"${agent_run_cost(steps=40):.3f} at 40 steps")  # ≈ $0.123: twice the steps, over three times the cost</code></pre></figure>
+<p>That's why the habits in this module matter for money as well as reliability: a hard step limit caps the worst case, short tool results keep each step small, and putting the unchanging part of the prompt first lets the provider's cache charge less for it.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>An FDE combines AI engineering, AI architecture and forward deployment, and delivers to a real customer.</li>
   <li>An agent is a model with tools in a loop, working toward a goal.</li>
@@ -112,6 +162,9 @@ print(run_agent("How long do I have to file a claim?"))</code></pre></figure>
 <div class="q" data-correct="3"><p class="q-prompt">Which data is safe to send to a free model on OpenRouter?</p>
 <ol><li><button>Customer claims, if they're anonymized</button></li><li><button>Anything, since it's free</button></li><li><button>Internal policy documents</button></li><li><button>Public or made-up data, because free providers may keep and train on prompts</button></li></ol>
 <p class="q-why">Free tiers often allow training on inputs. Keep real client data on paid providers whose terms you've checked.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">An agent's 20-step run costs $0.04. Roughly what happens to the cost if it takes 40 steps instead?</p>
+<ol><li><button>It doubles, because there are twice as many steps</button></li><li><button>It stays the same</button></li><li><button>It more than triples, because each step resends a longer conversation</button></li><li><button>It halves, thanks to caching</button></li></ol>
+<p class="q-why">Input tokens grow with every step, so total cost grows faster than the step count. Step limits cap the worst case.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w0)"><h2>Exercise: a harder question</h2>
@@ -123,6 +176,8 @@ print(run_agent("How long do I have to file a claim?"))</code></pre></figure>
   <li><a href="https://openrouter.ai/docs/quickstart">OpenRouter quickstart</a></li>
   <li><a href="https://docs.astral.sh/uv/">uv documentation</a></li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/setup">Week 1 Day 1 reference</a> — ed-donner/undercover (setup and a first-principles agent)</li>
+  <li><a href="https://docs.astral.sh/uv/">uv documentation</a>: Astral</li>
+  <li><a href="https://openrouter.ai/docs">OpenRouter documentation</a>: tool calling and model routing</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

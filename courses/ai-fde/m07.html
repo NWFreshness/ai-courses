@@ -64,6 +64,92 @@ claim_agent = create_agent(llm, tools=[tools["qdrant-find"], get_policy, calcula
 <div class="note pitfall"><h4>Two practical snags</h4>
 <p><code>uvx</code> ignores your project's Python version, and some MCP servers can't install on the newest Python, so pin one with <code>--python 3.12</code>; otherwise you'll see a vague "connection closed" error. And Qdrant's local mode allows one process at a time, so don't run the librarian and the claim agent against the same folder at once.</p></div>
 
+<h2>Embeddings from the ground up</h2>
+<p>An <strong>embedding</strong> is a list of numbers, often a few hundred to a few thousand of them, that an embedding model produces for a piece of text. The model is trained so that texts with similar meaning get similar lists. "My suitcase never arrived" and "the airline lost my bag" share almost no words but land close together; "my bag of chips was stale" lands far away.</p>
+<p>Closeness is usually measured with <strong>cosine similarity</strong>: 1 means pointing the same way, 0 unrelated. A toy example in three dimensions, where you can imagine the axes as "luggage", "food" and "delay":</p>
+<div class="tbl"><table>
+<thead><tr><th>Text</th><th>Vector</th><th>Cosine with the first</th></tr></thead>
+<tbody>
+<tr><td>"My suitcase never arrived"</td><td>[0.9, 0.1, 0.2]</td><td>1.00</td></tr>
+<tr><td>"The airline lost my bag"</td><td>[0.8, 0.2, 0.1]</td><td>0.99</td></tr>
+<tr><td>"My bag of chips was stale"</td><td>[0.1, 0.9, 0.3]</td><td>0.27</td></tr>
+</tbody></table></div>
+<p>Real embeddings have no labeled axes, but the arithmetic is the same. Semantic search then works in four steps:</p>
+<ol>
+  <li><strong>Chunk</strong> documents into passages, such as one section of the claims manual each. Too big and a chunk mixes topics; too small and it loses the context that makes it meaningful.</li>
+  <li><strong>Embed</strong> each chunk once and store the vector with the chunk's text and metadata (document, section, date).</li>
+  <li><strong>Embed the query</strong> at question time with the same model.</li>
+  <li><strong>Find the nearest</strong> chunks. A vector database such as Qdrant uses an approximate index (commonly HNSW, a graph of neighbors) to do this in milliseconds over millions of chunks, and can filter by metadata first, such as "only the current manual".</li>
+</ol>
+<figure class="code"><figcaption>semantic_search.py: the whole idea in a dozen lines</figcaption><pre><code class="hl-py">import numpy as np
+from openai import OpenAI
+
+client = OpenAI()   # or any provider with an embeddings endpoint
+chunks = ["§4.2 A third claim within 12 months is referred to a senior handler.",
+          "§2.1 Baggage delayed over 12 hours: essentials reimbursed up to $300.",
+          "§7.3 Pre-existing medical conditions must be declared at purchase."]
+
+def embed(texts):
+    data = client.embeddings.create(model="text-embedding-3-small", input=texts).data
+    vecs = np.array([d.embedding for d in data])
+    return vecs / np.linalg.norm(vecs, axis=1, keepdims=True)   # normalize: dot product = cosine
+
+index = embed(chunks)
+q = embed(["customer has claimed twice already this year"])[0]
+for score, text in sorted(zip(index @ q, chunks), reverse=True):
+    print(f"{score:.2f}  {text}")   # §4.2 comes first, though it shares no key words with the query</code></pre></figure>
+<p>Semantic search has a known weakness: exact identifiers. A query for "policy WF-20931" or "section 4.2" may match vaguely similar text rather than the exact one. That's why production systems often combine it with keyword search (hybrid search), and why Wayfarer's agent also has a plain <code>search_documents</code> tool.</p>
+
+<h2>Agent-to-agent communication</h2>
+<p>Inside one program, agents talk by calling each other: the claim agent calls a research subagent like a function. Between organizations, or between agents built by different teams on different frameworks, you need a protocol. The <strong>Agent2Agent protocol (A2A)</strong>, published by Google in April 2025, reached version 1.0 in March 2026 and now sits in the Agentic AI Foundation alongside MCP. The two are complementary: MCP standardizes how an agent uses a tool or resource; A2A standardizes how one agent delegates work to another.</p>
+<p>An A2A agent publishes an <strong>Agent Card</strong>, a JSON document like a business card: who it is, its endpoint, the skills it offers and the authentication it expects. Another agent reads the card, sends a task, and receives updates and a result, possibly long after, since tasks can run for a while.</p>
+<figure class="code"><figcaption>A simplified Agent Card for a partner airline's disruption agent</figcaption><pre><code class="hl-py">{
+  "name": "Northwind Air disruption verifier",
+  "description": "Confirms delays and cancellations for Northwind flights",
+  "url": "https://agents.northwind-air.example/a2a",
+  "skills": [{"id": "verify-disruption",
+              "description": "Given a flight number and date, confirm delay length or cancellation and its cause"}],
+  "securitySchemes": {"oauth": {"type": "oauth2"}}
+}</code></pre></figure>
+<p>For Wayfarer this could replace a handler phoning the airline: the claim agent asks the airline's agent whether flight NW 482 was really delayed eight hours. The rule of thumb: use a function call when you own both agents, MCP when you're exposing tools, and A2A when the other side is an independent agent owned by someone else.</p>
+
+<h2>MCP server settings, local and remote</h2>
+<p>An MCP client needs to know how to reach each server. A <strong>stdio</strong> server is a program the client starts as a subprocess, so the client needs a command, arguments and environment variables. A <strong>Streamable HTTP</strong> server is already running somewhere, so the client needs a URL and credentials.</p>
+<figure class="code"><figcaption>Two servers, two kinds of settings</figcaption><pre><code class="hl-py">servers = {
+    "memory": {                       # local: the client launches it
+        "transport": "stdio",
+        "command": "uvx",
+        "args": ["--python", "3.12", "mcp-server-qdrant"],
+        "env": {"QDRANT_LOCAL_PATH": "./memory", "COLLECTION_NAME": "wayfarer-facts"},
+    },
+    "context": {                      # remote: someone else runs it
+        "transport": "streamable_http",
+        "url": "https://context.wayfarer.example/mcp",
+        "headers": {"Authorization": f"Bearer {token}"},
+    },
+}</code></pre></figure>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Local (stdio)</th><th>Remote (Streamable HTTP)</th></tr></thead>
+<tbody>
+<tr><td>Who runs it</td><td>Your client, per user, per session</td><td>A team or vendor, once for everyone</td></tr>
+<tr><td>Access to</td><td>Your machine: files, local databases</td><td>Shared systems: the client's APIs, SaaS tools</td></tr>
+<tr><td>Security</td><td>Runs with your permissions, so only install servers you trust</td><td>Needs authentication; the current spec uses OAuth</td></tr>
+<tr><td>Updates</td><td>Each user updates their own copy</td><td>Updated once, centrally</td></tr>
+<tr><td>Typical uses</td><td>File system, browser automation, a local vector store</td><td>Company knowledge, ticketing, CRM, the context layer in Module 12</td></tr>
+</tbody></table></div>
+
+<h2>Does memory actually help?</h2>
+<p>Memory is easy to add and hard to justify without a test. Run the same claims twice, with and without the memory tool, and compare more than accuracy:</p>
+<div class="tbl"><table>
+<thead><tr><th>Measure</th><th>Without memory</th><th>With memory</th><th>What it tells you</th></tr></thead>
+<tbody>
+<tr><td>Accuracy on claims that need an outside fact</td><td>3 of 8</td><td>7 of 8</td><td>The benefit, where memory is relevant</td></tr>
+<tr><td>Accuracy on all other claims</td><td>30 of 32</td><td>30 of 32</td><td>No harm done elsewhere</td></tr>
+<tr><td>Found the fact (any search returned it)</td><td>n/a</td><td>8 of 8</td><td>The one miss was reasoning, not retrieval</td></tr>
+<tr><td>Tokens per claim</td><td>6,100</td><td>6,900</td><td>The price of the extra searches</td></tr>
+</tbody></table></div>
+<p>The figures are illustrative; the shape is what matters. Split claims into those that need memory and those that don't, because a benefit concentrated in 8 claims disappears in an average over 40. And check the "found" rate separately from accuracy, so you know whether to fix retrieval or reasoning.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Agentic RAG lets the agent write its own queries and search until it knows enough.</li>
   <li>Measure retrieval separately from answers: precision, recall, MRR, or whether the needed fact came back.</li>
@@ -81,6 +167,9 @@ claim_agent = create_agent(llm, tools=[tools["qdrant-find"], get_policy, calcula
 <div class="q" data-correct="1"><p class="q-prompt">A tool will only ever be used by your own claim agent. Should it be an MCP server?</p>
 <ol><li><button>Yes, always</button></li><li><button>Usually not: a plain function is simpler, and MCP pays off when tools are shared or maintained elsewhere</button></li><li><button>Only if it's written in TypeScript</button></li><li><button>Only for read-only tools</button></li></ol>
 <p class="q-why">MCP is an integration standard; use it where integration is the problem.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Wayfarer's claim agent needs to confirm a flight delay with an airline's own agent, built by the airline. Which fits best?</p>
+<ol><li><button>Copy the airline's agent code into Wayfarer's repo</button></li><li><button>A local stdio MCP server</button></li><li><button>A shared vector database</button></li><li><button>A2A: delegate a task to an independent agent owned by someone else</button></li></ol>
+<p class="q-why">MCP connects an agent to tools; A2A connects it to other agents, especially across organizational boundaries.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w6)"><h2>Exercise: is a vector store even needed?</h2>
@@ -93,6 +182,9 @@ claim_agent = create_agent(llm, tools=[tools["qdrant-find"], get_policy, calcula
   <li><a href="https://github.com/langchain-ai/langchain-mcp-adapters">langchain-mcp-adapters</a></li>
   <li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 2 Day 2 reference</a> — ed-donner/undercover (<code>week2day2</code>)</li>
+  <li><a href="https://a2a-protocol.org/">A2A protocol</a> and <a href="https://aaif.io/blog/a2a-v1-0-a-builder-s-guide-part-1-discovery-tasks-and-clients">A2A v1.0: a builder's guide</a>: Agentic AI Foundation</li>
+  <li><a href="https://qdrant.tech/documentation/">Qdrant documentation</a>: vector search and filtering</li>
+  <li><a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP architecture</a>: hosts, clients, servers and transports</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

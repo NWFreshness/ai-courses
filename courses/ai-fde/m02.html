@@ -82,6 +82,60 @@ def decide(claim: dict, policy: dict) -> ClaimDecision:
 <div class="note pitfall"><h4>Claims your inputs can't decide</h4>
 <p>Some claims depend on rules that live outside the policy wording, such as how to treat a third claim in a year, which sits in the claims manual. If those rules aren't in the context, expect the model to get those claims wrong whichever approach you use. Check what a claim needs before blaming the model.</p></div>
 
+<h2>Tokens and context windows, concretely</h2>
+<p>Models read and write tokens: pieces of words from a fixed vocabulary of a few hundred thousand. Common words are one token; rarer words split into several. In English, a token averages about four characters, or three quarters of a word, so 1,000 words is roughly 1,300 tokens. Numbers, code and other languages usually take more tokens per word.</p>
+<figure class="code"><figcaption>count_tokens.py: measure, don't guess</figcaption><pre><code class="hl-py">import tiktoken
+
+enc = tiktoken.get_encoding("o200k_base")       # the encoding used by recent OpenAI models
+text = "Wayfarer reimbursed the taxi fare after the flight was cancelled."
+ids = enc.encode(text)
+print(len(ids), [enc.decode([i]) for i in ids])
+# Common words come back as single tokens (' the', ' taxi', ' flight');
+# a rare name like 'Wayfarer' splits into pieces. Expect about a dozen tokens for this sentence.
+# Other providers tokenize differently, so use each API's reported usage for billing.</code></pre></figure>
+<p>The <strong>context window</strong> is the most tokens one call can hold, input and output together. For Wayfarer, a call might carry 16,000 tokens of policy wording, 600 tokens of claim and policy record, and 400 tokens of answer: 17,000 tokens, comfortably inside today's windows. Two cautions. Fitting isn't the same as being used well: models attend less reliably to details buried in the middle of a very long context, so put the instructions and the claim where they're easy to find, and give the model only the sections it needs (Module 4 does this with search tools). And every token in the window is paid for on every call, which is why a long, unchanging prefix should come first so the provider can cache it.</p>
+
+<h2>The Pareto front, worked</h2>
+<p>Suppose you test five models on the same 25 claims:</p>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Accuracy</th><th>Cost per claim</th><th>On the front?</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>92%</td><td>$0.012</td><td>Yes: nothing is more accurate</td></tr>
+<tr><td>B</td><td>90%</td><td>$0.004</td><td>Yes: nothing cheaper is as accurate</td></tr>
+<tr><td>C</td><td>88%</td><td>$0.006</td><td>No: B is both more accurate and cheaper</td></tr>
+<tr><td>D</td><td>84%</td><td>$0.001</td><td>Yes: the cheapest</td></tr>
+<tr><td>E</td><td>91%</td><td>$0.020</td><td>No: A is both more accurate and cheaper</td></tr>
+</tbody></table></div>
+<p>C and E are <em>dominated</em>: there's no reason to choose them for this task. The choice among A, B and D is a business question: is two points of accuracy worth three times the cost? At 10,000 claims a month, A costs $80 more than B and gets about 200 more claims right. If a wrong claim costs a handler 15 minutes, that's an easy yes; if mistakes are cheap to catch, B wins. Remember too that on 25 claims, one claim is four points, so A and B may be tied; Module 9 deals with that noise.</p>
+
+<h2>METR's time horizons</h2>
+<p>Most benchmarks report a score. METR, a nonprofit that evaluates frontier models, asks a different question: how long a task, measured by how long it takes a skilled human, can an AI agent complete? The <strong>50% time horizon</strong> is the task length at which an agent succeeds half the time. In METR's original 2025 study the frontier horizon had been doubling about every seven months since 2019. Its November 2026 update, which added a harder task suite, estimates doubling roughly every 3.6 months, and also finds agents doing worse than human experts on tasks that need judgment without clear feedback.</p>
+<p>For an FDE, two practical readings. First, the horizon is about reliability over a long chain of steps, which is exactly what an unattended agent needs; a model that's brilliant for a minute may still drift over an hour. Second, the measurements are mostly software tasks with checkable answers. A claims decision is short, but it rests on judgment, so test it on the client's data rather than reading the chart as permission to hand over longer and longer work.</p>
+
+<h2>What makes something an agent</h2>
+<div class="tbl"><table>
+<thead><tr><th>Shape</th><th>Who decides the steps</th><th>Wayfarer example</th></tr></thead>
+<tbody>
+<tr><td>A single call</td><td>Nobody: one input, one output</td><td>Decide this claim from the claim and the wording</td></tr>
+<tr><td>A workflow</td><td>Your code, in a fixed order, with the model at some steps</td><td>Load the claim, screen it, decide it, pay it</td></tr>
+<tr><td>An agent</td><td>The model, in a loop, choosing tools until it's done</td><td>Investigate a claim, searching the manual as often as it needs</td></tr>
+</tbody></table></div>
+<p>The <strong>harness</strong> is everything around the loop: the instructions, the tools, the limits, the memory and the logging. Frameworks such as LangChain give you a ready-made loop and plumbing; they don't decide your tools or rules. The question to ask of any step is: do we know in advance what should happen? If yes, write it as code. If the path depends on what's found along the way, that's where an agent earns its cost.</p>
+
+<h2>How structured outputs work</h2>
+<p>When you call <code>with_structured_output(ClaimDecision)</code>, LangChain turns the Pydantic class into a JSON schema and sends it to the provider. Providers that support it then constrain generation, so the model can only produce tokens that keep the output valid against the schema. Others rely on instructions, and the library parses and validates what comes back. Either way, Pydantic checks the result: a <code>decision</code> of "maybe" or a missing <code>payout</code> raises a validation error rather than reaching your database.</p>
+<figure class="code"><figcaption>What a failed validation looks like, and a simple retry</figcaption><pre><code class="hl-py">from pydantic import ValidationError
+
+def decide_with_retry(claim, policy, attempts=2):
+    for attempt in range(attempts):
+        try:
+            return decide(claim, policy)
+        except ValidationError as e:
+            # e.g. "decision: Input should be 'approve', 'decline' or 'refer'"
+            print(f"attempt {attempt + 1} invalid: {e.errors()[0]['msg']}")
+    return None   # the caller refers the claim to a handler instead of guessing</code></pre></figure>
+<p>Structured output guarantees shape, not truth: a perfectly valid <code>ClaimDecision</code> can still approve a claim that should be declined. That's what evaluations are for.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Models are products built from tokens, context, reasoning, replayed memory and tools; you pay for every token.</li>
   <li>Shortlist models with benchmarks, then decide on the client's task.</li>
@@ -100,6 +154,9 @@ def decide(claim: dict, policy: dict) -> ClaimDecision:
 <div class="q" data-correct="0"><p class="q-prompt">Which model belongs on the Pareto front for your task?</p>
 <ol><li><button>One that no other model beats on both accuracy and cost</button></li><li><button>The newest</button></li><li><button>The most expensive</button></li><li><button>Whichever tops a public leaderboard</button></li></ol>
 <p class="q-why">Off-front models are dominated: something else is both better and cheaper.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">What does METR's 50% time horizon measure?</p>
+<ol><li><button>How fast a model generates tokens</button></li><li><button>The length of task, in skilled-human time, that an agent completes half the time</button></li><li><button>How long a model stays online before failing</button></li><li><button>The share of tasks finished in under 50 minutes</button></li></ol>
+<p class="q-why">It converts agent reliability into task length, which shows how much work you can hand over before needing checkpoints.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w1)"><h2>Exercise: the cheapest model that's good enough</h2>
@@ -112,6 +169,9 @@ def decide(claim: dict, policy: dict) -> ClaimDecision:
   <li><a href="https://metr.org/">METR</a> — measuring how long a task AI agents can complete</li>
   <li><a href="https://docs.langchain.com/oss/python/langchain/structured-output">Structured output</a> — LangChain</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 1 Day 2 reference</a> — ed-donner/undercover (<code>week1day2</code>)</li>
+  <li><a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI ability to complete long tasks</a> and <a href="https://metr.org/blog/2026-11-20-q4-2026-capability-update/">Q4 2026 capability update</a>: METR</li>
+  <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a>: Anthropic, on workflows versus agents</li>
+  <li><a href="https://github.com/openai/tiktoken">tiktoken</a>: OpenAI's tokenizer library</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

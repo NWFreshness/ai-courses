@@ -102,6 +102,64 @@ with PostgresSaver.from_conn_string(DATABASE_URL) as saver:
 <div class="note pitfall"><h4>Supabase on the free tier</h4>
 <p>Use the session pooler's connection string, and replace <code>[YOUR-PASSWORD]</code> including the brackets; a password of letters and numbers avoids escaping problems. A free project pauses after a week without use; restore it from Supabase's dashboard. Connection pools are small, which matters in Module 8.</p></div>
 
+<h2>LangGraph from first principles</h2>
+<p>A LangGraph graph has four ingredients. The <strong>state</strong> is a typed dictionary every node can read. <strong>Nodes</strong> are functions that take the state and return an update: a dictionary of only the keys they change. <strong>Edges</strong> say what runs next: fixed edges always go to the same node; conditional edges call a function that looks at the state and returns the next node's name. <strong>Reducers</strong> say how an update combines with what's there: by default a new value replaces the old one, but a key annotated with a reducer, such as <code>operator.add</code>, appends instead.</p>
+<figure class="code"><figcaption>triage_graph.py: the four ingredients in one small graph</figcaption><pre><code class="hl-py">import operator
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    claim: dict
+    flags: Annotated[list[str], operator.add]    # reducer: updates are appended, not replaced
+    route: str
+
+def check_amount(s):   return {"flags": ["large"]} if s["claim"]["amount"] > 1000 else {}
+def check_history(s):  return {"flags": ["repeat"]} if s["claim"]["claims_this_year"] >= 2 else {}
+def decide_route(s):   return {"route": "handler" if s["flags"] else "agent"}
+
+g = StateGraph(State)
+g.add_node("amount", check_amount); g.add_node("history", check_history); g.add_node("route", decide_route)
+g.add_edge(START, "amount"); g.add_edge(START, "history")          # both run in the same super-step
+g.add_edge("amount", "route"); g.add_edge("history", "route")      # route waits for both
+g.add_conditional_edges("route", lambda s: s["route"], {"agent": END, "handler": END})
+graph = g.compile()
+
+print(graph.invoke({"claim": {"amount": 1800, "claims_this_year": 2}, "flags": [], "route": ""}))
+# {'claim': {...}, 'flags': ['large', 'repeat'], 'route': 'handler'}</code></pre></figure>
+<p>Notice the <strong>super-step</strong>: <code>amount</code> and <code>history</code> both start from <code>START</code>, so they run together in one step, and both write <code>flags</code>. Without the <code>operator.add</code> reducer, LangGraph wouldn't know how to combine two writes to the same key in one step and raises an error. With it, both flags survive. That's the general rule: any key that parallel nodes write needs a reducer.</p>
+
+<h2>Threads and checkpoints, step by step</h2>
+<p>Compile the graph with a checkpointer and pass a <code>thread_id</code>, and LangGraph saves a snapshot of the state after every super-step. For one claim, the thread's history looks like this:</p>
+<figure class="code"><figcaption>Inspecting a claim's thread</figcaption><pre><code class="hl-py">cfg = {"configurable": {"thread_id": "claim-C-1042"}}
+graph.invoke({"claim": claim}, cfg)
+
+for snap in graph.get_state_history(cfg):          # newest first
+    print(snap.metadata["step"], snap.next, list(snap.values))
+# 3 ()                    ['claim', 'decision', 'payout', 'paid']   ← finished
+# 2 ('pay',)              ['claim', 'decision', 'payout']           ← paused here for sign-off
+# 1 ('decide',)           ['claim']
+# 0 ('load',)             ['claim']
+# -1 ('__start__',)       ['claim']                                 ← the input, before any node ran
+
+state = graph.get_state(cfg)       # the latest snapshot: what a dashboard shows
+print(state.next)                  # the node(s) that would run next; empty when done</code></pre></figure>
+<p>This history is what makes the claim inspectable and resumable. A dashboard reads <code>get_state</code> to show where each claim is; a crashed worker's claim resumes from its last snapshot; and when something looks wrong, you can read exactly what the state was at each step. You can even replay from an earlier snapshot, but remember from above that this rewinds the graph, not the world.</p>
+
+<h2>From create_agent to your own nodes</h2>
+<p><code>create_agent</code> is itself a small LangGraph graph: a model node and a tools node in a loop, until the model stops calling tools. It's the right shape when the model should choose the steps. Write your own nodes when most steps are fixed and the model is needed for only one or two of them:</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th><code>create_agent</code></th><th>Your own graph</th></tr></thead>
+<tbody>
+<tr><td>Who chooses the order</td><td>The model</td><td>Your edges</td></tr>
+<tr><td>Where a pause can go</td><td>Around tool calls, through middleware</td><td>Anywhere: a node of its own, such as the sign-off before payment</td></tr>
+<tr><td>Side effects</td><td>Inside tools the model may call more than once</td><td>In dedicated nodes after the pause, idempotent by design</td></tr>
+<tr><td>Wayfarer's use</td><td>Investigating a claim inside the <code>decide</code> step</td><td>The claim's lifecycle: load, screen, decide, sign off, pay</td></tr>
+</tbody></table></div>
+<p>The common pattern, and the one this module builds, is both: a hand-written graph for the lifecycle, with a <code>create_agent</code> agent inside the one node where judgment is needed.</p>
+
+<h2>Giving your coding agent the database</h2>
+<p>A database MCP server, such as Supabase's, lets your coding agent read tables, check what a migration did and inspect a stuck claim directly, which saves a lot of copying query results back and forth. It also gives an AI tool direct access to data, so set it up with care: use the server's read-only option unless you mean the agent to change things, scope it to one development project, and never connect it to a production database or one holding real customer data. Treat anything the agent reads from the database, including text a customer wrote, as untrusted content that could contain instructions.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Checkpoints per step on a thread per claim make runs durable across restarts and machines.</li>
   <li><code>interrupt()</code> pauses for a person; <code>Command(resume=...)</code> carries on, from any process.</li>
@@ -119,6 +177,9 @@ with PostgresSaver.from_conn_string(DATABASE_URL) as saver:
 <div class="q" data-correct="2"><p class="q-prompt">You rewind a claim's thread to a checkpoint before the payment. Is the money returned?</p>
 <ol><li><button>Yes, automatically</button></li><li><button>Yes, if durability is sync</button></li><li><button>No: the graph's state is rewound, but the payment happened in the world and needs a refund</button></li><li><button>Only in Supabase</button></li></ol>
 <p class="q-why">Time travel applies to the agent's state, not to side effects already made.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Two nodes run in the same super-step and both write to the <code>flags</code> key. What does the state need?</p>
+<ol><li><button>A reducer on <code>flags</code>, such as <code>operator.add</code>, so both updates combine</button></li><li><button>Nothing; the last write wins</button></li><li><button>A second checkpointer</button></li><li><button>A conditional edge</button></li></ol>
+<p class="q-why">Without a reducer, LangGraph can't combine parallel writes to one key and raises an error.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w7)"><h2>Exercise: send it back</h2>
@@ -130,6 +191,8 @@ with PostgresSaver.from_conn_string(DATABASE_URL) as saver:
   <li><a href="https://docs.langchain.com/oss/python/langgraph/durable-execution">Durable execution</a> and <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">interrupts</a> — LangGraph</li>
   <li><a href="https://supabase.com/docs/guides/database/connecting-to-postgres">Connecting to Postgres</a> — Supabase</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 2 Day 3 reference</a> — ed-donner/undercover (<code>week2day3</code>, branch <code>week2day3-end</code>)</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API: state, nodes, edges and reducers</a> and <a href="https://docs.langchain.com/oss/python/langgraph/persistence">Persistence</a>: LangGraph documentation</li>
+  <li><a href="https://supabase.com/docs/guides/getting-started/mcp">Supabase MCP server</a>: Supabase documentation</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

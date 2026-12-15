@@ -91,6 +91,28 @@ def try_start_dispatch() -> bool:
 <div class="note pitfall"><h4>Port clashes and stuck locks</h4>
 <p><code>agentcore dev</code> and the locally run agent both use port 8080, so stop one before starting the other. If the app restarts in the middle of a dispatch, new starts are refused until the heartbeat goes stale; reset it deliberately, never by deleting the lock while work may still be running.</p></div>
 
+<h2>Where to run it: functions, containers or an agent runtime</h2>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Serverless functions (Lambda)</th><th>Containers (ECS, Fargate, Cloud Run)</th><th>Managed agent runtime (AgentCore Runtime)</th></tr></thead>
+<tbody>
+<tr><td>Longest piece of work</td><td>15 minutes per invocation</td><td>As long as the container runs</td><td>Long background work inside a session</td></tr>
+<tr><td>State between requests</td><td>None; keep it in a database</td><td>In memory if you like, but lost on restart</td><td>Per session, isolated from other sessions; durable state still belongs in a database</td></tr>
+<tr><td>Cost when idle</td><td>Nothing</td><td>You pay while it runs (unless it scales to zero)</td><td>Charged while sessions are working</td></tr>
+<tr><td>Isolation between users</td><td>Shared execution environments</td><td>Yours to design</td><td>Each session in its own isolated environment</td></tr>
+<tr><td>Good for</td><td>The app's API, short tool servers like the context server</td><td>Steady workloads you want full control over</td><td>Agents with long, varied sessions, identity integration and per-user isolation</td></tr>
+</tbody></table></div>
+<p>Wayfarer uses all three for different jobs: the app's API and the context server as functions (short requests, idle most of the day), and the claim agent and copilot on the runtime (long dispatches, per-session isolation). That's typical: pick the cheapest home for each component rather than one platform for everything.</p>
+
+<h2>A swarm in the cloud</h2>
+<p>The arithmetic from Module 8 still applies after deployment, with a few new limits to check:</p>
+<ul>
+  <li><strong>Platform concurrency.</strong> Functions and runtimes have account-level limits on how many run at once. Know them, and reserve capacity for the app's API so a big dispatch can't starve the dashboard.</li>
+  <li><strong>Database connections.</strong> Twenty-five agents in the cloud open as many connections as twenty-five on your laptop. Use the database's pooler and keep each agent to one or two connections.</li>
+  <li><strong>The model provider's rate limits</strong> are the same as before; the cloud doesn't raise them.</li>
+  <li><strong>Cost per run.</strong> Record model cost per claim as before, and check the runtime's own charges on the bill after the first real dispatch; estimate once, then measure.</li>
+</ul>
+<p>Run the first cloud swarm small (N = 3) on evaluation claims, check the traces, the database's connection count and the bill, and only then scale up.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Production means settings in config, secrets in an identity service, restricted callers, limits, logs and budgets.</li>
   <li>One entrypoint runs locally and on the managed runtime; the CLI covers create, dev, deploy, invoke and remove.</li>
@@ -108,6 +130,9 @@ def try_start_dispatch() -> bool:
 <div class="q" data-correct="3"><p class="q-prompt">What does the AgentCore CLI's first deploy leave in your account that keeps costing money?</p>
 <ol><li><button>Nothing</button></li><li><button>A running EC2 instance</button></li><li><button>A Docker registry</button></li><li><button>A bootstrap stack with a KMS key, about $1 a month, until you delete it</button></li></ol>
 <p class="q-why">Teardown includes the bootstrap, not just the runtime.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">The claim agent sometimes works on a dispatch for 40 minutes. Why isn't a plain Lambda function a good home for it?</p>
+<ol><li><button>Lambda can't call model APIs</button></li><li><button>One invocation can run for at most 15 minutes</button></li><li><button>Lambda is always more expensive</button></li><li><button>Lambda doesn't support Python</button></li></ol>
+<p class="q-why">Long-running agent work needs a container or a runtime with long sessions; functions suit short requests.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w13)"><h2>Exercise: laptop versus cloud</h2>
@@ -120,6 +145,8 @@ def try_start_dispatch() -> bool:
   <li><a href="https://github.com/aws/bedrock-agentcore-sdk-python">Bedrock AgentCore SDK for Python</a></li>
   <li><a href="https://render.com/docs">Render documentation</a> — the free route</li>
   <li><a href="https://github.com/ed-donner/undercover/tree/main/labs">Week 3 Day 4 reference</a> — ed-donner/undercover (<code>week3day4_lab1</code>, <code>week3day4_lab2</code>)</li>
+  <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">Lambda quotas</a>: AWS documentation</li>
+  <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html">AgentCore Runtime</a>: AWS documentation</li>
 </ul>
 <div class="mod-foot"></div>
 </section>
