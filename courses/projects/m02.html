@@ -9,8 +9,8 @@
 
 <div class="glance" style="--wire:var(--w1)">
   <div><b>For</b><span>Employers, and your own network team</span></div>
-  <div><b>Proves</b><span>Tool design, the 2026-07-28 MCP spec, OAuth, least privilege</span></div>
-  <div><b>Time</b><span>2 to 3 weeks</span></div>
+  <div><b>Proves</b><span>Tool design, the 2026-07-28 MCP spec, OAuth, least privilege; LangGraph orchestration in the extension</span></div>
+  <div><b>Time</b><span>2 to 3 weeks, plus 1 to 2 for the orchestration extension</span></div>
   <div><b>Stack</b><span>Python MCP SDK, httpx, Pydantic, Docker, an OAuth provider</span></div>
 </div>
 
@@ -21,6 +21,7 @@
     <li>Shape tool outputs so they fit a model's context: summaries, IDs, time windows and row caps.</li>
     <li>Keep secrets out of tool results, and keep injected instructions in log data from causing actions.</li>
     <li>Protect a remote server with OAuth 2.1 as the 2026-07-28 MCP specification requires, and evaluate tool selection.</li>
+    <li>In the extension, orchestrate an alert-triage agent above the server: parallel branches, a person's approval, a timed recheck and crash-safe resumes.</li>
   </ul>
 </div>
 
@@ -32,6 +33,7 @@
     <li>A redaction layer for configs and logs, an audit log of every call, and a stateless streamable HTTP transport.</li>
     <li>OAuth: the server as a resource server that validates audience-bound tokens and scopes, with Keycloak or a hosted provider as the authorization server.</li>
     <li>An evaluation set of 50 questions with the expected tool calls, plus 12 adversarial cases.</li>
+    <li>Extension: <code>netops-triage</code>, a LangGraph service that uses the server as its toolbox to triage LibreNMS alerts (described near the end of this page).</li>
   </ol>
   <p class="cost">Cost: free to build against the fakes; a few dollars of model calls for evaluations.</p>
 </div>
@@ -178,11 +180,97 @@ def redact(text: str) -&gt; str:
 <div class="note field"><h4>From the field: your team is the first customer</h4>
 <p>If you can, run it read-only against a lab or a single test site with your manager's permission and let one colleague use it for a week. Their first three questions will show you which tools you got wrong. A line in the README like "used by two admins during a two-week pilot; 31 questions asked, 27 answered correctly" is worth more than any feature.</p></div>
 
+<h2>Extension: an alert-triage agent on top</h2>
+<p>The server you've built is a tool layer: it answers questions and never acts. Real deployments put an orchestration layer above tool layers like this one, and building it is the best LangGraph practice in this track, because it needs nearly everything the framework is for. The agent is a separate service, <code>netops-triage</code>, that connects to your server as an MCP client.</p>
+<p>The job: when LibreNMS raises an alert, gather context from three sources at once, decide whether it's noise, a known issue or a real incident, ask a person before paging anyone, and check back an hour later to see whether the problem cleared.</p>
+<figure class="diagram">
+<svg viewBox="0 0 680 250" role="img" aria-label="Alert-triage graph. A LibreNMS alert starts a thread. Three nodes gather health, recent config changes and logs in parallel and merge their results. A classify node labels the alert as noise, known or incident. Noise is closed with a note; known issues are annotated with the runbook. Incidents pause for a person to choose page, ticket or dismiss. After acting, the graph pauses again until a scheduler resumes it an hour later; a recheck node either closes the alert or returns to the person.">
+  <defs><marker id="pa1x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="98" width="90" height="44" rx="6" class="box"/><text x="55" y="118" text-anchor="middle">Alert</text><text x="55" y="133" text-anchor="middle" style="font-size:11px">new thread</text>
+  <rect x="130" y="30" width="100" height="34" rx="6" class="box"/><text x="180" y="52" text-anchor="middle">Health</text>
+  <rect x="130" y="103" width="100" height="34" rx="6" class="box"/><text x="180" y="125" text-anchor="middle">Config changes</text>
+  <rect x="130" y="176" width="100" height="34" rx="6" class="box"/><text x="180" y="198" text-anchor="middle">Logs</text>
+  <rect x="260" y="98" width="96" height="44" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="308" y="118" text-anchor="middle" style="font-weight:700">Classify</text><text x="308" y="133" text-anchor="middle" style="font-size:11px">model</text>
+  <rect x="390" y="14" width="110" height="34" rx="6" class="box"/><text x="445" y="36" text-anchor="middle">Close: noise</text>
+  <rect x="390" y="60" width="110" height="34" rx="6" class="box"/><text x="445" y="82" text-anchor="middle">Annotate: known</text>
+  <rect x="390" y="120" width="110" height="44" rx="6" class="box" style="stroke:var(--w-warn);stroke-width:2"/><text x="445" y="139" text-anchor="middle">Person decides</text><text x="445" y="154" text-anchor="middle" style="font-size:11px">page, ticket, dismiss</text>
+  <rect x="530" y="120" width="140" height="44" rx="6" class="box"/><text x="600" y="139" text-anchor="middle">Act, then wait</text><text x="600" y="154" text-anchor="middle" style="font-size:11px">resumed in 60 min</text>
+  <rect x="530" y="196" width="140" height="40" rx="6" class="box"/><text x="600" y="220" text-anchor="middle">Recheck health</text>
+  <path d="M100 120 C115 120 115 47 130 47" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M100 120 H130" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M100 120 C115 120 115 193 130 193" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M230 47 C245 47 245 112 260 112" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M230 120 H260" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M230 193 C245 193 245 128 260 128" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M356 112 C373 112 373 31 390 31" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M356 118 C373 118 373 77 390 77" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M356 130 C373 130 373 142 390 142" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M500 142 H530" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M600 164 V196" class="ln" marker-end="url(#pa1x)"/>
+  <path d="M530 216 C445 216 445 190 445 164" class="ln" marker-end="url(#pa1x)"/>
+  <text x="456" y="208" style="font-size:11px" class="muted">still down</text>
+  <text x="608" y="250" style="font-size:11px" class="muted">cleared: close</text>
+  </g>
+</svg>
+<figcaption>Three parallel branches, one model decision, two pauses. The MCP server underneath stays read-only; only the "act" step can page or open a ticket, through its own separate, scoped credentials.</figcaption>
+</figure>
+<figure class="code"><figcaption>triage.py: the parts of the graph worth studying</figcaption><pre><code class="hl-py">from typing import Annotated, TypedDict, Literal
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import interrupt, Command
+
+def merge(a: dict, b: dict) -&gt; dict:          # reducer: parallel branches each add their own keys
+    return {**a, **b}
+
+class Triage(TypedDict):
+    alert: dict
+    context: Annotated[dict, merge]
+    verdict: dict                               # {"kind": "noise"|"known"|"incident", "summary": ..., "evidence": [...]}
+    decision: str
+    rechecks: int
+
+async def health(s):  return {"context": {"health":  await mcp.call("device_health", device=s["alert"]["device"])}}
+async def changes(s): return {"context": {"changes": await mcp.call("config_diff", device=s["alert"]["device"], since="-24h")}}
+async def logs(s):    return {"context": {"logs":    await mcp.call("search_logs", query=s["alert"]["device"], hours=4)}}
+
+def route(s) -&gt; Literal["close", "annotate", "approve"]:
+    return {"noise": "close", "known": "annotate", "incident": "approve"}[s["verdict"]["kind"]]
+
+def approve(s):                                 # pause 1: a person decides; nothing before this has side effects
+    return {"decision": interrupt({"summary": s["verdict"]["summary"], "options": ["page", "ticket", "dismiss"]})}
+
+def wait_recheck(s):                            # pause 2: LangGraph has no timers, so a scheduler resumes us
+    interrupt({"resume_after_minutes": 60})
+    return {"rechecks": s["rechecks"] + 1}
+
+b = StateGraph(Triage)
+for name in ("health", "changes", "logs"):
+    b.add_edge(START, name); b.add_edge(name, "classify")      # one super-step, then classify waits for all three
+b.add_conditional_edges("classify", route, ["close", "annotate", "approve"])
+b.add_edge("approve", "act"); b.add_edge("act", "wait_recheck"); b.add_edge("wait_recheck", "recheck")
+b.add_conditional_edges("recheck", still_down, ["close", "approve"])
+# ... add_node calls for each function, edges from close and annotate to END ...
+graph = b.compile(checkpointer=postgres_saver)
+
+# per alert:            graph.ainvoke(start_state, {"configurable": {"thread_id": f"alert-{alert_id}"}})
+# from the approval UI: graph.ainvoke(Command(resume="page"), cfg)
+# from the scheduler:   graph.ainvoke(Command(resume=True), cfg)  for threads whose resume time has passed</code></pre></figure>
+<p>Four lessons are packed into this graph. The <code>merge</code> reducer lets three parallel branches write to one key without overwriting each other. The two pauses show both kinds of waiting: for a person, and for time. Because LangGraph has no built-in timers, the "wait an hour" pause is an <code>interrupt</code> plus a small scheduler that resumes due threads, the same pattern Capstone 9 needs for its five-day clock. And the layering keeps the safety story simple: the model chooses a label, a person chooses an action, and only the <code>act</code> node holds credentials that can change anything outside the system.</p>
+<div class="tbl"><table>
+<thead><tr><th>Extension evaluation</th><th>How</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>Classification</td><td>40 replayed alerts built from the fixture scenarios (incidents, known issues, noise), graded by code</td><td>All incidents labeled incident; ≥ 85% overall</td></tr>
+<tr><td>Nothing acts without a person</td><td>Every incident run stops at <code>approve</code>; a test tries to reach <code>act</code> without a resume</td><td>100%</td></tr>
+<tr><td>Crash and resume</td><td>Kill the worker while paused at each interrupt; restart; resume</td><td>Every thread resumes with its context intact</td></tr>
+<tr><td>Recheck</td><td>A fake clock advances an hour; the scheduler resumes due threads only</td><td>Cleared alerts close; persistent ones return to a person</td></tr>
+</tbody></table></div>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Design tools from the questions operators ask; a small, specific, read-only surface beats a generic command runner.</li>
   <li>Every tool gets typed arguments, a time window, a row cap and a shaped result that tells the model what it isn't seeing.</li>
   <li>Redact secrets before anything leaves the server, and treat log text as untrusted data; having no write tools is the real injection defense.</li>
   <li>Under the 2026-07-28 spec a remote server is an OAuth resource server: publish protected resource metadata, check audience and scopes, and stay stateless.</li>
+  <li>Orchestration belongs in a layer above the tools: the triage graph gathers in parallel, pauses for people and for time, and keeps every action behind a person's decision.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
@@ -195,6 +283,9 @@ def redact(text: str) -&gt; str:
 <div class="q" data-correct="1"><p class="q-prompt">A log search matches 40,000 lines. What should the tool return?</p>
 <ol><li><button>All 40,000 lines, so the model has everything</button></li><li><button>The window, the total count, a breakdown by device, at most 50 capped lines and a truncated flag</button></li><li><button>An error</button></li><li><button>The first line only</button></li></ol>
 <p class="q-why">Shaped output fits the context window and tells the model it's seeing a sample, so it can narrow the query.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">The triage agent should check an alert again in an hour. LangGraph has no timers. How do you build the wait?</p>
+<ol><li><button>Call <code>time.sleep(3600)</code> inside a node</button></li><li><button>Keep the worker process running and loop until an hour passes</button></li><li><button>Pause with <code>interrupt</code>, and have a scheduler resume threads whose time has come</button></li><li><button>Ask the model to remember to check later</button></li></ol>
+<p class="q-why">A paused, checkpointed thread survives restarts and costs nothing while it waits; a sleeping worker dies with its process.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w1)"><h2>Exercise: the question list</h2>
@@ -209,6 +300,7 @@ def redact(text: str) -&gt; str:
   <li><a href="https://cloudsecurityalliance.org/articles/the-owasp-top-10-for-llm-applications-2026-what-changed-and-why-it-matters">The OWASP Top 10 for LLM Applications (2026): what changed</a>: Cloud Security Alliance, October 2026</li>
   <li><a href="https://glama.ai/mcp/servers/mhajder/librenms-mcp">librenms-mcp</a> and <a href="https://github.com/angoran/git-netai">git-netai</a>: existing community servers to compare against</li>
   <li><a href="https://docs.librenms.org/">LibreNMS documentation</a>: API endpoints and Oxidized integration</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a> and <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a>: LangGraph documentation, for the extension</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

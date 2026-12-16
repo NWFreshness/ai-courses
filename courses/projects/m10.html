@@ -135,6 +135,19 @@ class Decision(BaseModel):
 # Code-first detectors run before any model: student ID formats, SSN patterns, phone numbers,
 # dates of birth. The model adds judgment for the rest. Both feed the same flag list.</code></pre></figure>
 
+<h2>Orchestration and the clock</h2>
+<p>Each request is a long-running workflow: it waits for clarification, for searches, for the officer's review, and against a legal deadline. A LangGraph graph per request handles the states and the pauses well: one thread per request, an <code>interrupt</code> for clarification and for each review, and a <code>Send</code> fan-out that searches the four record systems in parallel before merging the candidates.</p>
+<p>The deadline is the hard part. LangGraph has no built-in timers, so "remind the officer on day three and escalate on day four" needs something outside the graph: a scheduler that scans paused requests and resumes those whose reminder is due, using the same pattern as Project 1's recheck. Temporal, by contrast, has durable timers built in: a workflow can simply sleep until a date, and the timer survives restarts. This is a genuine design decision, so make it one:</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>LangGraph plus a scheduler</th><th>Temporal</th></tr></thead>
+<tbody>
+<tr><td>Timers</td><td>Yours to build and test: a scheduler, a due-time column, and resume logic</td><td>Built in and durable</td></tr>
+<tr><td>Model-heavy steps</td><td>Natural: agents, subgraphs, streaming</td><td>Run as activities; agent loops sit inside them</td></tr>
+<tr><td>What you operate</td><td>Your app, Postgres, the scheduler</td><td>A Temporal service and workers</td></tr>
+<tr><td>Testing the clock</td><td>Inject a fake clock into the scheduler</td><td>Temporal's test environment can skip time</td></tr>
+</tbody></table></div>
+<p>Either is defensible. Write the decision record, and in both cases test the clock: freeze time, advance it past each reminder and the due date, and assert the right request was nudged and nothing else.</p>
+
 <h2>Policy alignment and accessibility</h2>
 <p>Washington's state AI policy, DATA-04, requires state agencies to use AI responsibly, build the state's AI principles into AI-enabled systems, and consider the state's guidelines for procuring, deploying and monitoring generative AI. Those guidelines build on the NIST AI Risk Management Framework. Local governments aren't bound by the state agency policy, but the state's guidance advises them to involve legal, privacy and records specialists. Write a short alignment document that maps your design to those principles: human oversight, transparency, privacy, accuracy, accountability, and how each is shown in the system.</p>
 <p>Two more obligations shape the outputs. Letters and released documents published online must meet WCAG 2.1 Level AA under the ADA Title II rule; in April 2026 the Justice Department extended the compliance dates by a year, to April 2027 for larger governments and 2028 for smaller ones and special districts, but the standard didn't change. And the system's own prompts, drafts and logs may themselves be public records; ask the records officer how the agency's retention schedule applies, and design retention to match.</p>

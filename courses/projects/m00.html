@@ -40,6 +40,39 @@
 </tbody></table></div>
 <p>The full plan is the five core projects (1 to 5) and both capstones. Projects 6 and 7 are the client pair: shorter builds whose job is to win a first meeting. Project 4 is optional for client work but worth doing if you're aiming at engineering roles, because few candidates can show a fine-tune with a fair comparison.</p>
 
+<h2>Orchestration: where it belongs, and what to practice</h2>
+<p>Large enterprise systems almost always have an orchestration layer: a graph or durable workflow that runs the long, stateful, human-in-the-loop work. That layer wraps many simple parts, though; it doesn't replace them. Tools sit behind MCP servers, retrieval and classification are plain functions, and business rules are code. Use a framework such as LangGraph where the work needs at least one of these: pausing for a person or for time and resuming later, surviving a crash mid-run, branching or looping under your control, or running steps in parallel and merging their results.</p>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>Orchestration?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><a href="#m1">1. NetOps MCP server</a></td><td>The server: no. The extension: yes</td><td>A server is a tool layer; the client runs the loop. The alert-triage extension is a LangGraph service on top: parallel context gathering, two kinds of pause, a recheck timer</td></tr>
+<tr><td><a href="#m2">2. Board policy assistant</a></td><td>No</td><td>A straight pipeline: search, rerank, answer, verify</td></tr>
+<tr><td><a href="#m3">3. Advisory exposure analyst</a></td><td>Yes, deliberately</td><td>Parallel fan-out over the inventory, an agent subgraph with a budget, checkpointed runs; compared against a plain loop</td></tr>
+<tr><td><a href="#m4">4. Fine-tuned syslog triage</a></td><td>No</td><td>A classifier and a threshold: a function</td></tr>
+<tr><td><a href="#m5">5. Durable change agent</a></td><td>Yes, essential</td><td>Days-long approvals, crash recovery, rollback branches, and changing the graph while runs are paused</td></tr>
+<tr><td><a href="#m6">6. AI receptionist</a></td><td>No</td><td>Real-time voice belongs in a streaming framework; a graph in each turn adds latency</td></tr>
+<tr><td><a href="#m7">7. AI visibility tracker</a></td><td>No</td><td>A scheduled batch job</td></tr>
+<tr><td><a href="#m8">8. Capstone: MSP copilot</a></td><td>Yes</td><td>A ticket lifecycle graph with an agent subgraph, batch fan-out, approvals and streaming to the technician's screen</td></tr>
+<tr><td><a href="#m9">9. Capstone: records navigator</a></td><td>Yes, with a timer decision</td><td>A request lifecycle graph; the five-day clock needs a scheduler or Temporal's durable timers</td></tr>
+</tbody></table></div>
+<p>The skills that transfer to any orchestration framework, and where this track makes you practice each one:</p>
+<div class="tbl"><table>
+<thead><tr><th>Skill</th><th>Practiced in</th></tr></thead>
+<tbody>
+<tr><td>Designing state, including how parallel updates merge (reducers)</td><td>3, 1 extension</td></tr>
+<tr><td>Fan-out over many items and merging the results</td><td>3, 8, 1 extension</td></tr>
+<tr><td>Subgraphs: an agent inside one step of a larger workflow</td><td>3, 8</td></tr>
+<tr><td>Pausing for a person and resuming</td><td>5, 8, 9, 1 extension</td></tr>
+<tr><td>Waiting for time: timers through a scheduler, or a durable-timer engine</td><td>1 extension, 9</td></tr>
+<tr><td>Saved checkpoints and one thread per item; crash and resume</td><td>5, 8, 9, 1 extension</td></tr>
+<tr><td>Retry policies and step budgets</td><td>3, 5, 8</td></tr>
+<tr><td>Streaming progress to a user interface</td><td>8, 9</td></tr>
+<tr><td>Changing a graph while runs are paused on the old version</td><td>5</td></tr>
+<tr><td>Testing nodes alone, plus end-to-end crash tests</td><td>5, then everywhere</td></tr>
+<tr><td>Deploying and tracing a graph</td><td>8 or 9 on a managed runtime</td></tr>
+</tbody></table></div>
+<p>These ideas carry over between LangGraph, Temporal and the cloud vendors' agent frameworks; the code changes, the design questions don't. Building Project 5 in one and writing a decision record comparing it with another is the clearest way to show that.</p>
+
 <h2>What each project page gives you</h2>
 <ol>
   <li><strong>At a glance</strong>: the audience, what it proves, a realistic time range and the stack.</li>

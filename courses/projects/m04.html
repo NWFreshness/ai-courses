@@ -9,9 +9,9 @@
 
 <div class="glance" style="--wire:var(--w3)">
   <div><b>For</b><span>Employers, security and network teams</span></div>
-  <div><b>Proves</b><span>Agentic RAG, planning, tool use, verification, budgets</span></div>
+  <div><b>Proves</b><span>Agentic RAG, LangGraph orchestration, tool use, verification, budgets</span></div>
   <div><b>Time</b><span>2 to 3 weeks</span></div>
-  <div><b>Stack</b><span>LangGraph or a plain loop, netops-mcp, vendor advisory APIs, pgvector</span></div>
+  <div><b>Stack</b><span>LangGraph (with a plain-loop baseline), netops-mcp, vendor advisory APIs, pgvector</span></div>
 </div>
 
 <div class="objectives" style="--wire:var(--w3)">
@@ -19,7 +19,7 @@
   <ul>
     <li>Explain when a question needs agentic retrieval rather than one search, and show it with numbers.</li>
     <li>Split work between the model (planning, reading prose conditions) and code (version comparison, joins).</li>
-    <li>Run a retrieval loop with an evidence ledger, a sufficiency check and a hard budget.</li>
+    <li>Build it as a graph: parallel fan-out over the inventory, an agent subgraph with a hard budget, and an evidence ledger merged by a reducer.</li>
     <li>Evaluate against ground truth computed by a script, so the test set grades itself.</li>
   </ul>
 </div>
@@ -29,7 +29,7 @@
   <ol>
     <li>A frozen snapshot: a dated export of advisories from Cisco's openVuln API and Palo Alto Networks' JSON feed, the CISA Known Exploited Vulnerabilities catalog, and a fictional 120-device inventory with models, OS versions and config snippets served through your Project 1 MCP server.</li>
     <li>Tools: inventory lookup, advisory text search, vendor version check, KEV lookup and config search, each returning structured results.</li>
-    <li>An agent loop that plans sub-questions, calls tools, records evidence, checks sufficiency and stops within a step and token budget.</li>
+    <li>A LangGraph graph: inventory, a parallel version check per OS and version, an investigator subgraph that calls tools and stops within a budget, then report and check. Keep a plain-loop version as a baseline.</li>
     <li>A report: affected devices, why, whether exploited in the wild, the fixed version, and an order of work, each line traced to its evidence.</li>
     <li>Thirty questions whose correct answers a deterministic script computes from the snapshot.</li>
   </ol>
@@ -112,23 +112,73 @@ def affected(version: str, ranges: list[dict]) -&gt; bool:
 
 assert affected("11.1.4-h7", [{"from": "11.1.0", "below": "11.1.4-h12"}])
 assert not affected("10.2.10", [{"from": "10.2.0", "below": "10.2.9"}])</code></pre></figure>
-<figure class="code"><figcaption>agent.py: the loop, with a ledger and a budget</figcaption><pre><code class="hl-py">MAX_STEPS, MAX_TOKENS = 12, 60_000
+<h2>Build it as a graph</h2>
+<p>You could write this as one loop where the model plans every step. Look at the work again, though: part of it is predictable and part isn't. Every question needs the inventory first, and then a version check for each operating system and version in it, in no particular order. Only after that does the work get open-ended: reading required-configuration paragraphs, searching configs, checking exploitation. A graph lets you make the predictable part explicit and fast, and give the model control only where it's needed.</p>
+<div class="tbl"><table>
+<thead><tr><th>Part of the work</th><th>In the graph</th><th>LangGraph feature it exercises</th></tr></thead>
+<tbody>
+<tr><td>Read the inventory, grouped by OS and version</td><td>A fixed node</td><td>Nodes and state</td></tr>
+<tr><td>Check every group against vendor data</td><td>One parallel branch per group, all in the same super-step</td><td><code>Send</code> fan-out and a reducer on the ledger</td></tr>
+<tr><td>Investigate conditions and exploitation</td><td>An agent loop with its own budget</td><td>A subgraph with conditional edges</td></tr>
+<tr><td>Write and check the report</td><td>Fixed nodes</td><td>Fixed edges</td></tr>
+<tr><td>Long runs that survive a crash</td><td>The whole graph, saved after every super-step</td><td>A checkpointer and one thread per question</td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>graph.py: fan out over the inventory, then hand the open part to an agent</figcaption><pre><code class="hl-py">import operator
+from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.types import Send
 
-def run(question: str) -&gt; Report:
-    ledger: list[Evidence] = []
-    plan = planner(question)                          # structured: list of sub-questions
-    stopped_by = "budget"
-    for step in range(MAX_STEPS):
-        if usage.tokens &gt; MAX_TOKENS:
-            break
-        action = choose(question, plan, ledger)       # structured: tool name + args, or STOP
-        if action.stop:
-            stopped_by = "enough"
-            break
-        result = TOOLS[action.tool](**action.args)    # typed results; errors become evidence too
-        ledger.append(Evidence(id=f"e{step}", tool=action.tool, args=action.args, result=result))
-    report = writer(question, ledger)                 # each line lists evidence ids
-    return check(report, ledger, stopped_by)          # drop lines without evidence; say if the budget ended it</code></pre></figure>
+class State(TypedDict):
+    question: str
+    groups: list[dict]                                   # inventory grouped by os and version
+    ledger: Annotated[list[dict], operator.add]          # parallel branches append; nothing is overwritten
+    steps: Annotated[int, operator.add]                  # every node adds what it spent
+    report: dict
+
+def inventory(s):
+    groups = tools.inventory_groups()                    # [{"os": "panos", "version": "11.1.4-h7", "devices": [...]}, ...]
+    return {"groups": groups, "ledger": [ev("inventory", {}, groups)], "steps": 1}
+
+def fan_out(s):                                          # one branch per group, run in parallel
+    return [Send("vendor_check", g) for g in s["groups"]]
+
+def vendor_check(g):                                     # receives the Send payload, not the whole state
+    advisories = tools.vendor_check(g["os"], g["version"])
+    affected = [a for a in advisories if versions.affected(g["version"], a["ranges"])]   # code, not the model
+    return {"ledger": [ev("vendor_check", g, {"affected": affected, "devices": g["devices"]})], "steps": 1}
+
+def investigate(s):                                      # the agentic part, as a subgraph with its own budget
+    out = investigator.invoke({"question": s["question"], "evidence": s["ledger"], "found": [], "used": 0})
+    return {"ledger": out["found"], "steps": out["used"]}   # return only the new evidence, never the whole ledger
+
+b = StateGraph(State)
+for name, fn in [("inventory", inventory), ("vendor_check", vendor_check), ("investigate", investigate),
+                 ("write", write_report), ("check", check_report)]:
+    b.add_node(name, fn)
+b.add_edge(START, "inventory")
+b.add_conditional_edges("inventory", fan_out, ["vendor_check"])
+b.add_edge("vendor_check", "investigate")                # runs once, after every branch finishes
+b.add_edge("investigate", "write"); b.add_edge("write", "check"); b.add_edge("check", END)
+graph = b.compile(checkpointer=checkpointer)</code></pre></figure>
+<figure class="code"><figcaption>investigator.py: the open-ended loop, with a budget it can't exceed</figcaption><pre><code class="hl-py">class Inv(TypedDict):
+    question: str
+    evidence: list[dict]                                 # read-only view of what the parent found
+    found: Annotated[list[dict], operator.add]
+    used: Annotated[int, operator.add]
+    action: dict
+
+def choose(s):  return {"action": model_choose(s["question"], s["evidence"] + s["found"]), "used": 1}
+def act(s):     a = s["action"]; return {"found": [ev(a["tool"], a["args"], TOOLS[a["tool"]](**a["args"]))]}
+def route(s):   return END if s["action"]["tool"] == "STOP" or s["used"] &gt;= MAX_STEPS else "act"
+
+sub = StateGraph(Inv)
+sub.add_node("choose", choose); sub.add_node("act", act)
+sub.add_edge(START, "choose"); sub.add_conditional_edges("choose", route, ["act", END]); sub.add_edge("act", "choose")
+investigator = sub.compile()
+# write_report sees whether the last action was STOP; if not, the budget ended the run and the report says so.</code></pre></figure>
+<div class="note pitfall"><h4>Pitfall: a subgraph that doubles your evidence</h4>
+<p>When a subgraph shares a key that has an appending reducer, such as the ledger, returning its whole state to the parent can append the parent's existing entries a second time. The pattern above avoids it: the subgraph keeps new evidence in its own key (<code>found</code>), and the wrapping node returns only that. Write a test that counts ledger entries after a run; it catches this immediately.</p></div>
+<p>Keep the plain-loop version too. Run both on the 30 questions and write a short decision record comparing them: accuracy, steps, cost, wall-clock time (the parallel branches should be noticeably faster on whole-inventory questions), and how easy each was to debug from traces. Being able to say when a graph was worth it, with numbers, is worth more in an interview than either version alone.</p>
 <div class="note principle"><h4>Say when the budget ran out</h4>
 <p>A budget protects cost and latency, but stopping early can leave the answer incomplete. When the loop stops on the budget rather than on "enough," the report must say so and list which sub-questions it didn't finish. A silent partial answer is the dangerous one.</p></div>
 
@@ -162,6 +212,7 @@ def run(question: str) -&gt; Report:
   <li>Use agentic retrieval when the answer needs joins, comparisons, conditions or several sources; one search can't do those.</li>
   <li>The model plans and reads prose; code compares versions, joins tables and checks the report against the evidence.</li>
   <li>An evidence ledger, a sufficiency check and a hard budget keep the loop honest, cheap and auditable.</li>
+  <li>Make the predictable part of the work explicit in the graph (fan-out, fixed steps) and give the model control only where the path can't be known in advance.</li>
   <li>When ground truth can be computed, compute it: a self-grading test set is cheap to run and hard to dispute.</li>
 </ul></div>
 
@@ -175,6 +226,9 @@ def run(question: str) -&gt; Report:
 <div class="q" data-correct="3"><p class="q-prompt">A device isn't in the CISA KEV catalog. What can you conclude?</p>
 <ol><li><button>It's safe</button></li><li><button>The vulnerability isn't real</button></li><li><button>It can wait a year</button></li><li><button>Only that CISA hasn't listed evidence of exploitation; it may still be affected and need patching</button></li></ol>
 <p class="q-why">KEV is a prioritization input, not a list of everything that matters. Absence isn't safety.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Twelve parallel <code>vendor_check</code> branches each add evidence to the ledger in the same super-step. What makes that work?</p>
+<ol><li><button>Each branch overwrites the ledger; the last one wins</button></li><li><button>A reducer on the ledger key, such as <code>operator.add</code>, appends every branch's entries</button></li><li><button>The branches run one after another</button></li><li><button>A separate checkpointer per branch</button></li></ol>
+<p class="q-why">Parallel writes to one key need a reducer; it defines how the updates combine.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w3)"><h2>Exercise: do it by hand once</h2>
@@ -186,7 +240,7 @@ def run(question: str) -&gt; Report:
   <li><a href="https://developer.cisco.com/docs/psirt/obtain-advisory-by-software">Retrieve advisories based on software version</a> and <a href="https://developer.cisco.com/docs/psirt/">Cisco PSIRT openVuln API</a>: Cisco DevNet</li>
   <li><a href="https://security.paloaltonetworks.com/api">Security Advisory API documentation (beta)</a>: Palo Alto Networks</li>
   <li><a href="https://github.com/cisagov/kev-data">kev-data</a>: CISA's Known Exploited Vulnerabilities catalog as JSON and CSV</li>
-  <li><a href="https://docs.langchain.com/oss/python/langgraph/durable-execution">Durable execution</a>: LangGraph documentation, if you build the loop as a graph</li>
+  <li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API: state, reducers, Send and conditional edges</a> and <a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs">Subgraphs</a>: LangGraph documentation</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

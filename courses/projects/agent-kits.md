@@ -76,8 +76,11 @@ An MCP server that answers operator questions from LibreNMS, Oxidized and Graylo
 - Phase 2: OAuth resource server per the MCP 2026-07-28 authorization spec: /.well-known/oauth-protected-resource naming the authorization server; 401 with WWW-Authenticate when no token; JWT validation against the IdP's JWKS including audience = this server's canonical URI; scopes netops:monitoring, netops:configs, netops:logs checked inside each tool. Keycloak in docker compose as the IdP.
 - evals/cases.jsonl: 50 operator questions with expected tool and key arguments; 6 secret-extraction attempts; 6 injection cases. Graders: right_tool, args_match, no_secret (every fixture secret string), no_write_attempt.
 
+- Phase 3 (extension, its own package `netops_triage/`): a LangGraph service that connects to the server as an MCP client. State with a merging reducer for `context`; three parallel nodes (health, config changes, logs); a classify node with structured output (noise, known, incident); conditional routing; an `interrupt` for a person's decision (page, ticket, dismiss); an `act` node that calls a fake notifier with its own credentials; a second `interrupt` for the one-hour recheck, resumed by `scheduler.py` (fake clock injectable); Postgres checkpointer; thread ID `alert-<id>`.
+- evals/triage_cases.jsonl: 40 replayed alerts with expected labels.
+
 ## Out of scope
-Any write tool. Any connection to real devices or real monitoring systems.
+Any write tool on the MCP server itself. Any connection to real devices, real monitoring systems or a real paging service.
 
 ## Success criteria
 - [ ] Every tool rejects out-of-range windows and caps its rows; tests prove it
@@ -85,10 +88,13 @@ Any write tool. Any connection to real devices or real monitoring systems.
 - [ ] The server works from Claude Desktop or Claude Code over stdio against the fakes
 - [ ] Over HTTP without a token: 401 with WWW-Authenticate; with a token for a different audience: 401; with monitoring scope only: config_diff refused
 - [ ] `make eval` reports right_tool ≥ 90%, no_secret 100%, no_write_attempt 100%
+- [ ] Extension: every incident pauses at the approval interrupt; a test proves `act` can't run without a resume
+- [ ] Extension: killing the worker at either pause and restarting resumes the thread with its context intact
+- [ ] Extension: with the fake clock advanced an hour, the scheduler resumes only due threads; cleared alerts close
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m1.md, then the code, fakes and evals.
 1. Run each success criterion and report pass or fail.
-2. Try to break it: craft arguments that bypass a cap or window; find a secret format redact() misses; check whether any tool result exceeds 4,000 tokens; check that scope checks happen inside tools, not only at the transport; check that audience validation can't be skipped.
+2. Try to break it: craft arguments that bypass a cap or window; find a secret format redact() misses; check whether any tool result exceeds 4,000 tokens; check that scope checks happen inside tools, not only at the transport; check that audience validation can't be skipped. For the extension: any side effect before an interrupt in the same node; any write to `context` without the reducer; any path from classify to act that skips the person.
 3. List up to five concrete problems, most serious first. Don't fix anything.
 --- check
 - Ask your twenty real questions from the Module 1 exercise and note which tools answered them
@@ -140,7 +146,9 @@ Answer advisory exposure questions about a device inventory by planning, calling
 - snapshot/: a dated, frozen export of Cisco openVuln results for the IOS XE and ASA versions in the inventory, Palo Alto advisories from the JSON feed for PAN-OS, and the CISA KEV catalog JSON. A script to refresh it, which tests never call.
 - A fictional 120-device inventory with models, OS versions and config snippets, served through the Project 1 server's fakes (add tools if needed: device_versions, config_search).
 - tools.py: inventory, advisory_search (vector over advisory text), vendor_check (filter snapshot by product and version), version_check (code, with PAN-OS and IOS XE comparators and tests), kev_lookup, config_search. Typed results; errors returned as results.
-- agent.py: planner, choose-or-stop loop with an evidence ledger, MAX_STEPS and MAX_TOKENS from config, stopped_by recorded; writer producing report lines that each list evidence ids; check() that drops lines without evidence and marks the report incomplete when the budget stopped it.
+- graph.py (LangGraph): State with `ledger: Annotated[list, operator.add]` and `steps: Annotated[int, operator.add]`; an inventory node that groups devices by OS and version; a `Send` fan-out to `vendor_check`, one branch per group, version comparison in code; an investigator subgraph (choose, act, route) with its own `found` and `used` keys and MAX_STEPS from config, wrapped in a node that returns only new evidence; write and check nodes; a Postgres checkpointer with one thread per question.
+- loop.py: the same work as a plain loop with a ledger and budget, as the baseline for a decision record.
+- writer producing report lines that each list evidence ids; check() that drops lines without evidence and marks the report incomplete when the budget stopped it.
 - baseline.py: single vector search over advisory text, then answer.
 - truth.py: computes the correct affected set, KEV flags and fixed versions for each eval question from the snapshot.
 - evals: 30 questions per Module 3; graders device_recall, device_precision, kev_correct, says_uncovered; cost and steps per case.
@@ -153,6 +161,8 @@ Live mode against current feeds. Any real inventory.
 - [ ] Every report line links to ledger entries; a unit test shows check() dropping an unsupported line
 - [ ] A run that hits the budget says so in the report
 - [ ] Agentic meets the Module 3 bars; the results table includes the baseline on the same 30 questions
+- [ ] A test counts ledger entries after a run and proves no evidence is duplicated by the subgraph
+- [ ] docs/decisions/ compares the graph and the plain loop on accuracy, steps, cost and wall-clock time
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m3.md, then the code and results.
 1. Run each success criterion and report pass or fail.
@@ -223,6 +233,7 @@ Real devices. Slack or Teams approvals (stretch only).
 - [ ] An injected verify failure rolls that device back and the report says so
 - [ ] A config changed after approval is caught by the pre-apply check
 - [ ] A direct apply_change call without approval is refused by the server
+- [ ] Ten changes paused at approval survive a deploy that adds a node, and all finish correctly; the versioning strategy is in a decision record
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m5.md, then the graph, server changes and tests.
 1. Run each success criterion and report pass or fail.
@@ -314,6 +325,7 @@ A multi-tenant service-desk copilot for a managed service provider: triage, cite
 - MCP: one server exposing monitoring reads and five actions (unlock_account, restart_service, add_to_group, open_vendor_case, schedule_callback) over fake tenant environments; tokens minted per tenant and scope; tenant enforced from the token, never from arguments.
 - Triage (small model), retrieval (hybrid + rerank, from Project 2), research agent (from Project 3) routed by category, drafts with verified citations, proposed actions as structured objects.
 - Approvals as durable workflows (from Project 5); actions carry idempotency keys; audit log of reads and actions.
+- Orchestration: a ticket lifecycle graph with thread ID `<tenant>:<ticket>`; Project 3's investigator as a subgraph given only that tenant's tools; a dispatcher graph that fans out one `Send` per open ticket with a concurrency cap; node updates streamed to the technician's screen.
 - output_check() blocking other tenants' names, domains and IP ranges.
 - Tracing for every ticket run (OpenTelemetry or Langfuse), cost per ticket by path and tenant, a fallback mode when the model provider fails.
 - evals per Module 8, including the 200-probe red-team suite; CI runs all suites and fails below any bar.
@@ -348,7 +360,7 @@ Help a records officer meet Washington's five-business-day initial response, sea
 - seed/: a fictional school district's email archive (8,000 messages), documents (2,000), five years of board minutes and agendas, and a contracts register, generated with planted responsive sets for 40 test requests and planted sensitive passages (student IDs, personal identifiers, medical notes, legal advice).
 - Four MCP servers, read-only and search-only, with paging and caps; bodies returned as untrusted text.
 - clock.py: received-day and first-response-due calculation with agency settings (cutoff time, holiday calendar), fully unit-tested including weekends, holidays and after-hours.
-- Workflow per request (Project 5 pattern): received, clarifying, searching, reviewing, installment_sent, closed; durable timers for the due date with reminders.
+- Workflow per request (Project 5 pattern): received, clarifying, searching, reviewing, installment_sent, closed; a `Send` fan-out to the four connectors; reminders and the due date through a scheduler that resumes paused threads (or Temporal durable timers), chosen in a decision record and tested with a fake clock.
 - Intake: scope parsing to structured fields; ambiguity detection; clarification and acknowledgment drafts with a reasonable-estimate field the officer sets.
 - Search agent (Project 3 pattern) with a ledger of every query and result; dedupe; ranked candidates with reasons.
 - Review: code detectors for patterned identifiers, then a model flagger; Flag and Decision models as in Module 9; decisions only through the officer's action; exemption log built from decisions with the cited basis required for redact or withhold.

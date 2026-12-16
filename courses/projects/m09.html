@@ -108,6 +108,21 @@ CREATE POLICY tenant_only ON chunks
 <h2>Actions with approvals</h2>
 <p>Reuse Project 5's pattern. The agent proposes actions as structured objects; a technician sees each one with its reason and evidence and approves or rejects it; the approval lives in a durable workflow; the MCP server checks the approval and the tenant scope before acting; every action has an idempotency key. Start with actions that are low-risk and easy to reverse. Leave password resets for privileged accounts, deletions and anything financial to technicians entirely, and write a decision record explaining the line.</p>
 
+<h2>Orchestration design</h2>
+<p>The copilot is where the orchestration skills from Projects 1, 3 and 5 come together. Build the ticket's lifecycle as a hand-written graph, and keep the model's freedom inside one node:</p>
+<div class="tbl"><table>
+<thead><tr><th>Concern</th><th>Design</th></tr></thead>
+<tbody>
+<tr><td>One run per ticket</td><td>Thread ID <code>f"{tenant_id}:{ticket_id}"</code>, so a run, its checkpoints and its traces can never be confused across clients</td></tr>
+<tr><td>Lifecycle</td><td>Fixed nodes: load, triage, route, research, draft, propose actions, approval, act, follow-up. Conditional edges choose the fast path or the research path</td></tr>
+<tr><td>Research</td><td>Project 3's investigator as a subgraph with its own budget, given only this tenant's tools</td></tr>
+<tr><td>Monday-morning backlog</td><td>A dispatcher graph fans out one <code>Send</code> per open ticket, with a concurrency cap sized by the swarm arithmetic in <a href="../ai-fde/#m8">Module 8 of the AI FDE course</a></td></tr>
+<tr><td>Approvals</td><td>An <code>interrupt</code> per proposed action, resumed from the technician's screen; Project 5's idempotency keys on every action</td></tr>
+<tr><td>Live progress</td><td>Stream node updates (<code>graph.astream(..., stream_mode="updates")</code>) to the technician's screen: "searching runbooks", "checking monitoring", "draft ready"</td></tr>
+<tr><td>Crash safety</td><td>Postgres checkpointer; a worker that dies mid-ticket is resumed from the last super-step</td></tr>
+</tbody></table></div>
+<p>Two tests belong in CI alongside the evaluation suites: a crash-and-resume test at each pause, and an isolation test that a run's state never contains another tenant's data, checked on the stored checkpoints themselves rather than only on the final draft.</p>
+
 <h2>Operate it like a product</h2>
 <div class="tbl"><table>
 <thead><tr><th>Concern</th><th>What to show</th></tr></thead>

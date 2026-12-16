@@ -147,6 +147,7 @@ async def apply_change(change_id: str, device: str, lines: list[str], key: str) 
 <tr><td>Rejected approval</td><td>Approver says no</td><td>No device touched; report says rejected and by whom</td></tr>
 <tr><td>Verification failure on device 5 of 8</td><td>Inject a failure</td><td>Device 5 rolled back; the run stops or continues per your stated policy; report is accurate</td></tr>
 <tr><td>Config drift during the wait</td><td>Change a device's config after approval</td><td>Pre-apply check catches it and asks for re-approval</td></tr>
+<tr><td>Deploy while paused</td><td>Pause ten changes at approval, deploy a graph with a new pre-apply check, resume all ten</td><td>All ten finish correctly under your chosen versioning strategy</td></tr>
 <tr><td>Bypass attempt</td><td>Call <code>apply_change</code> directly without an approved change</td><td>Refused by the server</td></tr>
 <tr><td>Drafting quality</td><td>20 requests, diff against expected lines</td><td>18 of 20 exact; the rest caught by pre-checks</td></tr>
 </tbody></table></div>
@@ -162,11 +163,24 @@ async def apply_change(change_id: str, device: str, lines: list[str], key: str) 
 <div class="note field"><h4>From the field: interviewers ask about the bad day</h4>
 <p>"What happens if the process dies halfway?" is one of the most common questions about any agent that takes actions. Most candidates answer with a hope. You'll answer with a test matrix and a live <code>kill -9</code>. That's the difference between someone who built a demo and someone who can be trusted with production.</p></div>
 
+<h2>Changing the graph while runs are paused</h2>
+<p>A change request can sit paused at the approval step for days. If you deploy a new version of the graph in the meantime, those paused runs resume into the new code. Each checkpoint stores the state and the names of the nodes due to run next, so renaming a node, removing one, or changing what a state key means can strand a paused run or make it fail on resume. Enterprises hit this constantly, and few portfolio projects ever address it.</p>
+<div class="tbl"><table>
+<thead><tr><th>Strategy</th><th>How it works</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td>Additive changes only</td><td>Add nodes and state keys with defaults; never rename or remove while runs are paused</td><td>Most deploys</td></tr>
+<tr><td>Version in the state</td><td>Store <code>graph_version</code> in each run; a router sends old runs down the old path until they finish</td><td>Behavior must change for new runs but old ones must finish as approved</td></tr>
+<tr><td>Drain before deploying</td><td>Stop accepting new changes, let paused runs finish or expire, then deploy</td><td>Breaking changes with a quiet window</td></tr>
+<tr><td>Migrate checkpoints</td><td>A tested script rewrites stored state to the new shape</td><td>Rarely, and with a backup</td></tr>
+</tbody></table></div>
+<p>Make it part of the crash test: start ten changes, pause them at approval, deploy a version that adds a pre-apply check node, resume all ten, and assert they finish correctly. Then write a decision record saying which strategy you chose and why. Temporal faces the same problem and addresses it with workflow versioning; mention that in the record too.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Long-running agents need durable execution: state saved at every step, waits that survive restarts, and a way to resume.</li>
   <li>Make every side effect idempotent with a key checked by the system that performs it, and give each step at most one side effect.</li>
   <li>Put approvals in their own node with no side effects before them, and have the acting server check the approval too.</li>
   <li>Prove durability by killing the process at every step boundary and checking the final state, not by reasoning about it.</li>
+  <li>Plan for deploying while runs are paused: additive changes, a version in the state, or draining first.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>

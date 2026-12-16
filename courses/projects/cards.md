@@ -51,6 +51,12 @@ A: The `Mcp-Session-Id` header is gone; the transport is stateless, so any insta
 Q: Name the three layers of least privilege in netops-mcp.
 A: Read-only backend credentials, a tool surface with no write path, and per-backend token scopes checked inside each tool.
 
+Q: Why is the NetOps triage agent a separate service from the MCP server?
+A: The server is a read-only tool layer; orchestration (parallel gathering, approvals, rechecks, actions) belongs in a layer above it, with its own scoped credentials for any action.
+
+Q: How do you make a LangGraph run wait an hour?
+A: Pause it with `interrupt` and have a scheduler resume threads whose time is due; LangGraph has no built-in timers.
+
 === m2
 Q: Why chunk board policies by section rather than fixed token counts?
 A: Sections are the unit people cite, and fixed chunks split rules from their exceptions mid-sentence.
@@ -101,6 +107,12 @@ A: A missed affected device is worse than a false alarm.
 Q: How can the exposure evaluation grade itself?
 A: A deterministic script computes the correct affected sets, KEV flags and fixed versions from the frozen snapshot.
 
+Q: What does `Send` do in LangGraph?
+A: Starts one branch of a node per item, each with its own payload, all in the same super-step: map-style fan-out.
+
+Q: Why can a subgraph duplicate your ledger?
+A: If it shares a key with an appending reducer, returning its state re-appends the parent's entries; keep new items in a separate key and return only those.
+
 === m4
 Q: Why measure your agreement with the labeling model before fine-tuning?
 A: The student can only be as good as the labels; below about 90% agreement on actions, fix the guide or prompt first.
@@ -147,6 +159,12 @@ A: Kill the worker process at every step boundary, restart, finish, and check ev
 
 Q: Why is an in-memory checkpointer a trap?
 A: It works in tests and loses every pending approval on redeploy.
+
+Q: Why is deploying a graph risky while runs are paused?
+A: Checkpoints store state and the next node names; renaming or removing nodes, or changing state meaning, can strand or break paused runs.
+
+Q: Name three strategies for changing a graph with paused runs.
+A: Additive changes only, a version in the state routed to the old path, or draining runs before deploying (migrating checkpoints as a last resort).
 
 === m6
 Q: What is the average gap between turns in human conversation?
@@ -214,6 +232,9 @@ A: CI runs every suite on each change and fails the build if any result drops be
 Q: Name four operational features that make a copilot enterprise grade.
 A: Tracing per ticket, cost per ticket with budgets, service levels with a fallback when the provider fails, and SSO with roles and an audit log.
 
+Q: Why use thread IDs like `tenant:ticket` in the copilot?
+A: So runs, checkpoints and traces can never be confused across client companies.
+
 === m9
 Q: Under RCW 42.56.520, what must an agency do within five business days of a records request?
 A: Respond: provide the records, point to them online, acknowledge with a reasonable time estimate, ask for clarification, or deny.
@@ -241,3 +262,6 @@ A: WCAG 2.1 Level AA; in April 2026 DOJ extended the compliance dates by a year.
 
 Q: Why might the navigator's own logs and drafts matter legally?
 A: They may themselves be public records, so retention should follow the agency's schedule.
+
+Q: LangGraph versus Temporal for the records deadline?
+A: LangGraph needs a scheduler you build to resume paused threads; Temporal has durable timers built in. Either is defensible with a decision record and a fake-clock test.
