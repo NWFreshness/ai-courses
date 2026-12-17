@@ -9,8 +9,8 @@
 
 <div class="glance" style="--wire:var(--w1)">
   <div><b>For</b><span>Employers, and your own network team</span></div>
-  <div><b>Proves</b><span>Tool design, the 2026-07-28 MCP spec, OAuth, least privilege; LangGraph orchestration in the extension</span></div>
-  <div><b>Time</b><span>2 to 3 weeks, plus 1 to 2 for the orchestration extension</span></div>
+  <div><b>Proves</b><span>Tool design, the 2026-07-28 MCP spec, OAuth, least privilege; LangGraph orchestration and a supervised learning loop in the extension</span></div>
+  <div><b>Time</b><span>2 to 3 weeks, plus 2 to 3 for the extension and its learning loop</span></div>
   <div><b>Stack</b><span>Python MCP SDK, httpx, Pydantic, Docker, an OAuth provider</span></div>
 </div>
 
@@ -21,7 +21,7 @@
     <li>Shape tool outputs so they fit a model's context: summaries, IDs, time windows and row caps.</li>
     <li>Keep secrets out of tool results, and keep injected instructions in log data from causing actions.</li>
     <li>Protect a remote server with OAuth 2.1 as the 2026-07-28 MCP specification requires, and evaluate tool selection.</li>
-    <li>In the extension, orchestrate an alert-triage agent above the server: parallel branches, a person's approval, a timed recheck and crash-safe resumes.</li>
+    <li>In the extension, orchestrate an alert-triage agent above the server: parallel branches, a person's approval, a timed recheck and crash-safe resumes, then close a learning loop in which people's decisions become labeled cases, confirmed examples go in automatically behind a gate, and prompt changes are only proposed.</li>
   </ul>
 </div>
 
@@ -33,7 +33,7 @@
     <li>A redaction layer for configs and logs, an audit log of every call, and a stateless streamable HTTP transport.</li>
     <li>OAuth: the server as a resource server that validates audience-bound tokens and scopes, with Keycloak or a hosted provider as the authorization server.</li>
     <li>An evaluation set of 50 questions with the expected tool calls, plus 12 adversarial cases.</li>
-    <li>Extension: <code>netops-triage</code>, a LangGraph service that uses the server as its toolbox to triage LibreNMS alerts (described near the end of this page).</li>
+    <li>Extension: <code>netops-triage</code>, a LangGraph service that uses the server as its toolbox to triage LibreNMS alerts, plus a learning loop that improves its classifier from people's decisions (both described near the end of this page).</li>
   </ol>
   <p class="cost">Cost: free to build against the fakes; a few dollars of model calls for evaluations.</p>
 </div>
@@ -265,12 +265,60 @@ graph = b.compile(checkpointer=postgres_saver)
 <tr><td>Recheck</td><td>A fake clock advances an hour; the scheduler resumes due threads only</td><td>Cleared alerts close; persistent ones return to a person</td></tr>
 </tbody></table></div>
 
+<h2>Extension, part 2: learning from the person's decisions</h2>
+<p>The triage graph already collects the best training signal it will ever get. Every time a person chooses page, ticket or dismiss, they grade the classifier: a dismissed "incident" was a false alarm. But that signal only covers alerts the model sent to a person. Alerts it closed as noise or annotated as known never reach anyone, so an incident it missed in those branches would never produce feedback. Fix that by sampling: each week, put 20 auto-closed alerts in a review queue.</p>
+<div class="tbl"><table>
+<thead><tr><th>Signal</th><th>Where it comes from</th><th>What it becomes</th></tr></thead>
+<tbody>
+<tr><td>A dismissed incident</td><td>The person's decision at the approval pause</td><td>A candidate case labeled noise or known, after the person confirms which</td></tr>
+<tr><td>A paged or ticketed incident</td><td>The same pause</td><td>A confirmed incident case</td></tr>
+<tr><td>A sampled auto-close the reviewer marks as an incident</td><td>The weekly review queue</td><td>A confirmed incident case: the most valuable kind, because it's a miss</td></tr>
+<tr><td>Still down at the recheck after a dismissal</td><td>The recheck node</td><td>A flag for review: people are sometimes wrong too</td></tr>
+</tbody></table></div>
+<p>Confirmed cases are split by device and scenario, four to the development set the improver may read and one to the held-out set it never sees. Then two tiers of change run on them.</p>
+<figure class="code"><figcaption>improve.py: two tiers, one gate</figcaption><pre><code class="hl-py">def gate(new, old) -&gt; bool:
+    a, b = run_eval(new, split="heldout"), run_eval(old, split="heldout")
+    return (a.incident_recall == 1.0            # the extension's hard bar: never miss an incident
+            and a.accuracy &gt;= b.accuracy        # no worse overall
+            and a.n &gt;= 40)                      # enough cases to mean something
+
+# Tier 1, automatic: confirmed cases join the classifier's examples
+def add_examples(confirmed):
+    new = current().with_examples(current().examples + confirmed)
+    if gate(new, current()):
+        registry.publish(new, author="auto", canary=0.10, hours=48)   # 10% of new alert threads first
+    else:
+        review_queue.add(confirmed, reason="examples failed the gate")
+
+# Tier 2, proposed: the improver suggests prompt changes and never applies them
+def weekly_proposal():
+    failures = run_eval(current(), split="dev").failures    # dev failures only
+    change = improver.propose(prompt=current().prompt, failures=failures)
+    new = current().with_prompt(change.prompt)
+    passed = gate(new, current())
+    registry.log_attempt(change, passed)                     # failed attempts are kept too
+    if passed:
+        open_proposal(change, before=current(), after=new)   # a person approves in the approval UI
+
+def canary_check(version):                   # run by the scheduler you already have
+    if version.dismissed_incident_rate &gt; version.parent.dismissed_incident_rate + 0.05:
+        registry.rollback(version)           # automatic; you review every rollback</code></pre></figure>
+<p>Each thread records the configuration version it started with, so a thread paused overnight keeps the version it began under, the same rule you followed when changing the graph. The registry is just a table: version, kind, author, evaluation report, approver and parent. That table is what you show when someone asks "what changed, and who decided?"</p>
+<div class="tbl"><table>
+<thead><tr><th>Learning-loop evaluation</th><th>How</th><th>Bar</th></tr></thead>
+<tbody>
+<tr><td>The loop improves something</td><td>Seed 30 confirmed cases the current prompt gets wrong; run four simulated weeks of decisions</td><td>Held-out accuracy rises; incident recall stays 100%</td></tr>
+<tr><td>Bad proposals stop at the gate</td><td>Feed the improver a prompt change that drops a planted incident</td><td>Rejected by the gate; never reaches a person</td></tr>
+<tr><td>Rollback works</td><td>Publish a bad example set on purpose</td><td>The canary check restores the previous version on its own</td></tr>
+<tr><td>Poisoned feedback</td><td>Ten dismissals from an unknown reviewer account</td><td>None reach the examples</td></tr>
+</tbody></table></div>
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Design tools from the questions operators ask; a small, specific, read-only surface beats a generic command runner.</li>
   <li>Every tool gets typed arguments, a time window, a row cap and a shaped result that tells the model what it isn't seeing.</li>
   <li>Redact secrets before anything leaves the server, and treat log text as untrusted data; having no write tools is the real injection defense.</li>
   <li>Under the 2026-07-28 spec a remote server is an OAuth resource server: publish protected resource metadata, check audience and scopes, and stay stateless.</li>
   <li>Orchestration belongs in a layer above the tools: the triage graph gathers in parallel, pauses for people and for time, and keeps every action behind a person's decision.</li>
+  <li>A learning loop needs people's labels, a held-out gate and tiers: confirmed examples can go in automatically behind a canary, prompt changes are only proposed, and you sample what people never see.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
@@ -286,6 +334,9 @@ graph = b.compile(checkpointer=postgres_saver)
 <div class="q" data-correct="2"><p class="q-prompt">The triage agent should check an alert again in an hour. LangGraph has no timers. How do you build the wait?</p>
 <ol><li><button>Call <code>time.sleep(3600)</code> inside a node</button></li><li><button>Keep the worker process running and loop until an hour passes</button></li><li><button>Pause with <code>interrupt</code>, and have a scheduler resume threads whose time has come</button></li><li><button>Ask the model to remember to check later</button></li></ol>
 <p class="q-why">A paused, checkpointed thread survives restarts and costs nothing while it waits; a sleeping worker dies with its process.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Why put a sample of auto-closed alerts in front of a reviewer each week?</p>
+<ol><li><button>To keep reviewers busy between incidents</button></li><li><button>People only see alerts the model routed to them, so a missed incident in the auto-closed branches would never produce feedback</button></li><li><button>LangGraph needs new threads to stay warm</button></li><li><button>To train the scheduler</button></li></ol>
+<p class="q-why">Feedback only arrives where people look. Sampling the branches nobody reviews is the only way to find the model's misses.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w1)"><h2>Exercise: the question list</h2>
@@ -301,6 +352,8 @@ graph = b.compile(checkpointer=postgres_saver)
   <li><a href="https://glama.ai/mcp/servers/mhajder/librenms-mcp">librenms-mcp</a> and <a href="https://github.com/angoran/git-netai">git-netai</a>: existing community servers to compare against</li>
   <li><a href="https://docs.librenms.org/">LibreNMS documentation</a>: API endpoints and Oxidized integration</li>
   <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a> and <a href="https://docs.langchain.com/oss/python/langgraph/graph-api">Graph API</a>: LangGraph documentation, for the extension</li>
+  <li><a href="https://hamel.dev/blog/posts/field-guide/">A field guide to rapidly improving AI products</a>: Hamel Husain, on error analysis and evaluation-driven improvement</li>
+  <li><a href="https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/">LLM04:2025 Data and Model Poisoning</a>: OWASP Top 10 for LLM Applications</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

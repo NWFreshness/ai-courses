@@ -117,6 +117,9 @@ def emergency(transcript: str, outdoor_temp_f: float | None, no_heat: bool) -&gt
 <tr><td>Summary text accurate</td><td>All calls</td><td>≥ 95%</td></tr>
 </tbody></table></div>
 
+<h2>Every failed call becomes a test call</h2>
+<p>When a pilot call goes wrong (a booking with the wrong address, a missed emergency cue, a turn that took four seconds), write it up as a scripted caller in the same format as the 40 test callers and add it to the suite. The suite only grows: nothing is ever removed to make the numbers look better. Fixes to the prompt or the answers file are yours, made with the suite as the check. Before a real call becomes a test case, strip phone numbers, names and addresses, and keep only calls the business has agreed you can use.</p>
+<p>The rules in <code>rules.py</code> (the greeting, the AI disclosure, the emergency line and the transfer) never change through any feedback loop. They're the parts a model must never improvise, and that includes improvising improvements to them.</p>
 <h2>The three-minute demo</h2>
 <ol class="demo-script" style="--wire:var(--w6)">
   <li data-t="0:00">"A missed call is a missed job. Here's what your customers hear after hours instead of voicemail." Put the phone on speaker.</li>

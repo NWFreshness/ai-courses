@@ -197,6 +197,9 @@ investigator = sub.compile()
 </tbody></table></div>
 <p>Weigh errors honestly: a missed affected device is worse than a false alarm, so recall carries the higher bar. Report steps, tokens and dollars per question next to accuracy, and show the classic RAG baseline on the same questions.</p>
 
+<h2>Learning from runs that ran out of budget</h2>
+<p>Every run records why it stopped. Runs that hit <code>MAX_STEPS</code>, or end with a report marked incomplete, are the investigator's failures, and their traces show where the steps went: the same search repeated with small changes, a tool called with the wrong argument format, a vendor page fetched and then ignored. Once a month, have a model read those traces, group them by cause, and propose fixes to tool descriptions or the investigator's instructions. Each proposal runs against the held-out questions, and the ones that help become a pull request you review.</p>
+<p>Raising <code>MAX_STEPS</code> is never one of its options. The budget is a limit you set, not a setting the system tunes, and an improver allowed to raise it would "fix" every failure that way.</p>
 <h2>The three-minute demo</h2>
 <ol class="demo-script" style="--wire:var(--w3)">
   <li data-t="0:00">"Advisory day takes our network manager most of a day, and missing one device is how breaches start."</li>

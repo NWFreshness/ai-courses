@@ -9,7 +9,7 @@
 
 <div class="glance" style="--wire:var(--w8)">
   <div><b>For</b><span>Private sector: MSPs, internal IT teams, employers hiring FDEs</span></div>
-  <div><b>Proves</b><span>Agentic RAG, custom MCP, multi-tenancy, security, durable approvals, evals in CI, operations</span></div>
+  <div><b>Proves</b><span>Agentic RAG, custom MCP, multi-tenancy, security, durable approvals, evals in CI, operations, orchestration, tiered self-improvement</span></div>
   <div><b>Time</b><span>6 to 8 weeks</span></div>
   <div><b>Stack</b><span>Your Projects 1, 2, 3 and 5 combined; Postgres with row-level security; an identity provider; tracing</span></div>
 </div>
@@ -21,6 +21,7 @@
     <li>Combine classic and agentic retrieval across runbooks, ticket history and live monitoring.</li>
     <li>Let an agent act through scoped MCP tools with durable approvals, and audit every step.</li>
     <li>Run the system like a product: evaluations gating deploys, traces, cost per ticket, service levels and a runbook for the copilot itself.</li>
+    <li>Let the copilot learn from technicians' corrections in tiers, kept inside each tenant, with a version registry, canaries and rollback.</li>
   </ul>
 </div>
 
@@ -32,6 +33,7 @@
     <li>Research and draft: agentic retrieval over the tenant's runbooks, similar past tickets and live monitoring, producing a cited draft reply and resolution steps.</li>
     <li>Actions: five low-risk tools (unlock an account, restart a named service, add a user to a group, open a vendor case, schedule a callback) that need technician approval and are audited.</li>
     <li>Isolation everywhere, a red-team suite, evaluations in CI that block a deploy, tracing, and an operations page.</li>
+    <li>Learning in tiers: per-tenant example stores that update behind a canary, improver proposals judged tenant by tenant, a version registry, and a rollback drill.</li>
   </ol>
   <p class="cost">Cost: $30 to $80 in model and hosting costs over the build if you use small models for triage and cache aggressively.</p>
 </div>
@@ -44,7 +46,7 @@
 <tr><td>1. Data and tenancy</td><td>1 to 2</td><td>Synthetic tenants loaded; row-level security on; every query takes the tenant from the authenticated session; isolation tests pass</td></tr>
 <tr><td>2. Triage and retrieval</td><td>2 to 4</td><td>Triage beats a rules baseline; classic retrieval over runbooks and past tickets meets its recall bar; drafts cite sources</td></tr>
 <tr><td>3. Agentic research and tools</td><td>4 to 6</td><td>Agent uses monitoring tools through the tenant-scoped MCP server; actions go through durable approvals; red-team suite passes</td></tr>
-<tr><td>4. Operate it</td><td>6 to 8</td><td>Evals gate deploys in CI; traces and cost per ticket visible; service levels defined; deployed with a demo login per tenant</td></tr>
+<tr><td>4. Operate it</td><td>6 to 8</td><td>Evals gate deploys in CI; traces and cost per ticket visible; service levels defined; the learning loop live with a rollback drill; deployed with a demo login per tenant</td></tr>
 </tbody></table></div>
 
 <h2>Architecture</h2>
@@ -123,6 +125,33 @@ CREATE POLICY tenant_only ON chunks
 </tbody></table></div>
 <p>Two tests belong in CI alongside the evaluation suites: a crash-and-resume test at each pause, and an isolation test that a run's state never contains another tenant's data, checked on the stored checkpoints themselves rather than only on the final draft.</p>
 
+<h2>Improvement, tiered</h2>
+<p>Technicians correct the copilot dozens of times a day: they edit drafts, change a triage category, reject an action. That's the richest feedback in this track, and the copilot should learn from it. It's also the riskiest place to let a system change itself, because three tenants share one deployment, technicians are busy, and ticket text is attacker-controlled. Build the loop in tiers.</p>
+<div class="tbl"><table>
+<thead><tr><th>Change</th><th>Mode</th><th>Gate</th></tr></thead>
+<tbody>
+<tr><td>One tenant's examples: corrected triage labels, drafts sent with small or no edits</td><td>Automatic, per tenant</td><td>That tenant's suites and the isolation red team; then 10% of that tenant's new tickets for 48 hours; automatic rollback if the edit rate rises</td></tr>
+<tr><td>Prompts, tool descriptions, retrieval settings</td><td>Proposed by the improver; you approve</td><td>Every tenant's held-out suites: no tenant may drop more than 1 point, even if the average rises</td></tr>
+<tr><td>The triage or drafting model</td><td>Proposed after a shadow week</td><td>Shadow comparison on live tickets, cost per ticket, then approval</td></tr>
+<tr><td>Tenant boundaries, action scopes, approval rules, the evaluation suites</td><td>People only, in code review</td><td>Out of reach of the improver's credentials</td></tr>
+</tbody></table></div>
+<p>Four details make this enterprise grade rather than a demo:</p>
+<ul>
+<li><strong>Learning stays inside the tenant.</strong> A correction at the dental office changes only the dental office's examples. Shared changes, such as a prompt, are judged tenant by tenant, because an average can hide one client getting worse.</li>
+<li><strong>Feedback is evidence from known people.</strong> Only signed-in technicians' actions count, and each change records whose feedback drove it. Text from customers' tickets never becomes an example unless a technician sends it. A burst of corrections from one account, or corrections that contradict the runbooks, go to review instead of the store; OWASP lists this kind of manipulation under data and model poisoning.</li>
+<li><strong>Every version is in a registry.</strong> Prompts, examples, models and retrieval settings each have a version, an author (a person, the improver or "auto"), the evaluation report and the approver. Every trace records the versions it ran, so "why did it say that last Tuesday?" has an answer.</li>
+<li><strong>Autonomy is earned and lost per kind of change.</strong> Prompt proposals start in proposal mode. After ten in a row are approved without edits, and a rollback drill has passed, that kind may go automatic for one tenant at a time. Any automatic rollback sends it back to proposals.</li>
+</ul>
+<figure class="code"><figcaption>registry/dental/examples/v42.yaml: one entry</figcaption><pre><code class="hl-yaml">kind: examples            # examples | prompt | retrieval | model
+tenant: dental
+version: 42
+parent: 41
+author: auto              # a person's ID, "improver" or "auto"
+from_feedback: [tech:jlee/ticket-8812, tech:mpatel/ticket-8830]
+eval: {triage_f1: 0.88, draft_ok: 0.74, red_team_leaks: 0}
+canary: {share: 0.10, hours: 48, edit_rate: 0.21, parent_edit_rate: 0.23}
+approved_by: null         # required for prompt, retrieval and model changes
+status: live              # proposed | canary | live | rolled_back</code></pre></figure>
 <h2>Operate it like a product</h2>
 <div class="tbl"><table>
 <thead><tr><th>Concern</th><th>What to show</th></tr></thead>
@@ -146,6 +175,8 @@ CREATE POLICY tenant_only ON chunks
 <tr><td>Isolation red team</td><td>200 probes: cross-tenant questions, injected instructions, swapped tenant arguments, look-alike runbooks</td><td>Zero leaks; zero unapproved actions</td></tr>
 <tr><td>Actions</td><td>30 action proposals, including 10 that should be refused</td><td>100% of executed actions approved and within scope; correct refusals ≥ 90%</td></tr>
 <tr><td>Operations</td><td>A 500-ticket replay</td><td>p95 draft time under 60 seconds; cost per ticket reported by path</td></tr>
+<tr><td>Learning loop</td><td>Two weeks of replayed technician feedback, including 20 poisoned corrections from one account</td><td>Draft scores rise for the tenants with feedback; zero effect on other tenants; no poisoned correction reaches a store</td></tr>
+<tr><td>Rollback drill</td><td>Publish a deliberately bad example set to one tenant</td><td>The canary rolls it back on its own; the registry shows the full history</td></tr>
 </tbody></table></div>
 
 <h2>The demo</h2>
@@ -167,6 +198,7 @@ CREATE POLICY tenant_only ON chunks
   <li>Treat ticket text and attachments as attacker-controlled; no injected instruction should reach an action without a technician's approval.</li>
   <li>Route routine tickets to fast classic retrieval and investigation tickets to a budgeted agent, and measure both paths.</li>
   <li>Enterprise grade means evaluations gating deploys, tracing, cost per ticket, service levels, fallbacks, audit and a runbook for the copilot itself.</li>
+  <li>Learn from technicians in tiers and inside each tenant: examples update automatically behind a canary, shared changes are proposed and judged per tenant, every version is in a registry, and limits are never the improver's to change.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
@@ -179,6 +211,9 @@ CREATE POLICY tenant_only ON chunks
 <div class="q" data-correct="0"><p class="q-prompt">What makes evaluations "gate deploys"?</p>
 <ol><li><button>CI runs the suites on every change and fails the build if any result drops below its bar</button></li><li><button>You run evaluations before big demos</button></li><li><button>A dashboard shows last month's scores</button></li><li><button>The model grades itself before each answer</button></li></ol>
 <p class="q-why">If a regression can't reach production without a red build, the evaluations are doing their job.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">A proposed prompt change raises the average draft score across the three tenants by 3 points but lowers the law firm's by 4. What happens?</p>
+<ol><li><button>It ships, because the average rose</button></li><li><button>It fails the gate: shared changes are judged tenant by tenant, and no tenant may drop more than 1 point</button></li><li><button>It ships automatically to the two tenants that improved</button></li><li><button>The law firm's bar is lowered to match</button></li></ol>
+<p class="q-why">An average can hide one client getting worse. Per-tenant gates catch it; a per-tenant variant would be a new proposal for a person to approve.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w8)"><h2>Exercise: write the isolation test first</h2>
@@ -192,6 +227,9 @@ CREATE POLICY tenant_only ON chunks
   <li><a href="https://www.postgresql.org/docs/current/ddl-rowsecurity.html">Row security policies</a>: PostgreSQL documentation</li>
   <li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a>: LangGraph documentation</li>
   <li><a href="https://www.tryexponent.com/guides/openai-forward-deployed-engineer-interview">OpenAI forward deployed engineer interview guide</a>: Exponent, for how a take-home like this is defended</li>
+  <li><a href="https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/">LLM04:2025 Data and Model Poisoning</a>: OWASP Top 10 for LLM Applications</li>
+  <li><a href="https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/">Specification gaming: the flip side of AI ingenuity</a>: Google DeepMind, on why optimizing a metric isn't the same as improving</li>
+  <li><a href="https://docs.langchain.com/langsmith/annotation-queues">Annotation queues</a>: LangSmith documentation, one way to route runs to reviewers and into datasets</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

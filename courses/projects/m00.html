@@ -19,26 +19,26 @@
 <div class="tbl"><table>
 <thead><tr><th>Project</th><th>The one-line pitch</th><th>Proves</th></tr></thead>
 <tbody>
-<tr><td><a href="#m1">1. NetOps MCP server</a></td><td>A secure, read-mostly MCP server that lets any agent ask questions of LibreNMS, Oxidized and Graylog, plus an optional alert-triage agent built on top of it</td><td>Tool design, the current MCP spec and OAuth, least privilege; in the extension, orchestration with pauses and a recheck timer</td></tr>
+<tr><td><a href="#m1">1. NetOps MCP server</a></td><td>A secure, read-mostly MCP server that lets any agent ask questions of LibreNMS, Oxidized and Graylog, plus an optional alert-triage agent built on top of it</td><td>Tool design, the current MCP spec and OAuth, least privilege; in the extension, orchestration and a supervised learning loop</td></tr>
 <tr><td><a href="#m2">2. Board policy assistant</a></td><td>Answers questions about a school board's policies with a citation for every claim, and says so when the policies don't cover it</td><td>Classic RAG done properly, with an evaluation set</td></tr>
 <tr><td><a href="#m3">3. Advisory exposure analyst</a></td><td>Answers "which of our devices does this month's advisory affect?" by planning, retrieving and checking across several sources, built as a LangGraph graph</td><td>Agentic RAG, multi-step retrieval, tool use; parallel fan-out and agent subgraphs</td></tr>
-<tr><td><a href="#m4">4. Fine-tuned syslog triage</a></td><td>A small fine-tuned model that classifies log lines as well as a large one, at a fraction of the cost and latency</td><td>Fine-tuning, data labeling, cost and latency trade-offs</td></tr>
+<tr><td><a href="#m4">4. Fine-tuned syslog triage</a></td><td>A small fine-tuned model that classifies log lines as well as a large one, at a fraction of the cost and latency</td><td>Fine-tuning, data labeling, cost and latency trade-offs, active learning with automatic promotion</td></tr>
 <tr><td><a href="#m5">5. Durable change agent</a></td><td>Drafts a network change, waits days for approval, applies it in the window, verifies it and survives a crash at any step</td><td>Durable execution, human approval, idempotency, changing a workflow while runs are paused</td></tr>
 <tr><td><a href="#m6">6. AI receptionist demo</a></td><td>A phone agent for a fictional trades business that books jobs and hands off emergencies inside a latency budget</td><td>Voice, real-time latency, safe handoff</td></tr>
 <tr><td><a href="#m7">7. AI visibility tracker</a></td><td>Measures how often AI assistants recommend a local business, with honest error bars</td><td>Measurement under randomness, scheduled jobs, reporting</td></tr>
-<tr><td><a href="#m8">8. Capstone: MSP service-desk copilot</a></td><td>A multi-tenant support copilot for a managed service provider, with tenant-scoped tools and approvals</td><td>Everything, at private-sector enterprise grade, including a ticket lifecycle graph per tenant</td></tr>
-<tr><td><a href="#m9">9. Capstone: public records navigator</a></td><td>Helps a records officer meet Washington's five-business-day response rule across several record systems</td><td>Everything, at public-sector grade with audit and accessibility, including deadlines a workflow has to wait for</td></tr>
+<tr><td><a href="#m8">8. Capstone: MSP service-desk copilot</a></td><td>A multi-tenant support copilot for a managed service provider, with tenant-scoped tools and approvals</td><td>Everything, at private-sector enterprise grade, including a ticket lifecycle graph and tiered learning kept inside each tenant</td></tr>
+<tr><td><a href="#m9">9. Capstone: public records navigator</a></td><td>Helps a records officer meet Washington's five-business-day response rule across several record systems</td><td>Everything, at public-sector grade with audit and accessibility, including deadlines a workflow has to wait for and improvement by proposal only</td></tr>
 </tbody></table></div>
 
 <h2>Three routes through</h2>
 <div class="tbl"><table>
 <thead><tr><th>If you want</th><th>Build</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>An AI engineer or FDE role</td><td>1 with its extension, 2, 3, 5, then capstone 8</td><td>Covers MCP, classic and agentic RAG, agent orchestration, durable agents and an enterprise system, each with evals</td></tr>
+<tr><td>An AI engineer or FDE role</td><td>1 with its extension, 2, 3, 5, then capstone 8</td><td>Covers MCP, classic and agentic RAG, agent orchestration, durable agents, supervised self-improvement and an enterprise system, each with evals</td></tr>
 <tr><td>Small-business consulting clients</td><td>6, 7, 2, then capstone 8</td><td>Two demos a business owner understands in minutes, plus proof you can handle their documents and their customers' data</td></tr>
 <tr><td>Public-sector work</td><td>2, 1, 3, then capstone 9</td><td>Shows you understand citations, records law, audit trails and accessibility, not just models</td></tr>
 </tbody></table></div>
-<p>The full plan is the five core projects (1 to 5) and both capstones. Projects 6 and 7 are the client pair: shorter builds whose job is to win a first meeting. Project 4 is optional for client work but worth doing if you're aiming at engineering roles, because few candidates can show a fine-tune with a fair comparison. Project 1's alert-triage extension adds one to two weeks; do it if you're aiming at enterprise roles, since it's the gentlest first practice in orchestration and it builds on a server you've already finished.</p>
+<p>The full plan is the five core projects (1 to 5) and both capstones. Projects 6 and 7 are the client pair: shorter builds whose job is to win a first meeting. Project 4 is optional for client work but worth doing if you're aiming at engineering roles, because few candidates can show a fine-tune with a fair comparison. Project 1's alert-triage extension and its learning loop add two to three weeks; do them if you're aiming at enterprise roles, since it's the gentlest first practice in orchestration and it builds on a server you've already finished.</p>
 
 <h2>Orchestration: where it belongs, and what to practice</h2>
 <p>Large enterprise systems almost always have an orchestration layer: a graph or durable workflow that runs the long, stateful, human-in-the-loop work. That layer wraps many simple parts, though; it doesn't replace them. Tools sit behind MCP servers, retrieval and classification are plain functions, and business rules are code. Use a framework such as LangGraph where the work needs at least one of these: pausing for a person or for time and resuming later, surviving a crash mid-run, branching or looping under your control, or running steps in parallel and merging their results.</p>
@@ -73,6 +73,37 @@
 </tbody></table></div>
 <p>These ideas carry over between LangGraph, Temporal and the cloud vendors' agent frameworks; the code changes, the design questions don't. Building Project 5 in one and writing a decision record comparing it with another is the clearest way to show that.</p>
 
+<h2>Self-improvement: what the system may change about itself</h2>
+<p>"It gets better the more you use it" is a strong selling point and a real risk. This track teaches the supervised version. Feedback from people becomes labeled cases. An improver, a model or a script, proposes changes. An evaluation gate on cases the improver never saw decides whether a change is worth considering. The kind of change decides whether it can go live by itself or needs a person's approval. The <a href="../ai-fde/#m9">AI FDE course's self-improvement module</a> builds the improver itself; here you put it to work.</p>
+<div class="tbl"><table>
+<thead><tr><th>Kind of change</th><th>Mode</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>New examples, a refreshed search index, a threshold moved within limits you set</td><td>Automatic, behind an evaluation gate, a canary and automatic rollback</td><td>Small, measured directly against labels people supplied, and undone in seconds</td></tr>
+<tr><td>Prompt wording, tool descriptions, retrieval settings</td><td>Proposed by the improver; a person approves</td><td>Broad effects an evaluation set can miss, and the easiest place to overfit to the test</td></tr>
+<tr><td>A different model or a retrained one</td><td>Proposed after a shadow run beside the current one, then approved</td><td>Behavior changes everywhere at once, so it needs a live comparison</td></tr>
+<tr><td>Permissions, guardrails, budgets, the evaluation set and how it's graded</td><td>Never changed by the improver; people change them in code review</td><td>A system that can loosen its own limits or rewrite its own grading can't be trusted to report on itself</td></tr>
+</tbody></table></div>
+<div class="note principle"><h4>Five rules for every loop in this track</h4>
+<ul>
+<li><strong>Labels come from people.</strong> The improver never writes evaluation cases or labels; it only reads them.</li>
+<li><strong>The improver never sees the held-out set.</strong> Because held-out scores choose which versions survive, keep a third, untouched test set for the numbers you report.</li>
+<li><strong>Every change is versioned, traceable and reversible.</strong> Each run records the versions it used, and the previous version is always one step away.</li>
+<li><strong>Feedback is evidence, not instruction.</strong> Only known reviewers count, and unusual bursts go to review first. Feedback that changes a system is a poisoning target.</li>
+<li><strong>Autonomy is earned per kind of change.</strong> For example, after ten proposals of one kind in a row are approved without edits, and a rollback has been rehearsed, that kind may become automatic. Any automatic rollback sends it back to proposals.</li>
+</ul></div>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>Self-improvement?</th><th>What it looks like</th></tr></thead>
+<tbody>
+<tr><td><a href="#m1">1. NetOps MCP server</a></td><td>In the extension: yes</td><td>People's decisions at the approval pause, plus a weekly sample of auto-closed alerts, become labeled cases. Confirmed examples go in automatically; prompt changes are proposed</td></tr>
+<tr><td><a href="#m2">2. Board policy assistant</a></td><td>Light</td><td>Readers' flags become evaluation cases after you review them; you make the fixes</td></tr>
+<tr><td><a href="#m3">3. Advisory exposure analyst</a></td><td>Light</td><td>Runs that ran out of budget are analyzed, and fixes to tool descriptions are proposed</td></tr>
+<tr><td><a href="#m4">4. Fine-tuned syslog triage</a></td><td>Yes, mostly automatic</td><td>Active learning: uncertain lines come to you to label, and a retrained model is promoted by itself only if it passes every gate, then rolled back if live checks slip</td></tr>
+<tr><td><a href="#m5">5. Durable change agent</a></td><td>Test cases only</td><td>It changes network gear: rejected drafts become test cases, but nothing about how it plans changes updates itself</td></tr>
+<tr><td><a href="#m6">6. AI receptionist</a></td><td>Light</td><td>Every failed call becomes a scripted test call; the emergency rules never change through feedback</td></tr>
+<tr><td><a href="#m7">7. AI visibility tracker</a></td><td>No</td><td>A measurement job. Improving the extractor is your work, then you re-score the stored answers</td></tr>
+<tr><td><a href="#m8">8. Capstone: MSP copilot</a></td><td>Yes, fully tiered</td><td>All four tiers, learning kept inside each tenant, a version registry, and autonomy earned per kind of change</td></tr>
+<tr><td><a href="#m9">9. Capstone: records navigator</a></td><td>Yes, proposals only</td><td>The records officer's corrections feed proposals; every change is logged as part of the agency's records, and nothing may make it flag less</td></tr>
+</tbody></table></div>
 <h2>What each project page gives you</h2>
 <ol>
   <li><strong>At a glance</strong>: the audience, what it proves, a realistic time range and the stack.</li>
@@ -93,7 +124,7 @@
 <p>Use public data wherever you can: published board policies, vendor security advisories, the CISA Known Exploited Vulnerabilities catalog. Where you can't, generate fictional data and say so in the README. Never publish logs, configs, tickets or records from your workplace, even with names changed. A reviewer who spots a real hostname in your repo will stop reading.</p></div>
 
 <h2>How this track was researched</h2>
-<p>Written in December 2026 from current hiring guides and FDE interview reports, the 2026-07-28 revision of the MCP specification, the 2026 OWASP Top 10 for LLM applications, vendor documentation (LangGraph, Temporal, Cisco PSIRT openVuln, Palo Alto Networks advisories, CISA KEV), Washington's Public Records Act and state AI policy, and published voice-latency and AI-visibility studies. Specs and prices move quickly; check versions before you build.</p>
+<p>Written in December 2026 from current hiring guides and FDE interview reports, the 2026-07-28 revision of the MCP specification, the 2026 OWASP Top 10 for LLM applications, vendor documentation (LangGraph, Temporal, Cisco PSIRT openVuln, Palo Alto Networks advisories, CISA KEV), Washington's Public Records Act and state AI policy, and published voice-latency and AI-visibility studies, and practitioner writing on evaluation-driven improvement, active learning and data poisoning. Specs and prices move quickly; check versions before you build.</p>
 
 <div class="mod-foot"><span></span><a class="btn" href="#m0">Start Module 0</a></div>
 </div>

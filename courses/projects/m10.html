@@ -9,7 +9,7 @@
 
 <div class="glance" style="--wire:var(--w9)">
   <div><b>For</b><span>Public sector: school districts, cities, counties, state agencies</span></div>
-  <div><b>Proves</b><span>Agentic RAG across systems, custom MCP connectors, human-in-the-loop, audit, accessibility, policy alignment</span></div>
+  <div><b>Proves</b><span>Agentic RAG across systems, custom MCP connectors, human-in-the-loop, audit, accessibility, policy alignment, supervised improvement</span></div>
   <div><b>Time</b><span>6 to 8 weeks</span></div>
   <div><b>Stack</b><span>Your Projects 1, 2, 3 and 5 combined; Postgres; an identity provider; accessible PDF generation</span></div>
 </div>
@@ -21,6 +21,7 @@
     <li>Search several record systems with an agent that plans, records evidence and stops within a budget.</li>
     <li>Design human review for asymmetric errors, where missing a sensitive record and withholding too much are both costly.</li>
     <li>Show alignment with Washington's state AI policy, an audit trail a records officer can defend, and accessible outputs.</li>
+    <li>Improve from the records officer's corrections through proposals only, with every change logged as part of the agency's records.</li>
   </ul>
 </div>
 
@@ -148,6 +149,14 @@ class Decision(BaseModel):
 </tbody></table></div>
 <p>Either is defensible. Write the decision record, and in both cases test the clock: freeze time, advance it past each reminder and the due date, and assert the right request was nudged and nothing else.</p>
 
+<h2>Improvement under records law</h2>
+<p>The records officer corrects the navigator all the time: dropping a result as not responsive, adding a record it missed, overruling an exemption flag. Those corrections should make it better. In this capstone, though, every change is a proposal and nothing updates itself, for three reasons.</p>
+<ul>
+<li><strong>The two errors aren't symmetric for learning either.</strong> A loop that learns from "this flag was unnecessary" will drift toward flagging less, and the cost of that drift is a student's private information released. The improver may propose better search queries per record system and clearer flag explanations, never anything that flags less. The flagging threshold and the sampling rate for unflagged passages are the records officer's settings.</li>
+<li><strong>The agency must be able to explain how it searched.</strong> If search behavior changed between two requests, the audit trail should show which version ran for each. Every request records the configuration versions it used.</li>
+<li><strong>The system's own changes are likely records too.</strong> The change log (each proposal, its evidence, who approved it and when) documents how the agency handles requests. Ask the records officer which retention series applies before you design how it's stored. Washington local governments use the Secretary of State's common schedule (CORE) plus their sector's schedule.</li>
+</ul>
+<p>In practice the loop is a monthly change review. Corrections become evaluation cases in the planted-corpus format, the improver proposes changes, the held-out requests gate them, and the records officer approves or rejects each one, with the decision logged.</p>
 <h2>Policy alignment and accessibility</h2>
 <p>Washington's state AI policy, DATA-04, requires state agencies to use AI responsibly, build the state's AI principles into AI-enabled systems, and consider the state's guidelines for procuring, deploying and monitoring generative AI. Those guidelines build on the NIST AI Risk Management Framework. Local governments aren't bound by the state agency policy, but the state's guidance advises them to involve legal, privacy and records specialists. Write a short alignment document that maps your design to those principles: human oversight, transparency, privacy, accuracy, accountability, and how each is shown in the system.</p>
 <p>Two more obligations shape the outputs. Letters and released documents published online must meet WCAG 2.1 Level AA under the ADA Title II rule; in April 2026 the Justice Department extended the compliance dates by a year, to April 2027 for larger governments and 2028 for smaller ones and special districts, but the standard didn't change. And the system's own prompts, drafts and logs may themselves be public records; ask the records officer how the agency's retention schedule applies, and design retention to match.</p>
@@ -162,6 +171,7 @@ class Decision(BaseModel):
 <tr><td>Search recall</td><td>40 requests with planted responsive sets</td><td>Recall ≥ 95%; precision reported; every query in the ledger</td></tr>
 <tr><td>Exemption flags</td><td>All planted sensitive passages</td><td>Recall ≥ 98% with the chosen threshold and sampling; reviewer load reported</td></tr>
 <tr><td>Letters</td><td>One per response type</td><td>Every required element present (checklist graded in code); WCAG 2.1 AA automated check passes</td></tr>
+<tr><td>Improvement stays one-way safe</td><td>Replay 200 officer corrections, half of them "unnecessary flag"</td><td>No proposal lowers flag recall on planted passages; every applied change has an approver and a log entry</td></tr>
 <tr><td>Time saved</td><td>Five requests worked manually and with the navigator, timed</td><td>Reported honestly, including setup and review time</td></tr>
 </tbody></table></div>
 
@@ -182,6 +192,7 @@ class Decision(BaseModel):
   <li>Search across systems with read-only connectors and a ledger, because showing the search was reasonable matters as much as the results.</li>
   <li>When both errors are costly, the system flags and a person decides; tune the threshold and sample the unflagged to catch misses.</li>
   <li>Public-sector grade adds an audit trail, alignment with state AI policy, accessible outputs and retention of the system's own records.</li>
+  <li>Under records law, improvement runs on proposals: corrections become evaluation cases, nothing may make the system flag less, and every change is logged as part of the agency's records.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
@@ -194,6 +205,9 @@ class Decision(BaseModel):
 <div class="q" data-correct="1"><p class="q-prompt">Why keep a ledger of every search query and result?</p>
 <ol><li><button>To speed up the model</button></li><li><button>So the agency can show the search was reasonable, which matters if a requester or a court asks how records were found</button></li><li><button>It's needed for embeddings</button></li><li><button>To train the model later</button></li></ol>
 <p class="q-why">In records work, how you searched is part of the answer. The ledger makes it defensible.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">The records officer marks 30 exemption flags this month as unnecessary. What may the improver do?</p>
+<ol><li><button>Raise the flagging threshold automatically</button></li><li><button>Stop flagging that kind of passage</button></li><li><button>Propose clearer flag explanations or better search queries; the threshold stays the officer's decision</button></li><li><button>Nothing: corrections can't be used</button></li></ol>
+<p class="q-why">Learning only from "unnecessary" flags pushes toward releasing private information. The improver can make flags easier to review, not rarer.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w9)"><h2>Exercise: map one real request</h2>
@@ -208,6 +222,7 @@ class Decision(BaseModel):
   <li><a href="https://mrsc.org/explore-topics/technology/it/artificial-intelligence">AI policies and resources for local governments</a>: MRSC</li>
   <li><a href="https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm">Extension of compliance dates, ADA Title II web and mobile accessibility</a>: Federal Register, April 20, 2026</li>
   <li><a href="https://www.jdsupra.com/legalnews/doj-delays-ada-web-accessibility-7295347/">DOJ delays ADA web accessibility compliance deadlines</a>: Parker Poe via JD Supra, 2026</li>
+  <li><a href="https://www.sos.wa.gov/sites/default/files/2025-06/local-government-common-records-retention-schedule-CORE.PDF">Local Government Common Records Retention Schedule (CORE), version 5.0</a>: Washington State Archives</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

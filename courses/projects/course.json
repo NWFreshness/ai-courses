@@ -16,7 +16,8 @@
   "Fine-tune",
   "Security",
   "Deployed",
-  "Orchestration"
+  "Orchestration",
+  "Self-improvement"
  ],
  "matrix_rows": [
   [
@@ -28,7 +29,8 @@
     3,
     7,
     8,
-    9
+    9,
+    10
    ]
   ],
   [
@@ -60,7 +62,8 @@
    [
     3,
     6,
-    8
+    8,
+    10
    ]
   ],
   [
@@ -107,7 +110,8 @@
     4,
     7,
     8,
-    9
+    9,
+    10
    ]
   ],
   [
@@ -122,7 +126,8 @@
     4,
     7,
     8,
-    9
+    9,
+    10
    ]
   ]
  ],
@@ -130,5 +135,5 @@
  "time": "five projects, two client demos, two capstones",
  "blurb": "Seven demo projects and two capstones, each with a brief, an evaluation plan, a three-minute demo script and an agent kit. Built to show employers and clients evidence, not tutorials.",
  "motif": "<svg viewBox=\"0 0 120 64\"><g fill=\"#B4363F\"><circle cx=\"20\" cy=\"10\" r=\"4\"/><circle cx=\"44\" cy=\"10\" r=\"4\"/><circle cx=\"92\" cy=\"10\" r=\"4\"/><circle cx=\"32\" cy=\"24\" r=\"4\"/><circle cx=\"68\" cy=\"24\" r=\"4\"/><circle cx=\"20\" cy=\"38\" r=\"4\"/><circle cx=\"56\" cy=\"38\" r=\"4\"/><circle cx=\"104\" cy=\"38\" r=\"4\"/><circle cx=\"20\" cy=\"54\" r=\"4\"/><circle cx=\"32\" cy=\"54\" r=\"4\"/><circle cx=\"44\" cy=\"54\" r=\"4\"/><circle cx=\"56\" cy=\"54\" r=\"4\"/><circle cx=\"68\" cy=\"54\" r=\"4\"/><circle cx=\"92\" cy=\"54\" r=\"4\"/><circle cx=\"104\" cy=\"54\" r=\"4\"/></g><g fill=\"none\" stroke=\"#9AA3AD\" stroke-width=\"1.5\"><circle cx=\"32\" cy=\"10\" r=\"3.5\"/><circle cx=\"56\" cy=\"10\" r=\"3.5\"/><circle cx=\"44\" cy=\"24\" r=\"3.5\"/><circle cx=\"92\" cy=\"24\" r=\"3.5\"/><circle cx=\"80\" cy=\"38\" r=\"3.5\"/><circle cx=\"80\" cy=\"54\" r=\"3.5\"/></g></svg>",
- "hero_title": "Nine projects, ten skills"
+ "hero_title": "Nine projects, eleven skills"
 }

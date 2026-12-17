@@ -9,8 +9,8 @@
 
 <div class="glance" style="--wire:var(--w4)">
   <div><b>For</b><span>Employers</span></div>
-  <div><b>Proves</b><span>Data labeling, LoRA fine-tuning, leakage-safe evaluation, cost and latency trade-offs</span></div>
-  <div><b>Time</b><span>2 to 3 weeks</span></div>
+  <div><b>Proves</b><span>Data labeling, LoRA fine-tuning, leakage-safe evaluation, cost and latency trade-offs, active learning with automatic promotion and rollback</span></div>
+  <div><b>Time</b><span>2 to 3 weeks, plus about 1 for the learning loop</span></div>
   <div><b>Stack</b><span>A small open-weights model, LoRA (Unsloth, PEFT or MLX), vLLM or llama.cpp, Graylog</span></div>
 </div>
 
@@ -21,6 +21,7 @@
     <li>Split data so the test set measures generalization, not memorized templates.</li>
     <li>Fine-tune a small model with LoRA and serve it.</li>
     <li>Compare four approaches on accuracy, recall on the rare important class, latency and cost, and design a cascade.</li>
+    <li>Close an active-learning loop that retrains weekly and promotes a new model by itself only when it passes every gate, with automatic rollback.</li>
   </ul>
 </div>
 
@@ -31,6 +32,7 @@
     <li>Labels for 12,000 lines: category (link, routing, auth, hardware, environment, security policy, config change, noise) and action (ignore, watch, page), produced by a large model and checked by you on a 400-line stratified sample.</li>
     <li>A LoRA fine-tune of a small model on the training split, a served endpoint, and a sidecar that labels lines from a Graylog stream.</li>
     <li>A comparison of rules, small prompted, large prompted and fine-tuned small on the same held-out test set, then a cascade.</li>
+    <li>A learning loop: a review queue of uncertain and randomly sampled lines, weekly retraining, gates on frozen test sets, a 24-hour shadow run, automatic promotion and a daily rollback check.</li>
   </ol>
   <p class="cost">Cost: $5 to $15 for labeling; training a small model with LoRA fits on one consumer GPU, an Apple Silicon Mac, or an hour or two of rented GPU time.</p>
 </div>
@@ -115,6 +117,59 @@ assert not {r["template"] for r in train} &amp; unseen</code></pre></figure>
 </tbody></table></div>
 <p>A reasonable bar: the fine-tuned model within a few points of the large prompted model on macro F1 for seen templates, page recall of at least 95% for the cascade, and cost per million lines at least ten times lower than the large model alone. If your results miss that, publish them anyway with an explanation; an honest negative result with a clear analysis is still strong evidence.</p>
 
+<h2>Close the loop: active learning and automatic promotion</h2>
+<p>The drift check in the stretch goals tells you when the model gets worse. This loop makes it better, and it's the one place in this track where the system may promote its own changes. That's because every condition for safe automation holds: the labels come from you, the metric is measured directly, rollback means swapping one adapter file, and the cascade still escalates whatever the model is unsure about.</p>
+<figure class="diagram">
+<svg viewBox="0 0 590 236" role="img" aria-label="Active learning loop. Live syslog lines are labeled by the champion model. Uncertain lines and a 1% random sample go to a review queue, where you label about 100 a week. A challenger model is retrained weekly, checked against gates on frozen tests and page recall, run in shadow for 24 hours beside the champion, and promoted only if everything passes.">
+  <defs><marker id="pa4l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:12px">
+  <rect x="10" y="20" width="110" height="44" rx="6" class="box"/><text x="65" y="40" text-anchor="middle">Live syslog</text><text x="65" y="55" text-anchor="middle" style="font-size:11px">from Graylog</text>
+  <rect x="150" y="20" width="120" height="44" rx="6" class="box"/><text x="210" y="40" text-anchor="middle">Champion model</text><text x="210" y="55" text-anchor="middle" style="font-size:11px">labels every line</text>
+  <rect x="300" y="20" width="130" height="44" rx="6" class="box"/><text x="365" y="40" text-anchor="middle">Review queue</text><text x="365" y="55" text-anchor="middle" style="font-size:11px">uncertain + 1% random</text>
+  <rect x="460" y="20" width="120" height="44" rx="6" class="box" style="stroke:var(--w-warn);stroke-width:2"/><text x="520" y="40" text-anchor="middle">You label</text><text x="520" y="55" text-anchor="middle" style="font-size:11px">about 100 a week</text>
+  <rect x="460" y="150" width="120" height="44" rx="6" class="box"/><text x="520" y="170" text-anchor="middle">Retrain</text><text x="520" y="185" text-anchor="middle" style="font-size:11px">challenger, weekly</text>
+  <rect x="300" y="150" width="130" height="44" rx="6" fill="color-mix(in srgb,var(--emp) 14%,var(--paper))" stroke="var(--emp)" stroke-width="2"/><text x="365" y="170" text-anchor="middle" style="font-weight:700">Gates</text><text x="365" y="185" text-anchor="middle" style="font-size:11px">frozen tests, page recall</text>
+  <rect x="150" y="150" width="120" height="44" rx="6" class="box"/><text x="210" y="170" text-anchor="middle">Shadow run</text><text x="210" y="185" text-anchor="middle" style="font-size:11px">24 h beside champion</text>
+  <path d="M120 42 H150" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M270 42 H300" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M430 42 H460" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M520 64 V150" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M460 172 H430" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M300 172 H270" class="ln" marker-end="url(#pa4l)"/>
+  <path d="M210 150 V64" class="ln" marker-end="url(#pa4l)"/>
+  <text x="218" y="112" style="font-size:11px" class="muted">promote</text>
+  <text x="365" y="214" text-anchor="middle" style="font-size:11px" class="muted">fail: logged, champion stays</text>
+  </g>
+</svg>
+<figcaption>The loop runs itself, but you supply every label, and the gates, frozen test sets and page-recall floor are yours to change, not the loop's. The last three adapters are kept, and a daily check rolls back automatically.</figcaption>
+</figure>
+<p>The 1% random sample matters as much as the uncertain lines. Uncertainty sampling only ever shows you lines near the model's decision boundary, so a line the model is confidently wrong about, such as a failing power supply labeled "ignore" with 99% confidence, would never reach you. The random sample catches those, and it gives you an unbiased estimate of live accuracy, which the daily check needs.</p>
+<div class="tbl"><table>
+<thead><tr><th>Gate</th><th>Data</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Unseen templates</td><td>The frozen template-family test set from your original split, never trained on</td><td>Macro F1 no more than 1 point below the champion's</td></tr>
+<tr><td>Page recall</td><td>Every "page" line in the frozen tests and in last week's labels</td><td>At least the champion's, and never below 95%</td></tr>
+<tr><td>Recent week</td><td>Last week's labeled lines, kept out of this retrain</td><td>Macro F1 at least the champion's</td></tr>
+<tr><td>Shadow</td><td>24 hours of live lines through both models; only the champion's labels are used</td><td>Escalation rate within 20% of the champion's; any line where the challenger says "ignore" and the champion says "page" blocks promotion</td></tr>
+</tbody></table></div>
+<figure class="code"><figcaption>promote.py: the weekly retrain and the daily check</figcaption><pre><code class="hl-py">def weekly():
+    held = labels.latest_week()                          # kept out of this training run
+    challenger = train(labels.confirmed(exclude=held))
+    c, n = evaluate(champion(), FROZEN, held), evaluate(challenger, FROZEN, held)
+    ok = (n.unseen_f1 &gt;= c.unseen_f1 - 0.01
+          and n.page_recall &gt;= max(c.page_recall, 0.95)
+          and n.recent_f1 &gt;= c.recent_f1)
+    registry.record(challenger, champion=c, challenger=n, passed=ok)   # every attempt, promoted or not
+    if ok and shadow(challenger, hours=24).clean:
+        adapters.promote(challenger, keep_last=3)
+
+def daily():
+    s = labels.random_sample(days=7)                     # your share of the 1% random lines
+    if s.n &gt;= 50 and s.accuracy &lt; champion().expected_accuracy - 0.03:
+        adapters.rollback()
+        notify("log-triage rolled back: live accuracy fell")</code></pre></figure>
+<p>The frozen test sets go stale as new message types appear in live traffic. Refresh them deliberately: once a quarter, you, not the loop, move a few new template families into the unseen test set and record the change. The label definitions, the gate rules and the 95% floor change the same way, in a commit you write.</p>
+<p>Make the loop part of the demo with two drills. First, inject 200 deliberately mislabeled lines into the review queue, a small poisoning attack, and show the gate rejecting the challenger trained on them. Then promote a bad adapter by hand and show the daily check rolling it back.</p>
 <h2>The three-minute demo</h2>
 <ol class="demo-script" style="--wire:var(--w4)">
   <li data-t="0:00">"Our Graylog takes in millions of lines a day. The few that matter are buried, and reading them all with a frontier model would cost more than the problem."</li>
@@ -131,6 +186,7 @@ assert not {r["template"] for r in train} &amp; unseen</code></pre></figure>
   <li>Split by template family so the test measures generalization; report seen and unseen results separately.</li>
   <li>Report macro F1 and recall on the rare important class, never accuracy alone.</li>
   <li>A cascade often wins: the small model does the volume and escalates what it's unsure about, with the threshold set as a business decision.</li>
+  <li>Automatic promotion is safe only when people supply the labels, frozen tests and a page-recall floor gate every challenger, a shadow run comes first, and rollback is automatic; sample at random as well as by uncertainty.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
@@ -143,6 +199,9 @@ assert not {r["template"] for r in train} &amp; unseen</code></pre></figure>
 <div class="q" data-correct="0"><p class="q-prompt">What does raising the cascade's confidence threshold do?</p>
 <ol><li><button>Escalates more lines to the large model: higher cost, usually fewer misses</button></li><li><button>Escalates fewer lines and lowers cost with no trade-off</button></li><li><button>Retrains the small model</button></li><li><button>Has no effect on cost</button></li></ol>
 <p class="q-why">More lines fall below a higher threshold and go to the large model. The threshold trades cost against risk.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Why label a 1% random sample of live lines as well as the lines the model is unsure about?</p>
+<ol><li><button>Random lines are cheaper to label</button></li><li><button>Uncertainty sampling never surfaces lines the model is confidently wrong about, and the random sample gives an unbiased estimate of live accuracy</button></li><li><button>LoRA needs random data to converge</button></li><li><button>To make the training set bigger</button></li></ol>
+<p class="q-why">Uncertain lines teach the boundary; random lines catch confident mistakes and keep the daily check honest.</p></div>
 <p class="quiz-score"></p></section>
 
 <section class="exercise" style="--wire:var(--w4)"><h2>Exercise: write the labeling guide</h2>
@@ -154,6 +213,9 @@ assert not {r["template"] for r in train} &amp; unseen</code></pre></figure>
   <li><a href="https://docs.unsloth.ai/">Unsloth documentation</a>: LoRA fine-tuning on a single GPU</li>
   <li><a href="https://huggingface.co/docs/peft/index">PEFT documentation</a>: LoRA and other parameter-efficient methods, Hugging Face</li>
   <li><a href="https://docs.vllm.ai/">vLLM documentation</a>: serving fine-tuned models</li>
+  <li><a href="https://research.cs.wisc.edu/techreports/2009/TR1648.pdf">Active learning literature survey</a>: Burr Settles, University of Wisconsin–Madison, for uncertainty sampling</li>
+  <li><a href="https://martinfowler.com/bliki/CanaryRelease.html">Canary release</a>: Danilo Sato on martinfowler.com</li>
+  <li><a href="https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/">LLM04:2025 Data and Model Poisoning</a>: OWASP Top 10 for LLM Applications</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

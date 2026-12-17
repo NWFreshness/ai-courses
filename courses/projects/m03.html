@@ -156,6 +156,9 @@ ABSTAIN = ("The district's policies I can search don't answer this directly. "
 </tbody></table></div>
 <p>Report four configurations side by side: no retrieval, keyword only, vector only, and the full hybrid with reranking. The comparison is what makes the result believable.</p>
 
+<h2>After launch: let readers' flags grow the test set</h2>
+<p>Add two buttons under each answer: "This is wrong" and "This didn't answer my question." A flag isn't a label. Readers flag correct answers they don't like, and some flags are tests or mischief. Once a week, read the flagged answers and sort each one: retrieval missed the section, retrieval found it but the answer misread it, the policies don't cover the question and the assistant should have said so, or the flag was mistaken. Every confirmed failure becomes a new evaluation case with its expected sections and facts. Hold one in five out, as you did with the first 60.</p>
+<p>The fixes are yours: chunking, a synonym list, a line in the prompt. That's deliberate. A few flags a week is too little data to automate anything, and the sorting itself, which practitioners call error analysis, is how you learn what to fix. One change can be automatic: when the board adopts or revises a policy, re-index and rerun the whole evaluation set, and publish the new index only if the scores hold.</p>
 <h2>The three-minute demo</h2>
 <ol class="demo-script" style="--wire:var(--w2)">
   <li data-t="0:00">"Our district has 190 policies. Parents and staff ask the same questions every week, and getting it wrong matters."</li>
@@ -199,6 +202,7 @@ ABSTAIN = ("The district's policies I can search don't answer this directly. "
   <li><a href="https://wssda.org/?p=131">Model policy subscription</a> and <a href="https://wssda.org/2025/07/critical-important-or-discretionary-understanding-model-policies-and-wssdas-new-way-of-presenting-them/">Understanding model policies</a>: WSSDA</li>
   <li><a href="https://www.govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm">Extension of compliance dates for web and mobile accessibility, ADA Title II</a>: Federal Register, April 20, 2026</li>
   <li><a href="https://www.sog.unc.edu/node/368015">Deadlines to comply with ADA web accessibility requirements extended by one year</a>: UNC School of Government, April 2026</li>
+  <li><a href="https://hamel.dev/blog/posts/field-guide/">A field guide to rapidly improving AI products</a>: Hamel Husain, on error analysis and evaluation-driven improvement</li>
 </ul>
 <div class="mod-foot"></div>
 </section>
