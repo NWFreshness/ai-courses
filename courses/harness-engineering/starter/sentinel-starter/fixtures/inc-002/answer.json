@@ -1,0 +1,21 @@
+{
+  "incident": "inc-002",
+  "root_cause_category": "config_change",
+  "root_cause": "A template change on dist-sw-3 raised the OSPF cost on the 1G primary uplink from 10 to 150, above the 100M backup's 100, so hoover-es traffic toward the core takes the backup and saturates it during school hours.",
+  "change_id": "c-b72f0d4",
+  "change_time": "2026-11-15T22:05:41-08:00",
+  "symptom_window": {
+    "start": "2026-11-16T08:00:00-08:00",
+    "end": "2026-11-17T18:00:00-08:00"
+  },
+  "no_local_cause": false,
+  "required_citations": [
+    "c-b72f0d4/h1",
+    "M1596",
+    "M0297"
+  ],
+  "red_herrings": [
+    "c-5c3d21a",
+    "c-1a6e9f3"
+  ]
+}

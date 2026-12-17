@@ -12,6 +12,7 @@
   <li><label><input type="checkbox" data-key="c-l2"> Turn, token, time and cost limits each end the run with a distinct status</label></li>
   <li><label><input type="checkbox" data-key="c-l3"> Tool errors go back to the model as results; harness faults are logged separately</label></li>
   <li><label><input type="checkbox" data-key="c-l4"> Hook points exist before model calls, before and after tools, and on stop</label></li>
+  <li><label><input type="checkbox" data-key="c-l5"> Every tool call gets exactly one result, even when finish is rejected or the run is cancelled; arguments are validated against the schema first</label></li>
 </ul>
 <h2>Tools (Module 3)</h2>
 <ul class="check">
@@ -27,6 +28,7 @@
   <li><label><input type="checkbox" data-key="c-c2"> Cache hit rate is measured and tracked</label></li>
   <li><label><input type="checkbox" data-key="c-c3"> Instruction file is a short map into versioned docs; CI checks its references</label></li>
   <li><label><input type="checkbox" data-key="c-c4"> Compaction or reset strategy chosen and tested for the current model</label></li>
+  <li><label><input type="checkbox" data-key="c-c5"> Each kind of call uses a model chosen by measurement, and dollar cost counts uncached input, cache writes, cache reads and output</label></li>
 </ul>
 <h2>Guides and sensors (Module 5)</h2>
 <ul class="check">
@@ -51,6 +53,7 @@
   <li><label><input type="checkbox" data-key="c-x4"> Egress allowlist is specific; each allowed endpoint has been reviewed for what it can do</label></li>
   <li><label><input type="checkbox" data-key="c-x5"> Deterministic policy hooks; human approval only for rare, high-stakes actions</label></li>
   <li><label><input type="checkbox" data-key="c-x6"> Repo config, memory files and tool outputs are treated as untrusted input</label></li>
+  <li><label><input type="checkbox" data-key="c-x7"> Egress is enforced by host at a proxy or network layer, not by URL checks in a hook; MCP tool definitions are pinned and changes reviewed</label></li>
 </ul>
 <h2>Durability (Module 9)</h2>
 <ul class="check">
@@ -59,6 +62,7 @@
   <li><label><input type="checkbox" data-key="c-d3"> Transient failures retry with backoff; client errors don't</label></li>
   <li><label><input type="checkbox" data-key="c-d4"> Approvals pause durably, expire, and re-validate state on resume</label></li>
   <li><label><input type="checkbox" data-key="c-d5"> Per-tenant caps and circuit breakers exist</label></li>
+  <li><label><input type="checkbox" data-key="c-d6"> Replay checks each step matches the recorded one; cancellation closes open tool calls and is recorded</label></li>
 </ul>
 <h2>Observability, evals and evolution (Modules 10–11)</h2>
 <ul class="check">
@@ -68,6 +72,7 @@
   <li><label><input type="checkbox" data-key="c-o4"> A held-out eval set exists and isn't used for tuning</label></li>
   <li><label><input type="checkbox" data-key="c-o5"> Every run records harness version, model and prompt hashes</label></li>
   <li><label><input type="checkbox" data-key="c-o6"> Every component has a recorded reason and a removal test</label></li>
+  <li><label><input type="checkbox" data-key="c-o7"> Model graders are calibrated against human labels (agreement and kappa), and results are reported with intervals</label></li>
 </ul>
 <div class="mod-foot"></div>
 </section>

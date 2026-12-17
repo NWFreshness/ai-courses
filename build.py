@@ -5,7 +5,8 @@
 Each course folder holds a course.json and its module fragments (m00.html, m01.html, ...).
 The shared page shell lives in engine/. Output: site/index.html and site/<slug>/index.html.
 """
-import json, pathlib, re, html as htmlmod
+import json, os, pathlib, re, zipfile, html as htmlmod
+SKIP_IN_ZIP = {"__pycache__", ".pytest_cache", ".venv", ".ruff_cache", ".mypy_cache", "uv.lock"}
 
 ROOT = pathlib.Path(__file__).parent
 ENGINE = ROOT / "engine"
@@ -481,6 +482,19 @@ def build_course(folder):
     out = SITE / cfg["slug"] / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page)
+    # courses/<slug>/starter/<name>/ becomes a download at site/<slug>/<name>.zip
+    for kit in sorted((folder / "starter").glob("*/")) if (folder / "starter").is_dir() else []:
+        zpath = out.parent / f"{kit.name}.zip"
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(kit.rglob("*")):
+                rel = f.relative_to(kit.parent)
+                if f.is_dir() or any(p in SKIP_IN_ZIP for p in rel.parts):
+                    continue
+                info = zipfile.ZipInfo(str(rel), date_time=(2026, 1, 1, 0, 0, 0))
+                info.external_attr = (0o755 if os.access(f, os.X_OK) else 0o644) << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, f.read_bytes())
+        print(f"     download: {zpath.relative_to(ROOT)}")
     core = len([s for s in secs if re.match(r"m\d+$", s[0])])
     print(f"  {out.relative_to(ROOT)}  {len(page):,} bytes, {core} modules")
     print(f"     {len(cards)} recall cards, {len(bank)} quiz questions, {page.count('class=\"mixed-review\"')} mixed reviews")

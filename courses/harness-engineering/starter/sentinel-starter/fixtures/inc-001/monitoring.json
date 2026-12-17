@@ -1,0 +1,8500 @@
+{
+ "samples": [
+  {
+   "id": "M0001",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0002",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0003",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0004",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0005",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0006",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0007",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0008",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0009",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0010",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0011",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0012",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0013",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0014",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0015",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0016",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0017",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0018",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0019",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0020",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0021",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0022",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0023",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0024",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0025",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0026",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0027",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0028",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0029",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0030",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0031",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0032",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0033",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0034",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0035",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0036",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0037",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0038",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0039",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0040",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0041",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0042",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0043",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0044",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0045",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0046",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0047",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0048",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0049",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0050",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0051",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0052",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0053",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0054",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0055",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0056",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0057",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0058",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0059",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0060",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0061",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-07",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0062",
+   "t": "2026-11-03T08:40:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0063",
+   "t": "2026-11-03T08:45:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0064",
+   "t": "2026-11-03T08:50:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0065",
+   "t": "2026-11-03T08:55:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0066",
+   "t": "2026-11-03T09:00:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0067",
+   "t": "2026-11-03T09:05:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0068",
+   "t": "2026-11-03T09:10:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0069",
+   "t": "2026-11-03T09:15:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0070",
+   "t": "2026-11-03T09:20:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "down"
+  },
+  {
+   "id": "M0071",
+   "t": "2026-11-03T09:25:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "down"
+  },
+  {
+   "id": "M0072",
+   "t": "2026-11-03T09:30:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0073",
+   "t": "2026-11-03T09:35:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0074",
+   "t": "2026-11-03T09:40:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0075",
+   "t": "2026-11-03T09:45:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0076",
+   "t": "2026-11-03T09:50:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0077",
+   "t": "2026-11-03T09:55:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0078",
+   "t": "2026-11-03T10:00:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0079",
+   "t": "2026-11-03T10:05:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0080",
+   "t": "2026-11-03T10:10:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0081",
+   "t": "2026-11-03T10:15:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0082",
+   "t": "2026-11-03T10:20:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "down"
+  },
+  {
+   "id": "M0083",
+   "t": "2026-11-03T10:25:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0084",
+   "t": "2026-11-03T10:30:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0085",
+   "t": "2026-11-03T10:35:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0086",
+   "t": "2026-11-03T10:40:00-08:00",
+   "device": "acc-sw-07",
+   "interface": "Gi1/0/14",
+   "metric": "oper_status",
+   "value": "down"
+  },
+  {
+   "id": "M0087",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0088",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0089",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0090",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0091",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0092",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0093",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0094",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0095",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0096",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0097",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0098",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0099",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0100",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0101",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0102",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0103",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0104",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0105",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0106",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0107",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0108",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0109",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0110",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0111",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0112",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0113",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0114",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0115",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0116",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0117",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0118",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0119",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0120",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0121",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0122",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0123",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0124",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0125",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0126",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0127",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0128",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0129",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0130",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0131",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0132",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0133",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0134",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0135",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0136",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0137",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0138",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0139",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0140",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0141",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0142",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0143",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0144",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0145",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0146",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0147",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-21",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0148",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0149",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0150",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0151",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0152",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0153",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0154",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0155",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0156",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0157",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0158",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0159",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0160",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0161",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0162",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0163",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0164",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0165",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0166",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0167",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0168",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0169",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0170",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0171",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0172",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0173",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0174",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0175",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0176",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0177",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0178",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0179",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0180",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0181",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0182",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0183",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0184",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0185",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0186",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0187",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0188",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0189",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0190",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0191",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0192",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0193",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0194",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0195",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0196",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0197",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0198",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0199",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0200",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0201",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0202",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0203",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0204",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0205",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0206",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0207",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0208",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-22",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0209",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0210",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0211",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0212",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0213",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0214",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0215",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0216",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0217",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0218",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0219",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0220",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0221",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0222",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0223",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0224",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0225",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0226",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0227",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0228",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0229",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0230",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0231",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0232",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0233",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0234",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0235",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0236",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0237",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0238",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0239",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0240",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0241",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0242",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0243",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0244",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0245",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0246",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0247",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0248",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0249",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0250",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0251",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0252",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0253",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0254",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0255",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0256",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0257",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0258",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0259",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0260",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0261",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0262",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0263",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0264",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0265",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0266",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0267",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0268",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0269",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-23",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0270",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0271",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0272",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0273",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0274",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0275",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0276",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0277",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0278",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0279",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0280",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0281",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0282",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0283",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0284",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0285",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0286",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0287",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0288",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0289",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0290",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0291",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0292",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0293",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0294",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0295",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0296",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0297",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0298",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0299",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0300",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0301",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0302",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0303",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0304",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0305",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0306",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0307",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0308",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0309",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0310",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0311",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0312",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0313",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0314",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0315",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0316",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0317",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0318",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0319",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0320",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0321",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0322",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0323",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0324",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0325",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0326",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0327",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0328",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0329",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0330",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-24",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0331",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0332",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0333",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0334",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0335",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0336",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0337",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0338",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0339",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0340",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0341",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0342",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0343",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0344",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0345",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0346",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0347",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0348",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0349",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0350",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0351",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0352",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0353",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0354",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0355",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0356",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0357",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0358",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0359",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0360",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0361",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0362",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0363",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0364",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0365",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0366",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0367",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0368",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0369",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0370",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0371",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0372",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0373",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0374",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0375",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0376",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0377",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0378",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0379",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0380",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0381",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0382",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0383",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0384",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0385",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0386",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0387",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0388",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0389",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0390",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0391",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-25",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0392",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0393",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0394",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0395",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0396",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0397",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0398",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0399",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0400",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0401",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0402",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0403",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0404",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0405",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0406",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0407",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0408",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0409",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0410",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0411",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0412",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0413",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0414",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0415",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0416",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0417",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0418",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0419",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0420",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0421",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0422",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0423",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0424",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0425",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0426",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0427",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0428",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0429",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0430",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0431",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0432",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0433",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0434",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0435",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0436",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0437",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0438",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0439",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0440",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0441",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0442",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0443",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0444",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0445",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0446",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0447",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0448",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0449",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0450",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0451",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0452",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-26",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0453",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0454",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0455",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0456",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0457",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0458",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0459",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0460",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0461",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0462",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0463",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0464",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0465",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0466",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0467",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0468",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0469",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0470",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0471",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0472",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0473",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0474",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0475",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0476",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0477",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0478",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0479",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0480",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0481",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0482",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0483",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0484",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0485",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0486",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0487",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0488",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0489",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0490",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0491",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0492",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0493",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0494",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0495",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0496",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0497",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0498",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0499",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0500",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0501",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0502",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0503",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0504",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0505",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0506",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0507",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0508",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0509",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0510",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0511",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0512",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0513",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-27",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0514",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0515",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0516",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0517",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0518",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0519",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0520",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0521",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0522",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0523",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0524",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0525",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0526",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0527",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0528",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0529",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0530",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0531",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0532",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0533",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0534",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0535",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0536",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0537",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0538",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0539",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0540",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0541",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0542",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0543",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0544",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0545",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0546",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0547",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0548",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0549",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0550",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0551",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0552",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0553",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0554",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0555",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0556",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0557",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0558",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0559",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0560",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0561",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0562",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0563",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0564",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0565",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0566",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0567",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0568",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0569",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0570",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0571",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0572",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0573",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0574",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-28",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0575",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0576",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0577",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0578",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0579",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0580",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0581",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0582",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0583",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0584",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0585",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0586",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0587",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0588",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0589",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0590",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0591",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0592",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0593",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0594",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0595",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0596",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0597",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0598",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0599",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0600",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0601",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0602",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0603",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0604",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0605",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0606",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0607",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0608",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0609",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0610",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0611",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0612",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0613",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0614",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0615",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0616",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0617",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0618",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0619",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0620",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0621",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0622",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0623",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0624",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0625",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0626",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0627",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0628",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0629",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0630",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0631",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0632",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0633",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0634",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0635",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-29",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0636",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0637",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0638",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0639",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0640",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0641",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0642",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0643",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0644",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0645",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0646",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0647",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0648",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0649",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0650",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0651",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0652",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0653",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0654",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0655",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0656",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0657",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0658",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0659",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0660",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0661",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0662",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0663",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0664",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0665",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0666",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0667",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0668",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0669",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0670",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0671",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0672",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0673",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0674",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0675",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0676",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0677",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0678",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0679",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0680",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0681",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0682",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0683",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0684",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0685",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0686",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0687",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0688",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0689",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0690",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0691",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0692",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0693",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0694",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0695",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0696",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-30",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0697",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0698",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0699",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0700",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0701",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0702",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0703",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0704",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0705",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0706",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0707",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0708",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0709",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0710",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0711",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0712",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0713",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0714",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0715",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0716",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0717",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0718",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0719",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0720",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0721",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0722",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0723",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0724",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0725",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0726",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0727",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0728",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0729",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0730",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0731",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0732",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0733",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0734",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0735",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0736",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0737",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0738",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0739",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0740",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0741",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0742",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0743",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0744",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0745",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0746",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0747",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0748",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0749",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0750",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0751",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0752",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0753",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0754",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0755",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0756",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0757",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-31",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0758",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0759",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0760",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0761",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0762",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0763",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0764",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0765",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0766",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0767",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0768",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0769",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0770",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0771",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0772",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0773",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0774",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0775",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0776",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0777",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0778",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0779",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0780",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0781",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0782",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0783",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0784",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0785",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0786",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0787",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0788",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0789",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0790",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0791",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0792",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0793",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0794",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0795",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0796",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0797",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0798",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0799",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0800",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0801",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0802",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0803",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0804",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0805",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0806",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0807",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0808",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0809",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0810",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0811",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0812",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0813",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0814",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0815",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0816",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0817",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0818",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-32",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0819",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0820",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0821",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0822",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0823",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0824",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0825",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0826",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0827",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0828",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0829",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0830",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0831",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0832",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0833",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0834",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0835",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0836",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0837",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0838",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0839",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0840",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0841",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0842",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0843",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0844",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0845",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0846",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0847",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0848",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0849",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0850",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0851",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0852",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0853",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0854",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0855",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0856",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0857",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0858",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0859",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0860",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0861",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0862",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0863",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0864",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0865",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0866",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0867",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0868",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0869",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0870",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0871",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0872",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0873",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0874",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0875",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0876",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0877",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0878",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0879",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-33",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0880",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0881",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0882",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0883",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0884",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0885",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0886",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0887",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0888",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0889",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0890",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0891",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0892",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0893",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0894",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0895",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0896",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0897",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0898",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0899",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0900",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0901",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0902",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0903",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0904",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0905",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0906",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0907",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0908",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0909",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0910",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0911",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0912",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0913",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0914",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0915",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0916",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0917",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0918",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0919",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0920",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0921",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0922",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0923",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M0924",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0925",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0926",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0927",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0928",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0929",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0930",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0931",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0932",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0933",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0934",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0935",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0936",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0937",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0938",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0939",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0940",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "acc-sw-34",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M0941",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0942",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0943",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0944",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0945",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0946",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0947",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0948",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0949",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0950",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0951",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0952",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0953",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0954",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0955",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0956",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0957",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0958",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0959",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0960",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0961",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0962",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0963",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0964",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0965",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0966",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0967",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0968",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0969",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0970",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0971",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0972",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0973",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0974",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0975",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0976",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0977",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0978",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0979",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0980",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0981",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0982",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0983",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0984",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "err-disabled"
+  },
+  {
+   "id": "M0985",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0986",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0987",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0988",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0989",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0990",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0991",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0992",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0993",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0994",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0995",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0996",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0997",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0998",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M0999",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M1000",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M1001",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "core-sw-1",
+   "interface": "Te1/1/1",
+   "metric": "oper_status",
+   "value": "up"
+  },
+  {
+   "id": "M1002",
+   "t": "2026-11-03T09:30:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1003",
+   "t": "2026-11-03T09:31:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1004",
+   "t": "2026-11-03T09:32:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1005",
+   "t": "2026-11-03T09:33:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1006",
+   "t": "2026-11-03T09:34:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1007",
+   "t": "2026-11-03T09:35:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1008",
+   "t": "2026-11-03T09:36:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1009",
+   "t": "2026-11-03T09:37:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1010",
+   "t": "2026-11-03T09:38:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1011",
+   "t": "2026-11-03T09:39:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1012",
+   "t": "2026-11-03T09:40:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1013",
+   "t": "2026-11-03T09:41:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1014",
+   "t": "2026-11-03T09:42:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1015",
+   "t": "2026-11-03T09:43:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1016",
+   "t": "2026-11-03T09:44:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1017",
+   "t": "2026-11-03T09:45:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1018",
+   "t": "2026-11-03T09:46:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1019",
+   "t": "2026-11-03T09:47:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1020",
+   "t": "2026-11-03T09:48:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1021",
+   "t": "2026-11-03T09:49:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1022",
+   "t": "2026-11-03T09:50:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1023",
+   "t": "2026-11-03T09:51:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1024",
+   "t": "2026-11-03T09:52:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1025",
+   "t": "2026-11-03T09:53:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1026",
+   "t": "2026-11-03T09:54:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1027",
+   "t": "2026-11-03T09:55:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1028",
+   "t": "2026-11-03T09:56:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1029",
+   "t": "2026-11-03T09:57:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1030",
+   "t": "2026-11-03T09:58:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1031",
+   "t": "2026-11-03T09:59:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1032",
+   "t": "2026-11-03T10:00:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1033",
+   "t": "2026-11-03T10:01:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1034",
+   "t": "2026-11-03T10:02:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1035",
+   "t": "2026-11-03T10:03:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1036",
+   "t": "2026-11-03T10:04:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1037",
+   "t": "2026-11-03T10:05:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1038",
+   "t": "2026-11-03T10:06:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1039",
+   "t": "2026-11-03T10:07:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1040",
+   "t": "2026-11-03T10:08:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1041",
+   "t": "2026-11-03T10:09:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1042",
+   "t": "2026-11-03T10:10:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1043",
+   "t": "2026-11-03T10:11:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1044",
+   "t": "2026-11-03T10:12:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1045",
+   "t": "2026-11-03T10:13:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "down"
+  },
+  {
+   "id": "M1046",
+   "t": "2026-11-03T10:14:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1047",
+   "t": "2026-11-03T10:15:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1048",
+   "t": "2026-11-03T10:16:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1049",
+   "t": "2026-11-03T10:17:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1050",
+   "t": "2026-11-03T10:18:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1051",
+   "t": "2026-11-03T10:19:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1052",
+   "t": "2026-11-03T10:20:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1053",
+   "t": "2026-11-03T10:21:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1054",
+   "t": "2026-11-03T10:22:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1055",
+   "t": "2026-11-03T10:23:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1056",
+   "t": "2026-11-03T10:24:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1057",
+   "t": "2026-11-03T10:25:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1058",
+   "t": "2026-11-03T10:26:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1059",
+   "t": "2026-11-03T10:27:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1060",
+   "t": "2026-11-03T10:28:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1061",
+   "t": "2026-11-03T10:29:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  },
+  {
+   "id": "M1062",
+   "t": "2026-11-03T10:30:30-08:00",
+   "device": "dist-sw-2",
+   "interface": null,
+   "metric": "reachability",
+   "value": "up"
+  }
+ ]
+}

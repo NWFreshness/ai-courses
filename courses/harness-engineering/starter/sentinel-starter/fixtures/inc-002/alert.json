@@ -1,0 +1,21 @@
+{
+  "id": "HD-8830",
+  "raised_at": "2026-11-17T10:15:00-08:00",
+  "source": "help desk",
+  "summary": "Slow and failing uploads at hoover-es since yesterday morning (also HD-8812). Chromebook logins time out at random. Other sites are fine.",
+  "devices": [
+    "dist-sw-3",
+    "acc-sw-41",
+    "acc-sw-42",
+    "acc-sw-43",
+    "acc-sw-44",
+    "acc-sw-45",
+    "acc-sw-46",
+    "acc-sw-47",
+    "acc-sw-48"
+  ],
+  "window": {
+    "start": "2026-11-13T06:00:00-08:00",
+    "end": "2026-11-17T18:00:00-08:00"
+  }
+}

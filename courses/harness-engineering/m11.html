@@ -48,7 +48,9 @@
 <div class="note principle"><h4>Throughput changes the merge policy</h4>
 <p>With agents producing far more change than humans can review, OpenAI kept blocking gates minimal and pull requests short-lived. Flaky tests were usually re-run rather than allowed to block. Their reasoning: when throughput vastly exceeds human attention, correcting a mistake is cheap and waiting is expensive. They're explicit that this would be irresponsible in a low-throughput setting. The right gate strictness depends on how cheap your corrections are, so measure that before copying the policy.</p></div>
 
-<div class="sim" data-sim="entropy" style="--wire:var(--w9)" data-title="Agents copy what they see" data-lede="Simulate twelve weeks of agent changes in a codebase with a bad pattern in it."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+<p>Notice where the leverage is. A rule in the instruction file helps a little: the agent reads it, then copies the code in front of it anyway. A lint sensor that blocks the pattern at commit time stops the copies, because a change containing them can't land. Cleanup agents then shrink what's already there. Try each on its own in the simulator, then together.</p>
+
+<div class="sim" data-sim="entropy" style="--wire:var(--w11)" data-title="Agents copy what they see" data-lede="Simulate twelve weeks of agent changes in a codebase with a bad pattern in it."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
 
 <h2>When the model changes</h2>
 <p>Harness components exist because of something a particular model does badly. When the model changes, some of those reasons disappear and new ones appear.</p>
@@ -111,15 +113,16 @@ on refactor-03, migrate-11 and the regression suite.</code></pre></figure>
 <div class="q" data-correct="2"><p class="q-prompt">A new model ships. What's the right first move for your harness?</p>
 <ol><li><button>Keep everything; more scaffolding never hurts</button></li><li><button>Delete all middleware and start over</button></li><li><button>Run each component's removal test with the new model and keep only what still improves results</button></li><li><button>Copy the harness the model's vendor uses</button></li></ol>
 <p class="q-why">Scaffolding costs tokens and latency. Measure each piece against the new model rather than assuming in either direction.</p></div>
-<div class="q" data-correct="0"><p class="q-prompt">Why did OpenAI move from weekly manual cleanup to background agents?</p>
-<ol><li><button>Manual cleanup took about a fifth of the team's time and couldn't keep pace with drift</button></li><li><button>Agents write better code than humans</button></li><li><button>Humans weren't allowed to commit code</button></li><li><button>CI was too slow</button></li></ol>
-<p class="q-why">Drift accumulates at agent speed, so the cleanup has to run at agent speed too, in small, quickly reviewable PRs.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Three weeks ago you added "Never use the legacy date helper" to AGENTS.md. About one new change in six still uses it. What's the most effective next step?</p>
+<ol><li><button>Repeat the rule in capitals at the top of AGENTS.md</button></li><li><button>Switch to a larger model that follows instructions better</button></li><li><button>Delete the rule, since instruction files don't work</button></li><li><button>Add a lint rule that fails on the legacy helper and names the replacement, and have a cleanup agent migrate the existing uses</button></li></ol>
+<p class="q-why">The agent copies the existing uses it sees. A sensor stops new copies from landing, and a cleanup pass removes the examples it's copying. Keep the rule in the file too, as the guide that explains why.</p></div>
 <div class="q" data-correct="1"><p class="q-prompt">According to LangChain, is the best harness for a model the one it was post-trained with?</p>
 <ol><li><button>Yes, always</button></li><li><button>Not necessarily; models can overfit to their training harness, and other harnesses can do better on your task</button></li><li><button>Only for open-weight models</button></li><li><button>Only on Terminal Bench</button></li></ol>
 <p class="q-why">Co-evolution helps on the primitives the harness emphasizes, but it can also make a model brittle to interface changes. Test alternatives on your own evals.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w11)"><h2>Exercise: write the records</h2>
+<section class="exercise" style="--wire:var(--w11)"><h2>Optional exercise: write the records</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>For every middleware, hook and sensor you've built in this course, write a component record using the template above: the failure it addresses, the evidence, the signal that it works, and a removal test. Then run one removal test for real: disable a component on half your eval runs and see whether it's still earning its place.</p>
 </section>
 

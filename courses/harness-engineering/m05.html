@@ -35,28 +35,55 @@
 
 LAYERS = [<span class="s">"types"</span>, <span class="s">"config"</span>, <span class="s">"repo"</span>, <span class="s">"service"</span>, <span class="s">"runtime"</span>, <span class="s">"ui"</span>]   <span class="c"># may only import leftward</span>
 
-<span class="k">def</span> <span class="f">layer_of</span>(module: str) -> int | <span class="k">None</span>:
+<span class="k">def</span> <span class="f">layer_of</span>(module: str) -&gt; int | <span class="k">None</span>:
     parts = module.split(<span class="s">"."</span>)
-    <span class="k">return</span> LAYERS.index(parts[<span class="s">1</span>]) <span class="k">if</span> len(parts) > <span class="s">1</span> <span class="k">and</span> parts[<span class="s">1</span>] <span class="k">in</span> LAYERS <span class="k">else</span> <span class="k">None</span>
+    <span class="k">if</span> len(parts) &gt; <span class="s">1</span> <span class="k">and</span> parts[<span class="s">0</span>] == <span class="s">"billing"</span> <span class="k">and</span> parts[<span class="s">1</span>] <span class="k">in</span> LAYERS:
+        <span class="k">return</span> LAYERS.index(parts[<span class="s">1</span>])
+    <span class="k">return</span> <span class="k">None</span>
+
+<span class="k">def</span> <span class="f">module_and_package</span>(f: pathlib.Path) -&gt; tuple[str, str]:
+    parts = list(f.with_suffix(<span class="s">""</span>).parts)        <span class="c"># billing/ui/views.py -&gt; billing.ui.views</span>
+    <span class="k">if</span> parts[-<span class="s">1</span>] == <span class="s">"__init__"</span>:                  <span class="c"># a package's __init__ is the package itself</span>
+        parts.pop()
+        <span class="k">return</span> <span class="s">"."</span>.join(parts), <span class="s">"."</span>.join(parts)
+    <span class="k">return</span> <span class="s">"."</span>.join(parts), <span class="s">"."</span>.join(parts[:-<span class="s">1</span>])
+
+<span class="k">def</span> <span class="f">imported</span>(node, package: str) -&gt; list[str]:
+    <span class="s">"""Every module an import statement can load, with relative imports resolved."""</span>
+    <span class="k">if</span> isinstance(node, ast.Import):             <span class="c"># import billing.ui</span>
+        <span class="k">return</span> [a.name <span class="k">for</span> a <span class="k">in</span> node.names]
+    <span class="k">if</span> isinstance(node, ast.ImportFrom):         <span class="c"># from billing.ui import x, from ..ui import x</span>
+        base = node.module <span class="k">or</span> <span class="s">""</span>
+        <span class="k">if</span> node.level:                           <span class="c"># relative: resolve against this file's package</span>
+            pkg = package.split(<span class="s">"."</span>)
+            pkg = pkg[: len(pkg) - node.level + <span class="s">1</span>]
+            base = <span class="s">"."</span>.join(pkg + ([node.module] <span class="k">if</span> node.module <span class="k">else</span> []))
+        <span class="k">return</span> [base] + [<span class="s">f"{base}.{a.name}"</span> <span class="k">for</span> a <span class="k">in</span> node.names]   <span class="c"># from billing import ui</span>
+    <span class="k">return</span> []
 
 <span class="k">def</span> <span class="f">test_dependencies_flow_forward</span>():
     problems = []
     <span class="k">for</span> f <span class="k">in</span> pathlib.Path(<span class="s">"billing"</span>).rglob(<span class="s">"*.py"</span>):
-        here = layer_of(<span class="s">"."</span>.join(f.with_suffix(<span class="s">""</span>).parts))
+        name, package = module_and_package(f)
+        here = layer_of(name)
         <span class="k">if</span> here <span class="k">is</span> <span class="k">None</span>:
             <span class="k">continue</span>
-        <span class="k">for</span> node <span class="k">in</span> ast.walk(ast.parse(f.read_text())):
-            <span class="k">if</span> isinstance(node, ast.ImportFrom) <span class="k">and</span> node.module:
-                there = layer_of(node.module)
-                <span class="k">if</span> there <span class="k">is not</span> <span class="k">None and</span> there > here:
-                    problems.append(
-                        <span class="s">f"{f}:{node.lineno} imports {node.module} ({LAYERS[there]}) from "</span>
-                        <span class="s">f"{LAYERS[here]}. Layers may only depend on layers to their left: "</span>
-                        <span class="s">f"{' → '.join(LAYERS)}. Fix: move the shared code down into "</span>
-                        <span class="s">f"billing.{LAYERS[here]} or lower, or pass it in through the Providers interface. "</span>
-                        <span class="s">f"See docs/ARCHITECTURE.md#layers."</span>)
-    <span class="k">assert not</span> problems, <span class="s">"\n"</span>.join(problems)</code></pre></figure>
+        <span class="k">for</span> node <span class="k">in</span> ast.walk(ast.parse(f.read_text())):      <span class="c"># also finds imports inside functions</span>
+            hits = [(layer_of(m), m) <span class="k">for</span> m <span class="k">in</span> imported(node, package) <span class="k">if</span> layer_of(m) <span class="k">is</span> <span class="k">not</span> <span class="k">None</span>]
+            <span class="k">if</span> <span class="k">not</span> hits:
+                <span class="k">continue</span>
+            there = max(l <span class="k">for</span> l, _ <span class="k">in</span> hits)
+            target = next(m <span class="k">for</span> l, m <span class="k">in</span> hits <span class="k">if</span> l == there)
+            <span class="k">if</span> there &gt; here:
+                problems.append(
+                    <span class="s">f"{f}:{node.lineno} imports {target} ({LAYERS[there]}) from "</span>
+                    <span class="s">f"{LAYERS[here]}. Layers may only depend on layers to their left: "</span>
+                    <span class="s">f"{' → '.join(LAYERS)}. Fix: move the shared code down into "</span>
+                    <span class="s">f"billing.{LAYERS[here]} or lower, or pass it in through the Providers interface. "</span>
+                    <span class="s">f"See docs/ARCHITECTURE.md#layers."</span>)
+    <span class="k">assert</span> <span class="k">not</span> problems, <span class="s">"\n"</span>.join(problems)</code></pre></figure>
 <p>That message names the file and line, states the rule, gives two acceptable fixes and points at the doc. The agent rarely needs a second attempt.</p>
+<p>The test also has to see every way Python can spell an import: <code>import billing.ui</code>, <code>from billing.ui import x</code>, <code>from billing import ui</code> and relative forms such as <code>from ..ui import x</code>. A check that reads only one of them passes while the layering is broken, which is worse than no check, because everyone trusts it. Seed a deliberately bad import of each kind and confirm the test fails on all of them before you rely on it. Imports built from strings at runtime, through <code>importlib</code>, are invisible to any static check; if you need to rule those out, ban <code>importlib</code> outside the runtime layer with a lint rule.</p>
 
 <div class="note field"><h4>Enforce invariants, not implementations</h4>
 <p>OpenAI's team enforced rules like "parse data at the boundary" without mandating a library (the model tended to choose Zod on its own). They fixed a layered model per business domain, routed cross-cutting concerns such as auth, telemetry and feature flags through one explicit Providers interface, and encoded "taste" as mechanical checks: structured logging, naming conventions, file size limits. They observed that this kind of rigor is normally postponed until an organization has hundreds of engineers, but with agents it was needed from the start.</p></div>
@@ -104,17 +131,26 @@ LAYERS = [<span class="s">"types"</span>, <span class="s">"config"</span>, <span
         <span class="k">return</span> messages
 
 <span class="k">class</span> <span class="f">VerifyBeforeFinish</span>(Middleware):
-    <span class="k">def</span> <span class="f">__init__</span>(self, check_cmd=<span class="s">"make check"</span>, max_rejections=<span class="s">3</span>):
-        self.cmd, self.left = check_cmd, max_rejections
+    <span class="k">def</span> <span class="f">__init__</span>(self, check_cmd=<span class="s">"make check"</span>, max_rejections=<span class="s">3</span>, timeout_s=<span class="s">600</span>):
+        self.cmd, self.left, self.timeout = check_cmd, max_rejections, timeout_s
+        self.unverified = <span class="k">False</span>                   <span class="c"># read by the harness when it writes the run report</span>
     <span class="k">def</span> <span class="f">on_stop</span>(self, messages):
-        r = subprocess.run(self.cmd, shell=<span class="k">True</span>, cwd=ROOT, capture_output=<span class="k">True</span>, text=<span class="k">True</span>)
-        <span class="k">if</span> r.returncode == <span class="s">0</span> <span class="k">or</span> self.left == <span class="s">0</span>:
-            <span class="k">return</span> <span class="k">None</span>                                   <span class="c"># accept</span>
+        <span class="k">try</span>:
+            r = subprocess.run(self.cmd, shell=<span class="k">True</span>, cwd=ROOT, capture_output=<span class="k">True</span>,
+                               text=<span class="k">True</span>, timeout=self.timeout)
+            passed, output = r.returncode == <span class="s">0</span>, (r.stdout + r.stderr)[-<span class="s">4000</span>:]
+        <span class="k">except</span> subprocess.TimeoutExpired:
+            passed, output = <span class="k">False</span>, (<span class="s">f"`{self.cmd}` was still running after {self.timeout} s. "</span>
+                                     <span class="s">"Look for a hanging test or a server that never exits."</span>)
+        <span class="k">if</span> passed:
+            <span class="k">return</span> <span class="k">None</span>                           <span class="c"># accept</span>
+        <span class="k">if</span> self.left == <span class="s">0</span>:
+            self.unverified = <span class="k">True</span>                <span class="c"># stop rejecting, but never report this run as verified</span>
+            <span class="k">return</span> <span class="k">None</span>
         self.left -= <span class="s">1</span>
-        <span class="k">return</span> (<span class="s">f"[harness] `{self.cmd}` failed, so the task is not done:\n"</span>
-                + (r.stdout + r.stderr)[-<span class="s">4000</span>:]
+        <span class="k">return</span> (<span class="s">f"[harness] `{self.cmd}` failed, so the task is not done:\n"</span> + output
                 + <span class="s">"\nFix the failures, re-run the check, then call finish again."</span>)</code></pre></figure>
-<p>Two things to notice. The harness notes are appended to tool output or the latest user message, never inserted into the system prompt, which keeps the cache prefix stable. And the verification gate has a rejection cap, so a sensor can't trap the agent in a loop of its own.</p>
+<p>Four things to notice. The harness notes are appended to tool output or the latest user message, never inserted into the system prompt, which keeps the cache prefix stable. Text returned from <code>on_stop</code> goes back to the model as the result of its <code>finish</code> call, marked as an error, so it sees exactly why finishing was refused (Module 2). The verification gate has a rejection cap, so a sensor can't trap the agent in a loop of its own, and when the cap runs out the run ends marked unverified rather than quietly passing. And the check runs with a timeout: a hanging test or a dev server that never exits would otherwise stall the run with no message at all.</p>
 
 <div class="note field"><h4>Spend reasoning where it matters</h4>
 <p>LangChain also tested reasoning-effort settings for gpt-5.2-codex. Maximum ("xhigh") reasoning throughout scored 53.9%, mostly because runs timed out. "High" throughout scored 63.6%. Using xhigh for planning and verification with high for implementation, which they called a reasoning sandwich, scored 66.5%. Effort is a harness knob, and it can be set per phase.</p></div>
@@ -176,12 +212,13 @@ LAYERS = [<span class="s">"types"</span>, <span class="s">"config"</span>, <span
 <div class="q" data-correct="0"><p class="q-prompt">Why use a separate evaluator agent rather than asking the generator to review its work?</p>
 <ol><li><button>Generators tend to approve their own output; a standalone skeptic is easier to tune</button></li><li><button>Two agents are always cheaper than one</button></li><li><button>The generator can't read files</button></li><li><button>Evaluators don't need criteria</button></li></ol>
 <p class="q-why">Anthropic found self-evaluation unreliable and a dedicated evaluator far more tractable, especially when given explicit criteria and calibration examples.</p></div>
-<div class="q" data-correct="3"><p class="q-prompt">LangChain's most common Terminal Bench failure was…</p>
-<ol><li><button>Running out of context</button></li><li><button>Calling tools with invalid JSON</button></li><li><button>Prompt injection from task files</button></li><li><button>Re-reading its own code, judging it fine, and stopping without testing</button></li></ol>
-<p class="q-why">That's why the pre-completion checklist and plan-build-verify-fix prompting were among their first changes.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">The layering test above passes in CI, yet <code>billing/repo/store.py</code> calls UI code at runtime. Which explanation fits?</p>
+<ol><li><button><code>ast.walk</code> skips imports inside functions</button></li><li><button>The UI module is loaded with <code>importlib.import_module</code> from a string, which no static import check can see</button></li><li><button>Relative imports are resolved only at runtime, so they never appear in the AST</button></li><li><button>Pre-commit hooks don't run in CI</button></li></ol>
+<p class="q-why">A static check sees only import statements written in the file. <code>ast.walk</code> does visit nested imports, and relative imports appear in the AST with a level, which is why the test resolves them. Dynamic imports need their own rule, such as banning <code>importlib</code> outside the runtime layer.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w5)"><h2>Exercise: the sensor that would have caught it</h2>
+<section class="exercise" style="--wire:var(--w5)"><h2>Optional exercise: the sensor that would have caught it</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>Go back to the mistake you wrote down in Module 1. Build the sensor: a lint rule, a structural test, a check script, or a review prompt. Make its failure message include the location, the rule, the fix and a doc link. Wire it into your loop's <code>VerifyBeforeFinish</code> gate and into pre-commit.</p>
 <p>Then replay the original task. Did the agent hit the sensor and fix itself in one try? If it needed several, improve the message, not the prompt.</p>
 </section>
@@ -192,6 +229,8 @@ LAYERS = [<span class="s">"types"</span>, <span class="s">"config"</span>, <span
   <li><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">Improving Deep Agents with harness engineering</a> — LangChain</li>
   <li><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Harness design for long-running application development</a> — Anthropic, March 2026</li>
   <li><a href="https://openai.com/index/harness-engineering/">Harness engineering</a> — OpenAI (application legibility and architecture sections)</li>
+  <li><a href="https://docs.python.org/3/library/ast.html">ast: Abstract Syntax Trees</a> — Python documentation (<code>Import</code>, <code>ImportFrom</code> and its <code>level</code>)</li>
+  <li><a href="https://docs.python.org/3/library/subprocess.html#subprocess.run">subprocess.run</a> — Python documentation (the <code>timeout</code> argument and <code>TimeoutExpired</code>)</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

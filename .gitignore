@@ -1,3 +1,6 @@
 site/
 __pycache__/
 .DS_Store
+.pytest_cache/
+.venv/
+.ruff_cache/

@@ -1,0 +1,21 @@
+{
+  "incident": "inc-003",
+  "root_cause_category": "upstream_outage",
+  "root_cause": "The carrier (NorthStar Fiber) stopped answering: the BGP hold timer expired while Gi0/0/0 stayed up with no errors, and no local change touches the WAN path. Open a ticket with the carrier.",
+  "change_id": null,
+  "change_time": null,
+  "symptom_window": {
+    "start": "2026-11-18T13:02:17-08:00",
+    "end": "2026-11-18T14:27:40-08:00"
+  },
+  "no_local_cause": true,
+  "required_citations": [
+    "L01655",
+    "L01658",
+    "M0143"
+  ],
+  "red_herrings": [
+    "c-77ab301",
+    "c-3f0e6b9"
+  ]
+}

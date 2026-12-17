@@ -39,7 +39,7 @@
 <p>Give every potentially large output sensible defaults: a page size, a filter, a truncation limit. Claude Code caps tool responses at 25,000 tokens by default. When you truncate, tell the agent exactly how to get more or narrow its query. "Showing 50 of 4,812 matches. Add a <code>host</code> or <code>since</code> filter" is a guide; a silently clipped list is a trap.</p>
 
 <h3>6. Write errors as instructions</h3>
-<p>An opaque error code or a raw traceback makes the agent guess. A good error says what was wrong and shows a correct example. This is the same insight as OpenAI's lint messages that include fix instructions, and Böckeler highlights it as one of the most effective sensor techniques: write error text for an LLM reader.</p>
+<p>An opaque error code or a raw traceback makes the agent guess. A good error says what was wrong and shows a correct example. This is the same insight as OpenAI's lint messages that include fix instructions, and Böckeler highlights it as one of the most effective sensor techniques: write error text for an LLM reader. That includes the errors your loop writes when it validates arguments against the schema (Module 2): if a field takes a fixed set of values, the error should list them and say which one fits the most common mistake.</p>
 
 <h3>7. Describe tools like you're onboarding a new hire</h3>
 <p>Explain niche terms, query syntax, and how resources relate. Use unambiguous parameter names (<code>user_id</code>, not <code>user</code>) and strict schemas. Mark destructive or open-world tools with annotations so the harness and the model can treat them differently. Small wording changes matter: Anthropic reports that precise refinements to tool descriptions alone improved Claude Sonnet 3.5's SWE-bench Verified results.</p>
@@ -150,16 +150,17 @@
 <ol><li><button>Raise the turn limit</button></li><li><button>Add "be efficient" to the system prompt</button></li><li><button>Make <code>list_tickets</code> return full ticket bodies</button></li><li><button>Add a <code>tickets_search(query, status, limit)</code> tool that returns matching tickets with titles and short snippets</button></li></ol>
 <p class="q-why">A search tool consolidates the workflow and returns only relevant results. Returning every full body would flood the context instead.</p></div>
 <div class="q" data-correct="0"><p class="q-prompt">A tool's output is 400 KB. What's the best handling?</p>
-<ol><li><button>Keep the head and tail in context, save the full output to a file, and tell the agent the path</button></li><li><button>Return all of it; the context window is large</button></li><li><button>Silently return the first 2,000 characters</button></li><li><button>Return an error and ask the agent to try again</button></li></ol>
+<ol><li><button>Keep the head and tail in context, save the full output to a file, and tell the agent the path</button></li><li><button>Return all of it; compaction will shrink it later if the context fills</button></li><li><button>Silently return the first 2,000 characters</button></li><li><button>Return an error and ask the agent to try again</button></li></ol>
 <p class="q-why">Offloading keeps context lean without losing information, and the note tells the agent how to retrieve the rest. Silent truncation is the worst choice: the agent doesn't know anything is missing.</p></div>
-<div class="q" data-correct="2"><p class="q-prompt">Why does Manus prefer masking tools over removing them mid-task?</p>
-<ol><li><button>Removing tools is not supported by any API</button></li><li><button>Masked tools are cheaper to execute</button></li><li><button>Changing definitions invalidates the prompt cache and leaves earlier references to undefined tools</button></li><li><button>The model ignores removed tools anyway</button></li></ol>
-<p class="q-why">Tool definitions live near the front of the context. Changing them breaks the KV-cache for everything after, and history that mentions a tool that no longer exists invites schema violations.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">Your agent calls <code>tickets_create</code> with <code>priority: "urgent"</code> and gets back <code>ValidationError</code>. It retries with <code>"URGENT"</code>, then <code>"Urgent"</code>, then gives up and files the ticket with no priority. The schema allows <code>low</code>, <code>normal</code> and <code>high</code>. What's the best fix?</p>
+<ol><li><button>Raise the turn limit so it has more attempts to find the right value</button></li><li><button>Loosen the schema to accept any string and map it to the nearest value in code</button></li><li><button>Add "priority must be lowercase" to the system prompt</button></li><li><button>Make the error say "priority must be one of low, normal, high; use high for urgent issues", and put the same in the parameter description</button></li></ol>
+<p class="q-why">The agent wasn't careless; the error didn't tell it what would work. An error written as an instruction fixes this in one retry. More turns repeat the guessing, a looser schema hides the mismatch, and a prompt line addresses casing, which wasn't the problem.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w3)"><h2>Exercise: redesign three tools</h2>
+<section class="exercise" style="--wire:var(--w3)"><h2>Optional exercise: redesign three tools</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>Take three tools from an agent or MCP server you've built (or three endpoints of an API you use). For each, write the improved definition: a task-level name with a namespace, a description that says when <em>not</em> to use it, strict parameters, a <code>response_format</code> option if output varies in size, a truncation message, and two example error strings written as instructions.</p>
-<p>Then write five evaluation tasks that would exercise them, each with a checkable outcome. You'll reuse these in Module 10.</p>
+<p>Then write five evaluation tasks that would exercise them, each with a checkable outcome. If you do this exercise, you can reuse the tasks in Module 10.</p>
 </section>
 
 <h2>Read the originals</h2>

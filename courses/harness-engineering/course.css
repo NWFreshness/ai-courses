@@ -4,10 +4,13 @@
 .sc-sess b{grid-column:1/-1;font-family:var(--display);font-size:.72rem;text-align:center}
 .sc-sess i{width:12px;height:12px;border-radius:2px;background:var(--rule)}
 .sc-sess i.ok{background:var(--w5)}.sc-sess i.bad{background:var(--w2)}
+.sc-sess i.now{outline:2px solid var(--ink);outline-offset:-2px}
+.sc-sess.lost{opacity:.45;border-style:dashed}
 .cp-runs{display:flex;flex-direction:column;gap:3px}
-.cp-runs div{height:9px;background:color-mix(in srgb,var(--rule) 45%,transparent);border-radius:2px;overflow:hidden}
+.cp-runs div{position:relative;height:9px;background:color-mix(in srgb,var(--rule) 45%,transparent);border-radius:2px;overflow:hidden}
 .cp-runs i{display:block;height:100%;background:var(--w2);transition:width .4s}
 .cp-runs i.ok{background:var(--w5)}
+.cp-runs b{position:absolute;top:0;bottom:0;width:2px;background:var(--w2)}
 .pk-grid{display:flex;flex-direction:column;gap:.25rem;font-family:var(--display);font-size:.85rem}
 .pk-grid div{display:flex;align-items:center;gap:4px}
 .pk-grid span{width:3.6rem}.pk-grid b{margin-left:auto;font-weight:600;white-space:pre;font-variant-numeric:tabular-nums}

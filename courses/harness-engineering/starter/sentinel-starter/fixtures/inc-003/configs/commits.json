@@ -1,0 +1,35 @@
+[
+  {
+    "id": "c-77ab301",
+    "ts": "2026-11-17T16:40:02-08:00",
+    "device": "rtr-wan-1",
+    "author": "jlee",
+    "message": "Add remarks to WAN-IN; set logging source interface",
+    "hunks": [
+      {
+        "id": "c-77ab301/h1",
+        "section": "ip access-list extended WAN-IN",
+        "diff": "+ remark --- allow return traffic ---\n  permit tcp any any established"
+      },
+      {
+        "id": "c-77ab301/h2",
+        "section": "global",
+        "diff": "- logging source-interface Loopback1\n+ logging source-interface Loopback0"
+      }
+    ]
+  },
+  {
+    "id": "c-3f0e6b9",
+    "ts": "2026-11-18T12:30:44-08:00",
+    "device": "acc-sw-12",
+    "author": "mpatel",
+    "message": "Rename VLAN 30",
+    "hunks": [
+      {
+        "id": "c-3f0e6b9/h1",
+        "section": "vlan 30",
+        "diff": "- name STAFF\n+ name STAFF-WIFI"
+      }
+    ]
+  }
+]

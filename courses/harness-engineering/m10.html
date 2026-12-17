@@ -12,6 +12,7 @@
     <li>Instrument a harness with traces using the emerging OpenTelemetry GenAI conventions.</li>
     <li>Pick the operational metrics that reveal harness problems early.</li>
     <li>Build an eval suite with the right graders, and report pass@k and pass^k correctly.</li>
+    <li>Calibrate a model grader against your own labels, and put honest intervals on small eval results.</li>
     <li>Run a trace-analysis loop that turns failures into harness changes.</li>
   </ul>
 </div>
@@ -82,6 +83,23 @@ tracer = trace.get_tracer(<span class="s">"harness"</span>, HARNESS_VERSION)
 </tbody></table></div>
 <p>Prefer code-based graders wherever they work, add model graders where they don't, and use periodic human review to keep both honest. Give partial credit on multi-part tasks so you can see which part regressed.</p>
 
+<h3>Calibrate a model grader before you trust it</h3>
+<p>A model grader is a measuring instrument, so check it against a known standard: your own judgment.</p>
+<ol>
+  <li>Grade at least 30 outputs by hand, and 50 to 100 if the grader will gate releases, without looking at the grader's verdicts. Include failures on purpose; a sample that's almost all passes can't tell you much.</li>
+  <li>Run the grader on the same outputs and put the two side by side in a confusion matrix.</li>
+  <li>Report agreement and Cohen's kappa, which corrects agreement for chance.</li>
+  <li>Read every disagreement. Most point to a vague rubric line, a missing example, or a grader that can't see the evidence it needs.</li>
+  <li>Fix the rubric, re-run, and repeat until kappa is high enough for the decision you'll make with it; the Sentinel kit asks for at least 0.6. Re-check whenever you change the grader's model or prompt.</li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>100 reports</th><th>Grader: pass</th><th>Grader: fail</th></tr></thead>
+<tbody>
+<tr><td>You: pass</td><td>80</td><td>5</td></tr>
+<tr><td>You: fail</td><td>10</td><td>5</td></tr>
+</tbody></table></div>
+<p>This grader agrees with you 85% of the time, which sounds fine. But most reports pass, so a grader that passes almost everything agrees often by luck: chance agreement here is 0.85 × 0.90 + 0.15 × 0.10 = 78%, and kappa is (0.85 − 0.78) ÷ (1 − 0.78) ≈ 0.32. Look at the bottom row: of the 15 reports you failed, it caught 5. For a release gate that's the row that matters. The <a href="../ai-fde/#m5">AI FDE course works a full example</a> with precision, recall and the cost of each kind of mistake.</p>
+
 <h3>Capability evals and regression evals</h3>
 <p>A <strong>capability</strong> suite asks "can it do this yet?" and should contain tasks the agent often fails, so it shows progress. A <strong>regression</strong> suite asks "did we break anything?" and should contain tasks it reliably passes, run on every harness change. When a capability task becomes reliable, promote it to the regression suite.</p>
 
@@ -124,6 +142,45 @@ tracer = trace.get_tracer(<span class="s">"harness"</span>, HARNESS_VERSION)
 
 <div class="sim" data-sim="passk" style="--wire:var(--w10)" data-title="pass@k versus pass^k" data-lede="One agent, one success rate, two very different numbers."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
 
+<h2>How much a small eval set can tell you</h2>
+<p>Agent evals are small: tasks are expensive to write and to run. That makes every number on them uncertain, and the uncertainty is larger than intuition suggests.</p>
+<div class="tbl"><table>
+<thead><tr><th>Observed</th><th>Pass rate</th><th>95% interval (Wilson)</th></tr></thead>
+<tbody>
+<tr><td>7 of 10 tasks</td><td>70%</td><td>40% to 89%</td></tr>
+<tr><td>21 of 30 tasks</td><td>70%</td><td>52% to 83%</td></tr>
+<tr><td>70 of 100 tasks</td><td>70%</td><td>60% to 78%</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Report the interval with the number.</strong> "70% (40% to 89%)" tells the reader what "70%" can't.</li>
+  <li><strong>Compare versions on the same tasks.</strong> Look at each task's result under both versions and count where the new one wins and where it loses. Task difficulty then cancels out, which makes paired comparisons far more sensitive than comparing two totals.</li>
+  <li><strong>More tasks beat more trials.</strong> Extra trials reduce the noise within each task, which pass^k needs. They can't tell you how the harness does on tasks it hasn't seen; only more tasks can. Treat a task's trials as one cluster, not as independent samples.</li>
+</ul>
+<figure class="code"><figcaption>stats.py: intervals and a paired comparison</figcaption>
+<pre><code class="hl-py">from math import sqrt, comb
+import random
+
+def wilson(passed, n, z=1.96):                  # 95% interval for a pass rate; sound for small n
+    p = passed / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return centre - half, centre + half
+
+def sign_test(wins, losses):                    # paired comparison on the same tasks; ties dropped
+    n, k = wins + losses, min(wins, losses)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)   # two-sided p-value
+
+def bootstrap(per_task, reps=10_000, seed=1):   # interval for a mean of per-task scores, e.g. pass^3
+    rng = random.Random(seed)
+    means = sorted(sum(rng.choice(per_task) for _ in per_task) / len(per_task) for _ in range(reps))
+    return means[int(0.025 * reps)], means[int(0.975 * reps)]
+
+wilson(7, 10)     # (0.40, 0.89)
+wilson(21, 30)    # (0.52, 0.83)
+sign_test(2, 1)   # 1.0: B won 2 tasks, lost 1. No evidence either way
+sign_test(6, 0)   # 0.03
+bootstrap([1, 1, 1, 1, 0.4, 1, 0.4, 1, 0.1, 1])   # mean 0.79, interval about (0.58, 1.0)</code></pre></figure>
+
 <h2>Where tasks come from</h2>
 <p>Anthropic's advice is to start early and small: a few dozen tasks drawn from real failures beat a large synthetic set built later. Define success before you start optimizing. Teams that wait until an agent is widely used, they note, end up building evals reactively while fixing production issues.</p>
 <p>Good sources: every bug report, every trace where a sensor fired, every task a human had to finish by hand, and the five tasks you wrote in Module 3.</p>
@@ -147,6 +204,7 @@ tracer = trace.get_tracer(<span class="s">"harness"</span>, HARNESS_VERSION)
   <li>Watch cost per success, cache hit rate, tool errors, turns, stop reasons and sensor fire rates.</li>
   <li>Grade outcomes over transcripts, prefer code graders, calibrate model graders against humans.</li>
   <li>Report pass^k for anything users depend on; pass@k flatters.</li>
+  <li>Check a model grader's kappa against your own labels, report intervals, and compare versions task by task.</li>
   <li>Turn failed traces into harness changes in a repeatable loop, and keep a held-out set.</li>
 </ul></div>
 
@@ -157,16 +215,21 @@ tracer = trace.get_tracer(<span class="s">"harness"</span>, HARNESS_VERSION)
 <div class="q" data-correct="3"><p class="q-prompt">An eval checks that the agent called <code>search</code> before <code>edit</code>. A run edits correctly without searching (it already knew the file). What's the problem?</p>
 <ol><li><button>The agent cheated</button></li><li><button>The model is non-deterministic</button></li><li><button>The task needs more trials</button></li><li><button>The grader checks the path instead of the outcome and fails correct work</button></li></ol>
 <p class="q-why">Strict tool-order checks penalize valid alternative strategies. Grade the final state unless the path itself is the requirement.</p></div>
-<div class="q" data-correct="0"><p class="q-prompt">What did the Meta-Harness authors find mattered most for automated harness search?</p>
-<ol><li><button>Giving the proposer full code, traces and scores of prior candidates instead of compressed feedback</button></li><li><button>Using the largest possible model as the target</button></li><li><button>Running thousands of random harness variants</button></li><li><button>Optimizing only the system prompt</button></li></ol>
-<p class="q-why">Compressed feedback tends to drop the details needed to connect a failure to the harness decision that caused it.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">On the same 10 held-out tasks, version B passes 7 and version A passes 6. B wins two tasks A failed and loses one A passed. Should you ship B as an improvement?</p>
+<ol><li><button>Not on this evidence: two wins and one loss is what chance alone produces easily; add tasks or keep A</button></li><li><button>Yes: 70% beats 60%</button></li><li><button>Yes, if you run each task five more times</button></li><li><button>No: B must be worse, because it lost a task</button></li></ol>
+<p class="q-why">A paired sign test on 2 wins and 1 loss gives p = 1.0, and 7 of 10 has a 95% interval of roughly 40% to 89%. More trials on the same ten tasks won't narrow what you know about new incidents; more tasks will.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Your model grader agrees with your hand labels on 85 of 100 reports, but Cohen's kappa is 0.32. What does that tell you?</p>
+<ol><li><button>Nothing; 85% agreement is good enough</button></li><li><button>The grader needs a larger model</button></li><li><button>Most reports pass, so much of the agreement is chance; check how many of the reports you failed it also failed</button></li><li><button>Kappa is wrong for pass/fail grading</button></li></ol>
+<p class="q-why">When most outputs pass, a grader that passes nearly everything agrees often by luck. Kappa removes that luck, and the bottom row of the confusion matrix shows whether the grader catches the failures you care about.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w10)"><h2>Exercise: your first eval report</h2>
+<section class="exercise" style="--wire:var(--w10)"><h2>Optional exercise: your first eval report</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <ol>
   <li>Turn 20 tasks into an eval suite: the five from Module 3 plus fifteen from real failures. Give each a code-based grader on the outcome, and a model-based grader only where you must.</li>
-  <li>Run five trials per task and report p, pass@3, pass^3 and cost per task.</li>
-  <li>Pick the three worst tasks, read their traces (or have an agent summarize the failures), make one harness change, and rerun. Record the before and after in a table with the harness version.</li>
+  <li>Run five trials per task and report p, pass@3, pass^3 and cost per task, with a 95% interval on the overall pass rate.</li>
+  <li>Pick the three worst tasks, read their traces (or have an agent summarize the failures), make one harness change, and rerun. Record the before and after in a table with the harness version, and count per-task wins and losses rather than comparing totals.</li>
+  <li>If you used a model grader, hand-grade 50 of its outputs and report its kappa.</li>
 </ol>
 </section>
 
@@ -175,6 +238,8 @@ tracer = trace.get_tracer(<span class="s">"harness"</span>, HARNESS_VERSION)
   <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a> — Anthropic, January 2026</li>
   <li><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">Improving Deep Agents with harness engineering</a> — LangChain (trace analysis skill)</li>
   <li><a href="https://arxiv.org/abs/2603.28052">Meta-Harness: End-to-End Optimization of Model Harnesses</a> — Lee et al., 2026</li>
+  <li><a href="https://www.anthropic.com/research/statistical-approach-to-model-evals">A statistical approach to model evaluations</a> — Anthropic, November 2024 (paired differences, clustered errors, power)</li>
+  <li><a href="https://doi.org/10.1214/ss/1009213286">Interval estimation for a binomial proportion</a> — Brown, Cai and DasGupta, <em>Statistical Science</em>, 2001 (why Wilson for small n)</li>
   <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">Semantic conventions for generative AI systems</a> — OpenTelemetry</li>
 </ul>
 <div class="mod-foot"></div>

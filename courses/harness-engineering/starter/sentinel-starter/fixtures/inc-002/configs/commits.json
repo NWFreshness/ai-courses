@@ -1,0 +1,49 @@
+[
+  {
+    "id": "c-5c3d21a",
+    "ts": "2026-11-15T11:20:09-08:00",
+    "device": "rtr-wan-2",
+    "author": "jlee",
+    "message": "Send logs to the new collector",
+    "hunks": [
+      {
+        "id": "c-5c3d21a/h1",
+        "section": "global",
+        "diff": "- logging host 10.20.0.40\n+ logging host 10.20.0.41"
+      }
+    ]
+  },
+  {
+    "id": "c-b72f0d4",
+    "ts": "2026-11-15T22:05:41-08:00",
+    "device": "dist-sw-3",
+    "author": "mpatel",
+    "message": "Standardize uplink interface blocks (template uplink-v2)",
+    "hunks": [
+      {
+        "id": "c-b72f0d4/h1",
+        "section": "interface TenGigabitEthernet1/0/1",
+        "diff": "  description PRIMARY core-sw-2 Te2/0/5 (hoover-es fiber, 1G)\n  ip address 10.255.3.2 255.255.255.252\n- ip ospf cost 10\n+ ip ospf cost 150\n  ip ospf network point-to-point"
+      },
+      {
+        "id": "c-b72f0d4/h2",
+        "section": "interface GigabitEthernet1/0/48",
+        "diff": "  description BACKUP rtr-wan-2 Gi0/0/2 (hoover-es metro-e, 100M)\n  ip address 10.255.3.6 255.255.255.252\n  ip ospf cost 100\n+ ip ospf network point-to-point"
+      }
+    ]
+  },
+  {
+    "id": "c-1a6e9f3",
+    "ts": "2026-11-16T16:20:33-08:00",
+    "device": "core-sw-2",
+    "author": "jlee",
+    "message": "Add VLAN 44 for the testing carts",
+    "hunks": [
+      {
+        "id": "c-1a6e9f3/h1",
+        "section": "global",
+        "diff": "+ vlan 44\n+  name TESTING-CARTS"
+      }
+    ]
+  }
+]

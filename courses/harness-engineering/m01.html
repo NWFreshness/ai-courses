@@ -123,15 +123,16 @@
 <div class="q" data-correct="1"><p class="q-prompt">You use Claude Code and add a <code>PreToolUse</code> hook that blocks <code>git push --force</code>. Which ring of the harness did you change?</p>
 <ol><li><button>The model</button></li><li><button>The user harness</button></li><li><button>The builder harness</button></li><li><button>Neither; hooks aren't part of the harness</button></li></ol>
 <p class="q-why">Hooks, project instruction files, linters and tests you add for your project are the user harness. The builder harness is what Anthropic ships: the loop, system prompt and built-in tools.</p></div>
-<div class="q" data-correct="0"><p class="q-prompt">What did LangChain change to move from 52.8% to 66.5% on Terminal Bench 2.0?</p>
-<ol><li><button>Only the system prompt, tools and middleware; the model stayed the same</button></li><li><button>They fine-tuned gpt-5.2-codex on the benchmark tasks</button></li><li><button>They switched from Codex to Claude Opus</button></li><li><button>They raised the context window limit</button></li></ol>
-<p class="q-why">The model was held fixed. Every gain came from harness knobs, which is why the result is cited so often.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Two teams run the same model on the same 200 tasks. Team A passes 41%, team B 63%. In B's traces, the agent runs the tests before calling <code>finish</code>, and lint failures come back as messages that say how to fix them. In A's, the agent often stops as soon as the code looks right. What explains most of the gap?</p>
+<ol><li><button>Run-to-run noise; agent results vary a lot between runs</button></li><li><button>B's system prompt is longer and states the rules more firmly</button></li><li><button>B's harness: a verification step before finishing, and sensors whose messages the agent can act on</button></li><li><button>B gives the model a bigger context window, so it sees more of the codebase</button></li></ol>
+<p class="q-why">With the model held fixed, the traces show the difference: B checks its work and gets actionable feedback, A doesn't. On 200 tasks a 22-point gap is far outside run-to-run noise, and firmer wording without a check behind it rarely holds. Published harness-only gains, such as LangChain's on Terminal Bench, look like this.</p></div>
 <div class="q" data-correct="3"><p class="q-prompt">Which question belongs to harness engineering more than to context engineering?</p>
 <ol><li><button>Should the API docs be in the prompt or retrieved on demand?</button></li><li><button>How should the system prompt be sectioned?</button></li><li><button>Which few-shot examples should we include?</button></li><li><button>What should happen when the agent claims it's done but the tests haven't run?</button></li></ol>
 <p class="q-why">The first three are about which tokens the model sees. The last is about control flow and verification, the feedback side that harness engineering adds.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w1)"><h2>Exercise: audit a harness you already use</h2>
+<section class="exercise" style="--wire:var(--w1)"><h2>Optional exercise: audit a harness you already use</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>Pick an agent you use regularly (Claude Code, Codex, Cursor, or one you built). Make a two-column list: builder-harness parts you can observe, and user-harness parts you've added. Then sort every user-harness item into inform, constrain, verify or correct.</p>
 <p>Most people find their list is heavy on inform (instruction files) and almost empty on verify and correct. Write down the one sensor that would have caught the last mistake the agent made. You'll build it in Module 5.</p>
 </section>

@@ -1,7 +1,7 @@
 <section class="module" id="m2" data-title="The agent loop" data-wire="var(--w2)" data-group="Foundations">
 <div class="wire-band" style="--wire:var(--w2)"></div>
 <header class="mod-head">
-  <p class="mod-num">Module 2 of 12 · 45 minutes · hands-on</p>
+  <p class="mod-num">Module 2 of 12 · 60 minutes · hands-on</p>
   <h1>The agent loop: the heartbeat of every harness</h1>
   <p class="lede">Strip away the frameworks and every agent is the same short loop: ask the model what to do, do it, show it what happened, repeat. The decisions you make in those few dozen lines (when to stop, how errors flow back, where hooks attach, how state is represented) set the ceiling for everything built on top.</p>
 </header>
@@ -10,9 +10,10 @@
   <h2>By the end of this module you can</h2>
   <ul>
     <li>Decide whether a task needs an agent at all, or a fixed workflow.</li>
-    <li>Write a correct tool-use loop from scratch, including parallel tool calls and error results.</li>
+    <li>Write a correct tool-use loop from scratch, including parallel tool calls, error results and argument validation.</li>
     <li>Give the loop explicit stop conditions and budgets.</li>
     <li>Add a middleware layer so later modules can attach checks without rewriting the loop.</li>
+    <li>Translate the loop to an OpenAI-compatible API, such as a local model server.</li>
   </ul>
 </div>
 
@@ -53,99 +54,122 @@
 <p>That last sentence is the source of the harness's power. HumanLayer phrases it as "tools are just structured outputs": the model proposes, your code disposes. Every guardrail in this course lives in the space between the model's request and its execution.</p>
 
 <h2>A minimal, correct loop</h2>
-<p>Here's a complete loop against the Anthropic Messages API. It's deliberately framework-free so you can see every decision. The shape is the same for other providers.</p>
+<p>Here's a complete loop against the Anthropic Messages API. It's deliberately framework-free so you can see every decision. It reads the model name from the <code>MODEL</code> environment variable, so the code doesn't go stale when models change. Other providers carry the same ideas in a different wire format; the end of this module maps one to the other. The <a href="sentinel-starter.zip" download>Sentinel starter kit</a> has this loop with a scripted stub model and tests for every rule below, so you can run it without spending anything on API calls.</p>
 <figure class="code"><figcaption>loop_v1.py: the smallest loop that's still correct</figcaption>
-<pre><code><span class="k">import</span> anthropic, json, pathlib, subprocess
+<pre><code class="hl-py">import anthropic, os, pathlib, subprocess
+from jsonschema import Draft202012Validator, ValidationError
 
 client = anthropic.Anthropic()
-MODEL = <span class="s">"claude-sonnet-5-5"</span>          <span class="c"># any tool-capable model</span>
-ROOT = pathlib.Path(<span class="s">"workspace"</span>).resolve()
+MODEL = os.environ["MODEL"]          # any tool-capable model, e.g. claude-sonnet-5-5
+ROOT = pathlib.Path("workspace").resolve()
 
-SYSTEM = <span class="s">"""You are a careful engineering agent working in a sandboxed repo.
+SYSTEM = """You are a careful engineering agent working in a sandboxed repo.
 Work in small steps. Run tests before you say you are finished.
-When the task is complete, call the `finish` tool with a summary."""</span>
+When the task is complete, call the `finish` tool on its own with a summary."""
 
 TOOLS = [
-  {<span class="s">"name"</span>: <span class="s">"read_file"</span>,
-   <span class="s">"description"</span>: <span class="s">"Read a text file inside the workspace. Returns up to 400 lines starting at `offset`. Use offset to page through long files."</span>,
-   <span class="s">"input_schema"</span>: {<span class="s">"type"</span>: <span class="s">"object"</span>, <span class="s">"properties"</span>: {
-       <span class="s">"path"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"description"</span>: <span class="s">"Path relative to the workspace root"</span>},
-       <span class="s">"offset"</span>: {<span class="s">"type"</span>: <span class="s">"integer"</span>, <span class="s">"minimum"</span>: <span class="s">0</span>}},
-     <span class="s">"required"</span>: [<span class="s">"path"</span>]}},
-  {<span class="s">"name"</span>: <span class="s">"run"</span>,
-   <span class="s">"description"</span>: <span class="s">"Run a shell command in the workspace with a 120 s timeout. Returns exit code, then stdout/stderr (truncated)."</span>,
-   <span class="s">"input_schema"</span>: {<span class="s">"type"</span>: <span class="s">"object"</span>, <span class="s">"properties"</span>: {
-       <span class="s">"command"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>}}, <span class="s">"required"</span>: [<span class="s">"command"</span>]}},
-  {<span class="s">"name"</span>: <span class="s">"finish"</span>,
-   <span class="s">"description"</span>: <span class="s">"Call exactly once when the task is complete and verified."</span>,
-   <span class="s">"input_schema"</span>: {<span class="s">"type"</span>: <span class="s">"object"</span>, <span class="s">"properties"</span>: {
-       <span class="s">"summary"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>},
-       <span class="s">"verified_by"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"description"</span>: <span class="s">"The command whose output proves it works"</span>}},
-     <span class="s">"required"</span>: [<span class="s">"summary"</span>, <span class="s">"verified_by"</span>]}},
+  {"name": "read_file",
+   "description": "Read a text file inside the workspace. Returns up to 400 lines starting at `offset`. Use offset to page through long files.",
+   "input_schema": {"type": "object", "properties": {
+       "path": {"type": "string", "description": "Path relative to the workspace root"},
+       "offset": {"type": "integer", "minimum": 0}},
+     "required": ["path"], "additionalProperties": False}},
+  {"name": "run",
+   "description": "Run a shell command in the workspace with a 120 s timeout. Returns exit code, then stdout/stderr (truncated).",
+   "input_schema": {"type": "object", "properties": {
+       "command": {"type": "string"}}, "required": ["command"], "additionalProperties": False}},
+  {"name": "finish",
+   "description": "Call exactly once, on its own, when the task is complete and verified.",
+   "input_schema": {"type": "object", "properties": {
+       "summary": {"type": "string"},
+       "verified_by": {"type": "string", "description": "The command whose output proves it works"}},
+     "required": ["summary", "verified_by"]}},
 ]
 
-<span class="k">class</span> <span class="f">ToolError</span>(Exception): <span class="k">pass</span>
+class ToolError(Exception): pass
 
-<span class="k">def</span> <span class="f">safe_path</span>(p: str) -> pathlib.Path:
+def safe_path(p: str) -&gt; pathlib.Path:
     full = (ROOT / p).resolve()
-    <span class="k">if not</span> full.is_relative_to(ROOT):
-        <span class="k">raise</span> ToolError(<span class="s">f"{p} is outside the workspace. Use a relative path such as src/app.py."</span>)
-    <span class="k">return</span> full
+    if not full.is_relative_to(ROOT):
+        raise ToolError(f"{p} is outside the workspace. Use a relative path such as src/app.py.")
+    return full
 
-<span class="k">def</span> <span class="f">execute</span>(name: str, args: dict) -> str:
-    <span class="k">if</span> name == <span class="s">"read_file"</span>:
-        lines = safe_path(args[<span class="s">"path"</span>]).read_text().splitlines()
-        start = args.get(<span class="s">"offset"</span>, <span class="s">0</span>)
-        chunk = lines[start:start + <span class="s">400</span>]
-        more = <span class="s">f"\n[{len(lines) - start - len(chunk)} more lines; call again with offset={start + 400}]"</span> \
-               <span class="k">if</span> start + <span class="s">400</span> &lt; len(lines) <span class="k">else</span> <span class="s">""</span>
-        <span class="k">return</span> <span class="s">"\n"</span>.join(chunk) + more
-    <span class="k">if</span> name == <span class="s">"run"</span>:
-        r = subprocess.run(args[<span class="s">"command"</span>], shell=<span class="k">True</span>, cwd=ROOT, capture_output=<span class="k">True</span>,
-                           text=<span class="k">True</span>, timeout=<span class="s">120</span>)
-        out = (r.stdout + r.stderr)[-<span class="s">8000</span>:]            <span class="c"># keep the tail; errors live there</span>
-        <span class="k">return</span> <span class="s">f"exit={r.returncode}\n{out}"</span>
-    <span class="k">raise</span> ToolError(<span class="s">f"Unknown tool {name}"</span>)
+def execute(name: str, args: dict) -&gt; str:
+    if name == "read_file":
+        lines = safe_path(args["path"]).read_text().splitlines()
+        start = args.get("offset", 0)
+        chunk = lines[start:start + 400]
+        more = f"\n[{len(lines) - start - len(chunk)} more lines; call again with offset={start + 400}]" \
+               if start + 400 &lt; len(lines) else ""
+        return "\n".join(chunk) + more
+    if name == "run":
+        r = subprocess.run(args["command"], shell=True, cwd=ROOT, capture_output=True,
+                           text=True, timeout=120)
+        out = (r.stdout + r.stderr)[-8000:]            # keep the tail; errors live there
+        return f"exit={r.returncode}\n{out}"
+    raise ToolError(f"Unknown tool {name}")
 
-<span class="k">def</span> <span class="f">agent</span>(task: str, max_turns: int = <span class="s">40</span>, max_input_tokens: int = <span class="s">2_000_000</span>):
-    messages = [{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: task}]
-    spent = <span class="s">0</span>
-    <span class="k">for</span> turn <span class="k">in</span> range(max_turns):
-        resp = client.messages.create(model=MODEL, max_tokens=<span class="s">8000</span>, system=SYSTEM,
-                                      tools=TOOLS, messages=messages)
-        spent += resp.usage.input_tokens
-        messages.append({<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: resp.content})
+def tool_result(block, content: str, is_error: bool = False) -&gt; dict:
+    return {"type": "tool_result", "tool_use_id": block.id, "content": content, "is_error": is_error}
 
-        <span class="k">if</span> resp.stop_reason != <span class="s">"tool_use"</span>:
-            <span class="c"># The model stopped without calling finish: nudge it rather than silently accepting.</span>
-            messages.append({<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>:
-                <span class="s">"If the task is done, verify it and call `finish`. Otherwise continue."</span>})
-            <span class="k">continue</span>
+def run_tool(block, tools: list) -&gt; dict:
+    schema = next((t["input_schema"] for t in tools if t["name"] == block.name), None)
+    try:
+        if schema is None:
+            raise ToolError(f"Unknown tool {block.name}. Available: {', '.join(t['name'] for t in tools)}.")
+        Draft202012Validator(schema).validate(block.input)
+        return tool_result(block, execute(block.name, block.input))
+    except ValidationError as e:
+        return tool_result(block, f"Invalid arguments for {block.name}: {e.message}. "
+                                  "Fix the arguments and call again.", is_error=True)
+    except (ToolError, OSError, subprocess.TimeoutExpired) as e:
+        return tool_result(block, f"{type(e).__name__}: {e}", is_error=True)
+    # Anything else is a bug in the harness, not the task: let it raise.
 
-        results = []
-        <span class="k">for</span> block <span class="k">in</span> resp.content:                <span class="c"># may contain several tool calls</span>
-            <span class="k">if</span> block.type != <span class="s">"tool_use"</span>:
-                <span class="k">continue</span>
-            <span class="k">if</span> block.name == <span class="s">"finish"</span>:
-                <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"done"</span>, **block.input, <span class="s">"turns"</span>: turn + <span class="s">1</span>}
-            <span class="k">try</span>:
-                out, err = execute(block.name, block.input), <span class="k">False</span>
-            <span class="k">except</span> (ToolError, OSError, subprocess.TimeoutExpired) <span class="k">as</span> e:
-                out, err = <span class="s">f"{type(e).__name__}: {e}"</span>, <span class="k">True</span>
-            results.append({<span class="s">"type"</span>: <span class="s">"tool_result"</span>, <span class="s">"tool_use_id"</span>: block.id,
-                            <span class="s">"content"</span>: out, <span class="s">"is_error"</span>: err})
-        messages.append({<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: results})   <span class="c"># all results, one message</span>
+def tokens(usage) -&gt; int:                        # everything you pay for, cached or not
+    return sum(getattr(usage, f, 0) or 0 for f in ("input_tokens", "cache_creation_input_tokens",
+                                                   "cache_read_input_tokens", "output_tokens"))
 
-        <span class="k">if</span> spent > max_input_tokens:
-            <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"budget_exceeded"</span>, <span class="s">"turns"</span>: turn + <span class="s">1</span>}
-    <span class="k">return</span> {<span class="s">"status"</span>: <span class="s">"turn_limit"</span>, <span class="s">"turns"</span>: max_turns}</code></pre></figure>
+FINISH_ALONE = "Call finish on its own, after you've seen these results."
+NUDGE = {"end_turn": "If the task is done, verify it and call `finish`. Otherwise continue.",
+         "max_tokens": "Your reply was cut off by the output limit. Continue in smaller steps."}
+
+def agent(task: str, tools: list = TOOLS, model: str = MODEL, max_turns: int = 40,
+          max_tokens_total: int = 2_000_000):
+    messages = [{"role": "user", "content": task}]
+    spent, max_tokens = 0, 8000
+    for turn in range(max_turns):
+        resp = client.messages.create(model=model, max_tokens=max_tokens, system=SYSTEM,
+                                      tools=tools, messages=messages)
+        spent += tokens(resp.usage)
+        if spent &gt; max_tokens_total:
+            return {"status": "budget_exceeded", "turns": turn + 1, "tokens": spent}
+        calls = [b for b in resp.content if b.type == "tool_use"]
+        if resp.stop_reason == "max_tokens" and calls and resp.content[-1] is calls[-1]:
+            max_tokens = min(max_tokens * 2, 32000)    # a tool call was cut off mid-way: never run it;
+            continue                                   # retry the same request with more room
+        messages.append({"role": "assistant", "content": resp.content})
+
+        if resp.stop_reason == "tool_use" and [c.name for c in calls] == ["finish"]:
+            return {"status": "done", **calls[0].input, "turns": turn + 1, "tokens": spent}
+        if resp.stop_reason == "tool_use":         # one result per call, all in one message
+            reply = [tool_result(b, FINISH_ALONE, is_error=True) if b.name == "finish"
+                     else run_tool(b, tools) for b in calls]
+        elif resp.stop_reason in NUDGE:
+            reply = NUDGE[resp.stop_reason]
+        else:                                      # refusal, context window full: stop and report
+            return {"status": resp.stop_reason, "turns": turn + 1, "tokens": spent}
+        messages.append({"role": "user", "content": reply})
+    return {"status": "turn_limit", "turns": max_turns, "tokens": spent}</code></pre></figure>
 
 <h3>The details that matter</h3>
 <ul>
-  <li><strong>Every tool call gets exactly one result.</strong> When the model returns several <code>tool_use</code> blocks in one turn, send all their results back together in a single user message, each matched by <code>tool_use_id</code>. Dropping one corrupts the conversation.</li>
-  <li><strong>Errors are results, not exceptions.</strong> A failed command goes back to the model as <code>is_error: true</code> with a message it can act on. The harness only raises for its own faults. (12-Factor calls this "compact errors into the context window.")</li>
-  <li><strong>Completion is explicit.</strong> A <code>finish</code> tool with a required <code>verified_by</code> field makes "done" a structured claim you can check, rather than the model just going quiet. Module 5 will make the harness check it.</li>
-  <li><strong>Three independent stop conditions.</strong> Finish, turn limit, and token budget. Production adds wall-clock time and dollar cost. A run that ends on a limit returns a status, never a fake success.</li>
+  <li><strong>Every tool call gets exactly one result.</strong> When the model returns several <code>tool_use</code> blocks in one turn, send all their results back together in the next user message, each matched by <code>tool_use_id</code>, with the results before any text. That includes a call you refuse to run. Miss one and the API rejects the next request with HTTP 400: <em>tool_use ids were found without tool_result blocks immediately after</em>.</li>
+  <li><strong>Errors are results, not exceptions.</strong> A failed command goes back to the model as <code>is_error: true</code> with a message it can act on. <code>run_tool</code> catches tool faults by name (a bad path, a timeout, invalid arguments) and lets everything else raise, because anything else is a bug in your harness. (12-Factor calls this "compact errors into the context window.")</li>
+  <li><strong>Validate arguments before you run anything.</strong> Models sometimes leave out a required field, invent one, or send a string where a number belongs. Checking <code>block.input</code> against the tool's own <code>input_schema</code> turns that into a precise error ("'path' is a required property") the model can fix on its next turn, instead of a <code>KeyError</code> deep in your code. The same check refuses tools that aren't in this agent's list, which matters once subagents get a smaller toolset (Module 7). A model that repeats the same invalid call is a loop; Module 5's loop detection catches it. Providers also offer strict tool schemas (<code>strict: true</code>) that constrain generation to the schema; keep the check anyway, since it's cheap and your loop may talk to more than one model.</li>
+  <li><strong>Completion is explicit, and alone.</strong> A <code>finish</code> tool with a required <code>verified_by</code> field makes "done" a structured claim you can check, rather than the model just going quiet. If the model calls <code>finish</code> in the same turn as other tools, it hasn't seen their results yet, so the loop runs the others and answers <code>finish</code> with an error asking it to call again on its own. Module 5 will make the harness check the claim.</li>
+  <li><strong>Handle every stop reason.</strong> <code>tool_use</code> means run the tools. <code>end_turn</code> without <code>finish</code> gets a nudge. <code>max_tokens</code> means the reply was cut off: if the last block is a half-written tool call, don't run it; the API docs say to retry with a higher <code>max_tokens</code>. Anything else, such as <code>refusal</code> or <code>model_context_window_exceeded</code>, ends the run with that status. (<code>pause_turn</code> only appears when the API runs server tools such as web search for you; this loop doesn't use them.)</li>
+  <li><strong>Three independent stop conditions.</strong> Finish, turn limit, and token budget. Count every token you pay for: <code>input_tokens</code> is only the uncached part of the prompt, so add <code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code> and <code>output_tokens</code>, or the budget stops working the moment caching does (Module 4). Production adds wall-clock time and dollar cost. A run that ends on a limit returns a status, never a fake success.</li>
   <li><strong>Truncate from the right end.</strong> For command output, the tail holds the error. For file reads, page with an offset and tell the model how to get the rest.</li>
 </ul>
 
@@ -163,34 +187,66 @@ append_event(run_id, action, result)       <span class="c"># now a crash here co
 
 <h2>Leave room for middleware</h2>
 <p>Almost every improvement in later modules is "do something at a fixed point in the loop": before a model call, after it, before a tool executes, after it returns, when the agent tries to stop. LangChain's Terminal Bench gains were built as exactly these middlewares, and the Claude Agent SDK exposes the same points as hooks (<code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code>, <code>PreCompact</code>, and others). Refactor the loop once so you never have to rewrite it again:</p>
-<figure class="code"><figcaption>loop_v2.py: the same loop with hook points</figcaption>
-<pre><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+<figure class="code"><figcaption>loop_v2.py: the same loop with hook points (everything not shown is imported from loop_v1.py)</figcaption>
+<pre><code class="hl-py">from dataclasses import dataclass
+from loop_v1 import (client, MODEL, SYSTEM, TOOLS, FINISH_ALONE, NUDGE,
+                     run_tool, tool_result, tokens)
 
-<span class="k">@dataclass</span>
-<span class="k">class</span> <span class="f">Decision</span>:
-    allow: bool = <span class="k">True</span>
-    message: str = <span class="s">""</span>           <span class="c"># shown to the model if blocked</span>
+@dataclass
+class Decision:
+    allow: bool = True
+    message: str = ""                       # shown to the model if blocked
 
-<span class="k">class</span> <span class="f">Middleware</span>:
-    <span class="k">def</span> <span class="f">before_model</span>(self, messages): <span class="k">return</span> messages          <span class="c"># inject context, compact</span>
-    <span class="k">def</span> <span class="f">before_tool</span>(self, name, args) -> Decision: <span class="k">return</span> Decision()   <span class="c"># policy</span>
-    <span class="k">def</span> <span class="f">after_tool</span>(self, name, args, output: str) -> str: <span class="k">return</span> output <span class="c"># offload, annotate</span>
-    <span class="k">def</span> <span class="f">on_stop</span>(self, messages) -> str | <span class="k">None</span>: <span class="k">return</span> <span class="k">None</span>         <span class="c"># return text to keep going</span>
+class Middleware:
+    def before_model(self, messages): return messages                    # inject context, compact
+    def before_tool(self, name, args) -&gt; Decision: return Decision()     # policy
+    def after_tool(self, name, args, output: str) -&gt; str: return output  # offload, annotate
+    def on_stop(self, messages) -&gt; str | None: return None              # text means "not done yet"
 
-<span class="k">def</span> <span class="f">run_tool</span>(mw: list[Middleware], block):
-    <span class="k">for</span> m <span class="k">in</span> mw:
+def run_tool_mw(block, tools, middleware) -&gt; dict:
+    for m in middleware:
         d = m.before_tool(block.name, block.input)
-        <span class="k">if not</span> d.allow:
-            <span class="k">return</span> <span class="s">f"Blocked by policy: {d.message}"</span>, <span class="k">True</span>
-    <span class="k">try</span>:
-        out, err = execute(block.name, block.input), <span class="k">False</span>
-    <span class="k">except</span> Exception <span class="k">as</span> e:
-        out, err = <span class="s">f"{type(e).__name__}: {e}"</span>, <span class="k">True</span>
-    <span class="k">for</span> m <span class="k">in</span> mw:
-        out = m.after_tool(block.name, block.input, out)
-    <span class="k">return</span> out, err
-<span class="c"># In agent(): call before_model on messages before each request, and when the model calls
-# `finish`, ask each middleware's on_stop(); if any returns text, append it and continue.</span></code></pre></figure>
+        if not d.allow:
+            return tool_result(block, f"Blocked by policy: {d.message}", is_error=True)
+    r = run_tool(block, tools)              # validates, executes, turns tool faults into is_error
+    for m in middleware:
+        r["content"] = m.after_tool(block.name, block.input, r["content"])
+    return r
+
+def agent(task: str, tools: list = TOOLS, model: str = MODEL, max_turns: int = 40,
+          max_tokens_total: int = 2_000_000, middleware: list = ()):
+    messages = [{"role": "user", "content": task}]
+    spent, max_tokens = 0, 8000
+    for turn in range(max_turns):
+        for m in middleware:
+            messages = m.before_model(messages)
+        resp = client.messages.create(model=model, max_tokens=max_tokens, system=SYSTEM,
+                                      tools=tools, messages=messages)
+        spent += tokens(resp.usage)
+        if spent &gt; max_tokens_total:
+            return {"status": "budget_exceeded", "turns": turn + 1, "tokens": spent}
+        calls = [b for b in resp.content if b.type == "tool_use"]
+        if resp.stop_reason == "max_tokens" and calls and resp.content[-1] is calls[-1]:
+            max_tokens = min(max_tokens * 2, 32000)
+            continue
+        messages.append({"role": "assistant", "content": resp.content})
+
+        if resp.stop_reason == "tool_use" and [c.name for c in calls] == ["finish"]:
+            objection = next(filter(None, (m.on_stop(messages) for m in middleware)), None)
+            if objection is None:
+                return {"status": "done", **calls[0].input, "turns": turn + 1, "tokens": spent}
+            reply = [tool_result(calls[0], objection, is_error=True)]  # finish still gets its result
+        elif resp.stop_reason == "tool_use":
+            reply = [tool_result(b, FINISH_ALONE, is_error=True) if b.name == "finish"
+                     else run_tool_mw(b, tools, middleware) for b in calls]
+        elif resp.stop_reason in NUDGE:
+            reply = NUDGE[resp.stop_reason]
+        else:
+            return {"status": resp.stop_reason, "turns": turn + 1, "tokens": spent}
+        messages.append({"role": "user", "content": reply})
+    return {"status": "turn_limit", "turns": max_turns, "tokens": spent}</code></pre></figure>
+
+<p>Two details in <code>loop_v2.py</code> are easy to get wrong. First, when an <code>on_stop</code> check objects, its text goes back as the <code>tool_result</code> for the <code>finish</code> call, marked as an error. Appending it as a plain user message instead leaves the <code>finish</code> call unanswered, and the next request fails with HTTP 400. Second, there's no <code>except Exception</code> anywhere. A blanket catch would turn a bug in your own middleware, such as a <code>KeyError</code>, into an error message for the model, which would then spend turns trying to fix a problem it can't see. Catch the faults you expect from tools; let the rest crash so you find them.</p>
 
 <div class="note pitfall"><h4>Doom loops and silent budgets</h4>
 <p>Without a turn limit, an agent stuck on a broken approach will happily retry small variations forever. LangChain found traces with ten or more near-identical edits to the same file. Without a token budget, one bad run can cost more than a week of good ones. Put both limits in on day one, and log which one ended each run.</p></div>
@@ -198,29 +254,76 @@ append_event(run_id, action, result)       <span class="c"># now a crash here co
 <div class="note try"><h4>Watch the raw transcript</h4>
 <p>Run <code>loop_v1.py</code> on a tiny task ("make the failing test in tests/test_math.py pass") and print every message. Reading raw transcripts is the single highest-value habit in this field. Anthropic's harness-design write-up lists it first among its lessons: read the model's traces on realistic problems and tune against what you see.</p></div>
 
+<h2>If your model speaks the OpenAI format</h2>
+<p>Local model servers such as LM Studio, Ollama, vLLM and mlx-lm, and many hosted providers, expose an OpenAI-compatible Chat Completions API instead of the Messages API. The ideas in this course carry over unchanged; the wire format doesn't. This course's code uses the Anthropic shape. The Sentinel kits work with either, through a small adapter: <code>sentinel/openai_compat.py</code> in the <a href="sentinel-starter.zip" download>Sentinel starter kit</a>, which has tests for both formats.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Anthropic Messages API</th><th>OpenAI-compatible Chat Completions</th></tr></thead>
+<tbody>
+<tr><td>Tool definition</td><td><code>{"name", "description", "input_schema"}</code></td><td><code>{"type": "function", "function": {"name", "description", "parameters"}}</code></td></tr>
+<tr><td>Where calls appear</td><td><code>tool_use</code> blocks in <code>content</code>, with <code>id</code>, <code>name</code> and <code>input</code> as an object</td><td><code>message.tool_calls</code>, with <code>id</code>, <code>function.name</code> and <code>function.arguments</code> as a JSON <em>string</em>. The reference warns it isn't always valid JSON and may include parameters your schema doesn't define, so parse it inside your error handling</td></tr>
+<tr><td>Sending results back</td><td>One user message with a <code>tool_result</code> block per call, matched by <code>tool_use_id</code></td><td>One <code>role: "tool"</code> message per call, matched by <code>tool_call_id</code></td></tr>
+<tr><td>Marking an error</td><td><code>is_error: true</code></td><td>No flag; say so in the content (for example, start it with <code>ERROR:</code>)</td></tr>
+<tr><td>Stop signal</td><td><code>stop_reason</code>: <code>tool_use</code>, <code>end_turn</code>, <code>max_tokens</code>, …</td><td><code>finish_reason</code>: <code>tool_calls</code>, <code>stop</code>, <code>length</code>, …</td></tr>
+<tr><td>Parallel calls</td><td>On by default; turn off with <code>disable_parallel_tool_use</code> inside <code>tool_choice</code></td><td>On by default; turn off with <code>parallel_tool_calls: false</code></td></tr>
+<tr><td>Strict schemas</td><td><code>strict: true</code> on a tool definition</td><td><code>strict: true</code> inside <code>function</code>; Chat Completions defaults to non-strict</td></tr>
+<tr><td>Prompt caching</td><td>A top-level <code>cache_control</code> for automatic caching, or up to four explicit breakpoints on content blocks</td><td>Automatic prefix caching on OpenAI's own models, with explicit breakpoints on the newest ones. Local servers vary: check whether yours reuses the prefix between requests</td></tr>
+<tr><td>Token usage</td><td><code>input_tokens</code> (uncached part only), <code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code>, <code>output_tokens</code></td><td><code>prompt_tokens</code> (cached tokens included), <code>prompt_tokens_details.cached_tokens</code>, <code>completion_tokens</code></td></tr>
+</tbody></table></div>
+<p>The one row that changes your code most is the arguments string. Parse it where a failure becomes a result the model can fix, then hand it to the same <code>run_tool</code>:</p>
+<figure class="code"><figcaption>openai_compat.py: the tool-call half of an adapter</figcaption>
+<pre><code class="hl-py">import json
+from types import SimpleNamespace
+from loop_v1 import TOOLS, run_tool
+
+def to_openai(tools: list) -&gt; list:                   # same definitions, OpenAI's wrapper
+    return [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+             "parameters": t["input_schema"]}} for t in tools]
+
+def run_openai_calls(msg, tools: list = TOOLS) -&gt; list:
+    """msg is response.choices[0].message from an OpenAI-compatible server."""
+    out = []
+    for call in msg.tool_calls or []:
+        try:
+            args = json.loads(call.function.arguments)    # a string, and not always valid JSON
+        except json.JSONDecodeError as e:
+            out.append({"role": "tool", "tool_call_id": call.id, "content":
+                        f"ERROR: arguments for {call.function.name} are not valid JSON ({e.msg}). Send them again."})
+            continue
+        r = run_tool(SimpleNamespace(id=call.id, name=call.function.name, input=args), tools)
+        out.append({"role": "tool", "tool_call_id": call.id,
+                    "content": ("ERROR: " if r["is_error"] else "") + r["content"]})
+    return out   # one role:"tool" message per call; append them all after the assistant message</code></pre></figure>
+<p>Two smaller traps: a budget that adds <code>cached_tokens</code> to <code>prompt_tokens</code> counts the cached part twice, and some local servers ignore <code>parallel_tool_calls</code> or never return more than one call, so test with your actual server rather than the documentation.</p>
+
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Use a workflow when the steps are predictable; use an agent only when they aren't.</li>
   <li>The model proposes, the harness executes. Every guardrail lives in that gap.</li>
-  <li>Return every tool result, send errors back as data, make completion an explicit tool call, and enforce several stop conditions.</li>
+  <li>Return exactly one result for every tool call, including a <code>finish</code> you reject. Send errors back as data, validate arguments against the schema, and let only your own bugs raise.</li>
+  <li>Make completion an explicit tool call on its own, handle every stop reason, and budget every token you pay for, cached or not.</li>
   <li>Own the loop. Model the run as an event log so pause, resume and replay come for free.</li>
   <li>Add hook points now: before_model, before_tool, after_tool, on_stop.</li>
+  <li>OpenAI-compatible servers carry the same loop in a different format: tool arguments arrive as a string to parse, and results go back one message per call.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
-<div class="q" data-correct="1"><p class="q-prompt">The model returns three <code>tool_use</code> blocks in one response. What should the harness send next?</p>
-<ol><li><button>The first result only, then let the model re-request the others</button></li><li><button>One user message containing three <code>tool_result</code> blocks, each with its matching <code>tool_use_id</code></button></li><li><button>Three separate user messages, one per result</button></li><li><button>A summary of the three results as plain text</button></li></ol>
-<p class="q-why">Each tool call must be answered, and the answers go together in the next user turn, matched by ID. Anything else leaves dangling calls the API will reject or the model will misread.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Your <code>on_stop</code> check rejects a <code>finish</code> call, so the loop appends <code>{"role": "user", "content": "make check failed: …"}</code> and calls the API again. The API returns HTTP 400: <em>tool_use ids were found without tool_result blocks immediately after</em>. What's the fix?</p>
+<ol><li><button>Retry the request with backoff; a 400 here is usually transient</button></li><li><button>Delete the <code>finish</code> block from the last assistant message, then send the objection as a user message</button></li><li><button>Send the objection as the <code>tool_result</code> for the <code>finish</code> call's <code>tool_use_id</code>, marked <code>is_error</code></button></li><li><button>Move the objection into the system prompt for the next request</button></li></ol>
+<p class="q-why">Every <code>tool_use</code> needs a matching <code>tool_result</code> in the next user message, including a call you refuse. Deleting the block would also pass, but it edits history (breaking the cache) and erases the record that the model tried to finish. A 400 is a malformed request, not a transient failure.</p></div>
 <div class="q" data-correct="2"><p class="q-prompt">A shell command fails with a stack trace. What's the best default?</p>
 <ol><li><button>Raise an exception and end the run</button></li><li><button>Retry silently three times before telling the model</button></li><li><button>Return the error to the model as a tool result marked <code>is_error</code>, trimmed to the useful part</button></li><li><button>Hide the error and return an empty string</button></li></ol>
 <p class="q-why">The model can only recover from what it can see. Silent retries hide evidence, and Module 4 shows why keeping failures in context helps the model avoid repeating them.</p></div>
 <div class="q" data-correct="0"><p class="q-prompt">Why give the agent an explicit <code>finish</code> tool instead of treating "no more tool calls" as done?</p>
-<ol><li><button>It turns completion into a structured claim the harness can check before accepting</button></li><li><button>It saves output tokens</button></li><li><button>The API requires it</button></li><li><button>It prevents the model from calling tools in parallel</button></li></ol>
+<ol><li><button>It turns completion into a structured claim the harness can check before accepting</button></li><li><button>It saves output tokens, because the model stops writing prose at the end</button></li><li><button>It lets the loop end without the extra request that <code>end_turn</code> needs</button></li><li><button>It prevents the model from calling tools in parallel</button></li></ol>
 <p class="q-why">A structured claim (summary plus the command that proves it) gives an <code>on_stop</code> check something to verify. Premature "I'm done" is one of the most common published failure modes.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">Your agent runs on a local OpenAI-compatible server. Now and then the loop crashes with <code>json.decoder.JSONDecodeError</code> inside your tool-dispatch code. What's the right fix?</p>
+<ol><li><button>Parse <code>function.arguments</code> inside your error handling and send the failure back as that call's <code>role: "tool"</code> result, so the model can resend</button></li><li><button>Lower the temperature to zero so the model always writes valid JSON</button></li><li><button>Wrap the whole loop in <code>try/except Exception</code> and restart the turn</button></li><li><button>Switch the server to <code>parallel_tool_calls: false</code></button></li></ol>
+<p class="q-why">In this format, arguments are a string the model wrote, and the API reference warns it isn't always valid JSON. That's a tool-call failure, so it belongs in the results like any other. Temperature reduces it but doesn't prevent it, a blanket catch hides your own bugs, and parallel calls are unrelated.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w2)"><h2>Exercise: give the loop a stop hook</h2>
-<p>Using <code>loop_v2.py</code>, write a <code>RequireVerification</code> middleware. When the model calls <code>finish</code>, its <code>on_stop</code> re-runs the command in <code>verified_by</code>. If the exit code isn't zero, it returns "Your verification command failed: …" and the loop continues.</p>
-<details><summary>Hint</summary><p>Have the loop pass the finish block's input into <code>on_stop</code>, or stash it on the middleware in <code>before_tool</code>. Cap how many times the hook can reject (say, three) so it can't create its own infinite loop.</p></details>
+<section class="exercise" style="--wire:var(--w2)"><h2>Optional exercise: give the loop a stop hook</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
+<p>Using <code>loop_v2.py</code>, write a <code>RequireVerification</code> middleware. When the model calls <code>finish</code>, its <code>on_stop</code> re-runs the command in <code>verified_by</code>. If the exit code isn't zero, it returns "Your verification command failed: …", which the loop sends back as the <code>finish</code> call's error result, and the run continues.</p>
+<details><summary>Hint</summary><p>When <code>on_stop</code> runs, the last message is the assistant turn that called <code>finish</code>, so read <code>verified_by</code> from the <code>tool_use</code> block in <code>messages[-1]["content"]</code>. Give the re-run a timeout, and cap how many times the hook can reject (say, three) so it can't create its own infinite loop. Test it with a fake client that returns scripted responses, so you can check the HTTP 400 case without spending tokens.</p></details>
 </section>
 
 <h2>Read the originals</h2>
@@ -228,6 +331,11 @@ append_event(run_id, action, result)       <span class="c"># now a crash here co
   <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> — Anthropic, December 2024</li>
   <li><a href="https://github.com/humanlayer/12-factor-agents">12-Factor Agents</a> — HumanLayer (Dex Horthy)</li>
   <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks">Agent SDK: hooks</a> — Claude Code documentation</li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a> — Claude API documentation (result placement, <code>is_error</code>, the HTTP 400)</li>
+  <li><a href="https://platform.claude.com/docs/en/api/handling-stop-reasons">Handling stop reasons</a> — Claude API documentation</li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Parallel tool use</a> — Claude API documentation</li>
+  <li><a href="https://developers.openai.com/api/docs/guides/function-calling">Function calling</a> — OpenAI API documentation</li>
+  <li><a href="https://developers.openai.com/api/reference/resources/chat">Chat Completions reference</a> — OpenAI API documentation (<code>tool_calls</code>, <code>finish_reason</code>, usage fields)</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

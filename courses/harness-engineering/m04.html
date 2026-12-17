@@ -1,7 +1,7 @@
 <section class="module" id="m4" data-title="Context engineering in the harness" data-wire="var(--w4)" data-group="Foundations">
 <div class="wire-band" style="--wire:var(--w4)"></div>
 <header class="mod-head">
-  <p class="mod-num">Module 4 of 12 · 60 minutes</p>
+  <p class="mod-num">Module 4 of 12 · 75 minutes</p>
   <h1>Context: the budget you spend on every step</h1>
   <p class="lede">The context window is the agent's entire working memory, it gets worse as it fills, and in agent workloads it's re-read on every single step. The harness decides what goes in, in what order, and what gets moved out. Getting this right improves quality and cuts cost at the same time.</p>
 </header>
@@ -13,6 +13,8 @@
     <li>Lay out a context so the prompt cache keeps hitting.</li>
     <li>Replace a monolithic instruction file with a map and progressive disclosure.</li>
     <li>Choose between compaction, offloading to files, recitation and subagents for long tasks.</li>
+    <li>Estimate what a run costs with and without caching, and see why a cache that never hits costs more than no cache.</li>
+    <li>Decide which model handles which call, and measure the choice instead of assuming it.</li>
   </ul>
 </div>
 
@@ -21,7 +23,7 @@
 <p>The practical rule: find the smallest set of high-signal tokens that makes the next step likely to go well.</p>
 
 <h2>The economics: agents are input-bound</h2>
-<p>In a chat, input and output are comparable. In an agent loop, the whole history is re-sent every step while each step's output is short. Manus reports an average input-to-output ratio of about 100:1 over tasks of roughly 50 tool calls. That makes the prompt cache the dominant cost lever. Their example: with Claude Sonnet, cached input cost $0.30 per million tokens against $3.00 uncached, a tenfold difference, and cache hits cut time-to-first-token as well. Manus calls KV-cache hit rate the single most important metric for a production agent.</p>
+<p>In a chat, input and output are comparable. In an agent loop, the whole history is re-sent every step while each step's output is short. Manus reports an average input-to-output ratio of about 100:1 over tasks of roughly 50 tool calls. That makes the prompt cache the dominant cost lever. Their example: with Claude Sonnet, cached input cost $0.30 per million tokens against $3.00 uncached, a tenfold difference, and cache hits cut time-to-first-token as well. Manus calls KV-cache hit rate the single most important metric for a production agent. At list prices for Claude Sonnet 5.5 in December 2026, the gap is twentyfold: $0.10 per million cached tokens against $2.00 uncached. Writing to the cache costs a little more than plain input ($2.50 per million for the five-minute cache), which matters below.</p>
 <p>Caching works on exact prefixes. Change one token and everything after it is recomputed. So the layout of your context is a design decision:</p>
 <figure class="diagram">
 <svg viewBox="0 0 680 190" role="img" aria-label="Context layout from front to back: stable system prompt and tools, session-stable project map, append-only history, and a fresh tail with the current plan.">
@@ -48,6 +50,17 @@
   <li><strong>Mark cache breakpoints</strong> where your provider supports them, at least at the end of the system prompt, and remember cached prefixes expire after a period of inactivity.</li>
   <li><strong>Keep tool definitions stable</strong> for the whole run (Module 3).</li>
 </ul>
+<h3>What it costs: a worked example</h3>
+<p>Take a 30-turn run on Claude Sonnet 5.5 at its list prices on December 17, 2026: $2 per million input tokens, $2.50 per million to write the five-minute cache, $0.10 per million to read it, and $10 per million output tokens. The system prompt and tools are 12,000 tokens, and each turn adds about 3,000 tokens of tool results and 400 of output. By turn 30 the prompt is about 111,000 tokens, and the run has sent 1.84 million input tokens in total. With automatic caching, each request reads everything up to the previous turn from the cache and writes only what's new.</p>
+<div class="tbl"><table>
+<thead><tr><th>Scenario</th><th>Cache writes</th><th>Cache reads</th><th>Uncached input</th><th>Output</th><th>Total</th></tr></thead>
+<tbody>
+<tr><td>No caching</td><td>none</td><td>none</td><td>1.84M tokens, $3.68</td><td>$0.12</td><td><strong>$3.80</strong></td></tr>
+<tr><td>Caching, every turn hits</td><td>0.11M, $0.28</td><td>1.73M, $0.17</td><td>none</td><td>$0.12</td><td><strong>$0.57</strong></td></tr>
+<tr><td>One rewrite at turn 10 (an edited early message, or a compaction)</td><td>0.15M, $0.37</td><td>1.69M, $0.17</td><td>none</td><td>$0.12</td><td><strong>$0.66</strong></td></tr>
+<tr><td>From turn 10, the front of the prompt changes on every request (a timestamp to the second)</td><td>1.65M, $4.12</td><td>0.19M, $0.02</td><td>none</td><td>$0.12</td><td><strong>$4.26</strong></td></tr>
+</tbody></table></div>
+<p>Three things stand out. Caching cuts this run's cost by about 85%. One break costs little, because only that turn pays full price, which is why occasional compaction is fine. And a prompt whose front changes on every request costs more than no caching at all: every turn pays the write premium and reads nothing back. That's the failure the hit-rate metric exists to catch. The table also leaves out latency, the other half of the case for caching.</p>
 
 <h2>The system prompt: find the right altitude</h2>
 <p>Anthropic describes two failure modes. Too low: brittle, hard-coded if-else rules that try to anticipate every case. Too high: vague guidance that assumes the model shares context it doesn't have. The target is in between, specific enough to steer and loose enough to let the model use judgment.</p>
@@ -112,6 +125,7 @@ that are fully explained by one line."""</span>
         <span class="k">return</span> [task, {<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: <span class="s">"Summary of work so far:\n"</span> + summary},
                 {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Continue from the summary. Re-read any file before editing it."</span>}]</code></pre></figure>
 <p>Compaction rewrites history, so it costs one cache miss each time it runs. Trigger it rarely and at a threshold, not every turn. Also make sure any pending tool call has its result before you compact, so you never split a <code>tool_use</code> from its <code>tool_result</code>.</p>
+<p>Clearing old tool results has the same cost, even though it looks free. Removing anything from earlier in the history changes the prefix, so the next request rewrites the cache from that point on. Anthropic's context-editing documentation says so directly: clearing tool results invalidates cached prefixes, so clear enough at once to be worth it. Its <code>clear_at_least</code> setting skips a clear that wouldn't free a minimum number of tokens. Do the same in your own middleware: clear in batches when the context crosses a threshold, never one old result per turn.</p>
 
 <h3>2. The filesystem as memory</h3>
 <p>Manus treats the sandbox filesystem as unlimited, persistent context the agent can read and write. Large observations are dropped from the window as long as a pointer (path or URL) remains, which Manus calls restorable compression because nothing is lost. Anthropic's version is structured note-taking: the agent maintains a NOTES.md or to-do file outside the window. Their example is Claude playing Pokémon, keeping coherent progress across thousands of steps through its own notes.</p>
@@ -134,6 +148,19 @@ that are fully explained by one line."""</span>
 
 <div class="sim" data-sim="context-budget" style="--wire:var(--w4)" data-title="Watch the context fill" data-lede="Run a long task with and without a context strategy."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
 
+<h2>Which model for which call</h2>
+<p>A harness makes several kinds of model call, and they don't all need the same model. Exploration, summaries and routing decisions are many, short and narrow; planning, synthesis and evaluation are few and decide the outcome. Price spreads are wide enough to matter: in December 2026, Claude Haiku 5.5 lists at $0.10 per million input tokens for prompts up to 100,000 tokens, a twentieth of Sonnet 5.5's $2.00, and Opus 5.5 at $4.00, twice Sonnet's.</p>
+<div class="tbl"><table>
+<thead><tr><th>Call</th><th>What it needs</th><th>Starting point</th><th>How it fails if the model is too small</th></tr></thead>
+<tbody>
+<tr><td>Subagent exploration: searching logs, reading files, surveying options</td><td>Breadth, many cheap calls, a short summary</td><td>Small, fast model</td><td>Confident summaries that miss the one relevant line</td></tr>
+<tr><td>Compaction summaries</td><td>Recall of facts already in the context</td><td>Small or mid-size model</td><td>Drops the files changed or the command that proved something, so the agent redoes finished work</td></tr>
+<tr><td>Classifiers and routers: triage, intent, "is this safe to run?"</td><td>One structured decision</td><td>Small model, or code if a rule will do</td><td>Misroutes that every later step inherits</td></tr>
+<tr><td>Planning and final synthesis</td><td>Judgment across everything gathered</td><td>Frontier model</td><td>Plausible plans that skip a step</td></tr>
+<tr><td>Evaluation and grading</td><td>Catching what the generator missed</td><td>At least as capable as the generator, ideally a different model</td><td>Agrees with whatever it's shown</td></tr>
+</tbody></table></div>
+<p>Treat the table as a starting point, not a rule. Run your evaluation suite (Module 10) with each candidate model in each role, and keep the cheapest one that holds the score. Reasoning effort is the same kind of setting: Module 5's "reasoning sandwich" result, where maximum effort only for planning and verification beat maximum effort everywhere, is one data point, measured on one benchmark with one model.</p>
+
 <h2>Two counter-intuitive rules</h2>
 <h3>Keep the wrong stuff in</h3>
 <p>When an action fails, the instinct is to clean up: retry silently, drop the failed attempt, reset. Manus argues the opposite. Leaving the failed action and its error in the context lets the model update its beliefs and makes it less likely to repeat the mistake. Error recovery, they note, is one of the clearest signs of real agentic behavior, and one that most benchmarks under-test.</p>
@@ -150,27 +177,33 @@ that are fully explained by one line."""</span>
   <li>Instruction files should be maps (about 100 lines) into a versioned docs tree, checked by CI.</li>
   <li>Disclose progressively: references and skills up front, details on demand.</li>
   <li>For long work: compaction, files as memory, plan recitation at the tail, and subagents. Keep failures visible; vary repetitive serialization.</li>
+  <li>Price a run by its four token types. A prompt whose front changes every request costs more than no caching, and clearing old results breaks the cache too, so clear in batches.</li>
+  <li>Route calls by what they need: small models for exploration, summaries and routing; frontier models for planning, synthesis and grading. Measure each choice with your evals.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
 <div class="q" data-correct="1"><p class="q-prompt">Your cache hit rate is near zero. Which change is most likely the cause?</p>
 <ol><li><button>You added a <code>todo.md</code> rewrite at the end of each turn</button></li><li><button>The system prompt starts with the current time to the second</button></li><li><button>You append tool results after each call</button></li><li><button>You use 12 tools instead of 8</button></li></ol>
 <p class="q-why">A value that changes every request at the very front invalidates the entire prefix. Changes at the tail, or appended history, leave the cached prefix intact.</p></div>
-<div class="q" data-correct="2"><p class="q-prompt">Why did OpenAI's Codex team shrink AGENTS.md to about 100 lines?</p>
-<ol><li><button>The model has a hard limit on instruction file length</button></li><li><button>To save money on output tokens</button></li><li><button>A huge file crowded out task context, flattened priorities, went stale, and couldn't be checked; a map pointing into versioned docs fixed all four</button></li><li><button>Agents don't read instruction files</button></li></ol>
-<p class="q-why">The short file is a stable entry point. Detail lives in docs that CI keeps fresh and the agent reads on demand.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Your loop logs usage per turn. The system prompt and tools are 12,000 tokens, the task message 600 and the first assistant turn 400. Turn 2: read 44,000, write 3,400, uncached 2,600 (88% hit rate). Turn 3: read 13,000, write 39,800, uncached 800 (24%). Turns 4 and 5 look like turn 3, with reads a few hundred tokens further along each time. What changed?</p>
+<ol><li><button>A middleware started writing the current time into the system prompt</button></li><li><button>A middleware started replacing the oldest remaining tool result with a one-line stub on every turn</button></li><li><button>The five-minute cache expired between turns 2 and 3</button></li><li><button>The model started making parallel tool calls, so turns got longer</button></li></ol>
+<p class="q-why">The cache matches the prefix up to the first changed token. Reads stopping right after the first assistant turn point to an edit at the first tool result, and the creep forward fits clearing one result per turn. A timestamp in the system prompt would stop reads before 12,000; an expired cache reads nothing; parallel calls only append. Clear in batches instead.</p></div>
 <div class="q" data-correct="0"><p class="q-prompt">What does recitation (rewriting <code>todo.md</code> each step) accomplish?</p>
 <ol><li><button>It moves the current plan to the end of the context, where the model attends most</button></li><li><button>It shrinks the context window</button></li><li><button>It improves the cache hit rate</button></li><li><button>It replaces the need for tests</button></li></ol>
 <p class="q-why">Over long tasks, the original goal sinks into the middle. Restating the plan at the tail counters drift and "lost in the middle".</p></div>
 <div class="q" data-correct="3"><p class="q-prompt">An agent's last command failed. What does Manus recommend?</p>
 <ol><li><button>Remove the failed attempt so the context stays clean</button></li><li><button>Retry silently until it works</button></li><li><button>Reset the session</button></li><li><button>Leave the failed action and its error in context</button></li></ol>
 <p class="q-why">Visible failures let the model learn within the run. Hiding them removes exactly the evidence it needs not to repeat the mistake.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">To save money, you moved compaction summaries to a small model. Cost per run fell 30%, but after each compaction the agent re-edits files it already fixed and re-runs tests that already passed. What's the best next step?</p>
+<ol><li><button>Move every call back to the frontier model</button></li><li><button>Compact more often, so each summary covers less</button></li><li><button>Replay saved transcripts through each candidate model, check that the summaries keep the files changed and the commands that proved things, and use the cheapest model that passes</button></li><li><button>Add "don't redo finished work" to the system prompt</button></li></ol>
+<p class="q-why">The symptom says the summaries lose recall, which is measurable. Test the role with your own transcripts and pick by the result; reverting everything throws away the savings, and a prompt line can't restore facts the summary dropped.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w4)"><h2>Exercise: measure, then restructure</h2>
+<section class="exercise" style="--wire:var(--w4)"><h2>Optional exercise: measure, then restructure</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <ol>
   <li>Log <code>cache_read_input_tokens</code>, <code>cache_creation_input_tokens</code> and <code>input_tokens</code> from each response in your loop and compute the hit rate for a 30-step task.</li>
-  <li>Move anything volatile out of the prefix, sort JSON keys, add a cache breakpoint after the system prompt, and measure again.</li>
+  <li>Move anything volatile out of the prefix, sort JSON keys, add a cache breakpoint after the system prompt, and measure again. Price both runs with the four token types, as in the worked example.</li>
   <li>Rewrite your project instruction file as a map under 120 lines, with the detail moved into a <code>docs/</code> tree. Add a CI check that fails if a path the map references doesn't exist.</li>
 </ol>
 </section>
@@ -181,6 +214,9 @@ that are fully explained by one line."""</span>
   <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Context Engineering for AI Agents: Lessons from Building Manus</a> — Manus</li>
   <li><a href="https://openai.com/index/harness-engineering/">Harness engineering</a> — OpenAI (the AGENTS.md and knowledge-base sections)</li>
   <li><a href="https://cognition.ai/blog/dont-build-multi-agents">Don't Build Multi-Agents</a> — Cognition (where "context engineering" took off)</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching</a> — Claude API documentation (automatic and explicit caching, usage fields)</li>
+  <li><a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Context editing</a> — Claude API documentation (clearing tool results, <code>clear_at_least</code>)</li>
+  <li><a href="https://platform.claude.com/docs/en/about-claude/pricing">Pricing</a> — Claude API documentation (list prices used in the worked example, checked December 17, 2026)</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

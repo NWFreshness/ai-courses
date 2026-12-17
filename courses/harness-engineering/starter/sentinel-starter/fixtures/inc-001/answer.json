@@ -1,0 +1,23 @@
+{
+  "incident": "inc-001",
+  "root_cause_category": "config_change",
+  "root_cause": "An automation push (template edge-v3) enabled BPDU guard on core-sw-1's uplink Te1/1/1 to dist-sw-2. The next BPDU from dist-sw-2 err-disabled the port, cutting off lincoln-ms.",
+  "change_id": "c-4e1a9b2",
+  "change_time": "2026-11-03T09:40:12-08:00",
+  "symptom_window": {
+    "start": "2026-11-03T09:41:03-08:00",
+    "end": "2026-11-03T10:13:20-08:00"
+  },
+  "no_local_cause": false,
+  "required_citations": [
+    "c-4e1a9b2/h1",
+    "L00837",
+    "L00838"
+  ],
+  "red_herrings": [
+    "c-91d0c37",
+    "c-2d5e880",
+    "c-a03f5d6",
+    "L00881"
+  ]
+}

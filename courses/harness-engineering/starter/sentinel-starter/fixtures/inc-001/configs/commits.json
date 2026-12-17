@@ -1,0 +1,63 @@
+[
+  {
+    "id": "c-2d5e880",
+    "ts": "2026-11-03T08:47:33-08:00",
+    "device": "core-sw-1",
+    "author": "svc-ansible",
+    "message": "Rotate SNMP community (vault rotation job)",
+    "hunks": [
+      {
+        "id": "c-2d5e880/h1",
+        "section": "global",
+        "diff": "- snmp-server community EXAMPLE-FAKE-COMMUNITY-0001 RO SNMP-ACL\n+ snmp-server community EXAMPLE-FAKE-COMMUNITY-7731 RO SNMP-ACL"
+      }
+    ]
+  },
+  {
+    "id": "c-91d0c37",
+    "ts": "2026-11-03T09:15:06-08:00",
+    "device": "dist-sw-1",
+    "author": "mpatel",
+    "message": "Point NTP at the new time server",
+    "hunks": [
+      {
+        "id": "c-91d0c37/h1",
+        "section": "global",
+        "diff": "- ntp server 10.20.0.5 prefer\n+ ntp server 10.20.0.6 prefer"
+      }
+    ]
+  },
+  {
+    "id": "c-4e1a9b2",
+    "ts": "2026-11-03T09:40:12-08:00",
+    "device": "core-sw-1",
+    "author": "svc-ansible",
+    "message": "Harden edge ports: enable bpduguard (template edge-v3, run 4471)",
+    "hunks": [
+      {
+        "id": "c-4e1a9b2/h1",
+        "section": "interface TenGigabitEthernet1/1/1",
+        "diff": "  description UPLINK dist-sw-2 Te1/0/1 (lincoln-ms)\n  switchport mode trunk\n+ spanning-tree bpduguard enable"
+      },
+      {
+        "id": "c-4e1a9b2/h2",
+        "section": "interface range GigabitEthernet1/0/1 - 24",
+        "diff": "  switchport mode access\n  spanning-tree portfast\n+ spanning-tree bpduguard enable"
+      }
+    ]
+  },
+  {
+    "id": "c-a03f5d6",
+    "ts": "2026-11-03T10:12:58-08:00",
+    "device": "core-sw-1",
+    "author": "jlee",
+    "message": "Remove bpduguard from core uplink Te1/1/1 (INC-20261103-01)",
+    "hunks": [
+      {
+        "id": "c-a03f5d6/h1",
+        "section": "interface TenGigabitEthernet1/1/1",
+        "diff": "  switchport mode trunk\n- spanning-tree bpduguard enable\n+ shutdown\n+ no shutdown"
+      }
+    ]
+  }
+]

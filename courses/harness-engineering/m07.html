@@ -49,10 +49,11 @@
 <pre><code>DELEGATE = {
   <span class="s">"name"</span>: <span class="s">"delegate"</span>,
   <span class="s">"description"</span>: (
-    <span class="s">"Hand a self-contained, READ-ONLY investigation to a helper agent with a fresh context. "</span>
+    <span class="s">"Hand a self-contained investigation to a helper agent with a fresh context. The helper can "</span>
+    <span class="s">"read and search but not change anything, except notes it saves under .harness/notes/. "</span>
     <span class="s">"Use for: searching a large codebase or log set, surveying options, reproducing a bug. "</span>
     <span class="s">"Do not use for changes to files; make those yourself so decisions stay consistent. "</span>
-    <span class="s">"Several delegate calls in one turn run in parallel."</span>),
+    <span class="s">"Several delegate calls in one turn run concurrently."</span>),
   <span class="s">"input_schema"</span>: {<span class="s">"type"</span>: <span class="s">"object"</span>, <span class="s">"properties"</span>: {
       <span class="s">"objective"</span>:   {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"description"</span>: <span class="s">"What to find out, and why it matters to the parent task"</span>},
       <span class="s">"context"</span>:     {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"description"</span>: <span class="s">"Decisions already made and constraints the helper must respect"</span>},
@@ -61,18 +62,61 @@
     <span class="s">"required"</span>: [<span class="s">"objective"</span>, <span class="s">"deliverable"</span>]},
 }
 
-READ_ONLY_TOOLS = [t <span class="k">for</span> t <span class="k">in</span> TOOLS <span class="k">if</span> t[<span class="s">"name"</span>] <span class="k">in</span> {<span class="s">"read_file"</span>, <span class="s">"grep"</span>, <span class="s">"logs_search"</span>}] + [FINISH]
+WRITE_NOTE = {
+  <span class="s">"name"</span>: <span class="s">"write_note"</span>,
+  <span class="s">"description"</span>: <span class="s">"Save a long finding as a Markdown file in .harness/notes/ and get its path back. "</span>
+                 <span class="s">"Your only write. Use it instead of pasting large lists into your final summary."</span>,
+  <span class="s">"input_schema"</span>: {<span class="s">"type"</span>: <span class="s">"object"</span>, <span class="s">"properties"</span>: {
+      <span class="s">"name"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"pattern"</span>: <span class="s">"^[a-z0-9-]+\\.md$"</span>, <span class="s">"description"</span>: <span class="s">"e.g. date-parsing-sites.md"</span>},
+      <span class="s">"text"</span>: {<span class="s">"type"</span>: <span class="s">"string"</span>, <span class="s">"maxLength"</span>: <span class="s">200000</span>}},
+    <span class="s">"required"</span>: [<span class="s">"name"</span>, <span class="s">"text"</span>]},
+}
+
+NOTES = ROOT / <span class="s">".harness"</span> / <span class="s">"notes"</span>
+
+<span class="k">def</span> <span class="f">write_note</span>(name: str, text: str) -&gt; str:      <span class="c"># add a branch for it in execute()</span>
+    path = (NOTES / name).resolve()
+    <span class="k">if</span> path.parent != NOTES.resolve() <span class="k">or</span> path.suffix != <span class="s">".md"</span>:
+        <span class="k">raise</span> ToolError(<span class="s">"Notes must be .md files directly in .harness/notes/, e.g. date-parsing-sites.md"</span>)
+    <span class="k">if</span> len(text) &gt; <span class="s">200_000</span>:
+        <span class="k">raise</span> ToolError(<span class="s">"That note is over 200,000 characters. Summarize it or split it into parts."</span>)
+    NOTES.mkdir(parents=<span class="k">True</span>, exist_ok=<span class="k">True</span>)
+    path.write_text(text)
+    <span class="k">return</span> <span class="s">f"Saved .harness/notes/{name} ({len(text):,} characters)"</span>
+
+HELPER_TOOLS = [t <span class="k">for</span> t <span class="k">in</span> TOOLS <span class="k">if</span> t[<span class="s">"name"</span>] <span class="k">in</span> {<span class="s">"read_file"</span>, <span class="s">"grep"</span>, <span class="s">"logs_search"</span>}] + [WRITE_NOTE, FINISH]
+SUBAGENT_MODEL = os.environ.get(<span class="s">"SUBAGENT_MODEL"</span>, MODEL)   <span class="c"># exploration can often use a cheaper model</span>
 
 <span class="k">def</span> <span class="f">delegate</span>(objective, deliverable, context=<span class="s">""</span>, budget_turns=<span class="s">15</span>):
     brief = (<span class="s">f"## Objective\n{objective}\n\n## Context from the lead agent\n{context or 'None'}\n\n"</span>
              <span class="s">f"## Deliverable\n{deliverable}\nKeep the final summary under 1,500 tokens. If you find "</span>
-             <span class="s">f"something large, write it to .harness/notes/ and return the path.\n\n"</span>
-             <span class="s">"## Rules\nRead-only. Cite file paths or log lines for every claim. "</span>
-             <span class="s">"Say clearly what you could not determine."</span>)
-    result = agent(brief, tools=READ_ONLY_TOOLS, max_turns=budget_turns)
+             <span class="s">f"something large, save it with write_note and return the path.\n\n"</span>
+             <span class="s">"## Rules\nChange nothing: write_note is your only write. Cite file paths or log lines "</span>
+             <span class="s">"for every claim. Say clearly what you could not determine."</span>)
+    result = agent(brief, tools=HELPER_TOOLS, model=SUBAGENT_MODEL, max_turns=budget_turns)
     trace_id = save_subagent_trace(result)                 <span class="c"># full transcript kept for debugging</span>
     <span class="k">return</span> <span class="s">f"[helper {trace_id}, status={result['status']}]\n{result.get('summary', '')}"</span></code></pre></figure>
-<p>Design choices in that tool map directly onto the lessons above. The helper is read-only, so it can't make conflicting writes. The brief forwards decisions already made, which is Cognition's "share context". The deliverable is specified, which avoids the vague-task failure Anthropic describes, where subagents duplicate each other's work or wander. The answer is bounded, with big findings passed by file path. And the full trace is saved, because when a synthesis goes wrong you'll need to see what the helper actually did.</p>
+<p>Design choices in that tool map directly onto the lessons above. The helper is read-only except for its notes folder, so it can't make conflicting writes to the work itself, and <code>write_note</code> is path-checked and size-capped like any other tool. The brief forwards decisions already made, which is Cognition's "share context". The deliverable is specified, which avoids the vague-task failure Anthropic describes, where subagents duplicate each other's work or wander. The answer is bounded, with big findings passed by file path. And the full trace is saved, because when a synthesis goes wrong you'll need to see what the helper actually did.</p>
+<p>The helper also runs on <code>SUBAGENT_MODEL</code>. Exploration is mostly reading and filtering, which is often a good fit for a cheaper, faster model, while the lead keeps the stronger one for synthesis. Treat that as a change to measure, not a default: compare the lead's final answers, total cost and wall-clock time with and without the switch on the same tasks (Module 10).</p>
+<h3>Making "run concurrently" true</h3>
+<p>The model only asks for tool calls; running them is the harness's job, and the loop from Module 2 runs them one after another. Three <code>delegate</code> calls in one turn would take three times as long. To run them concurrently, start the delegates on a thread pool and collect results in the order the model made the calls, so each call still gets exactly one <code>tool_result</code> with its own ID.</p>
+<figure class="code"><figcaption>Running one turn's delegate calls concurrently</figcaption>
+<pre><code><span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor
+
+MAX_PARALLEL = <span class="s">4</span>             <span class="c"># each helper makes its own model calls; stay under your rate limits</span>
+
+<span class="k">def</span> <span class="f">run_turn</span>(calls, run_one):
+    <span class="s">"""Run one turn's tool calls. delegate calls run concurrently; everything else runs in order.
+    Returns exactly one tool_result per call, in the order the model made them."""</span>
+    <span class="k">with</span> ThreadPoolExecutor(max_workers=MAX_PARALLEL) <span class="k">as</span> pool:
+        pending = {c.id: pool.submit(run_one, c) <span class="k">for</span> c <span class="k">in</span> calls <span class="k">if</span> c.name == <span class="s">"delegate"</span>}
+        results = []
+        <span class="k">for</span> c <span class="k">in</span> calls:
+            out, err = pending[c.id].result() <span class="k">if</span> c.id <span class="k">in</span> pending <span class="k">else</span> run_one(c)
+            results.append({<span class="s">"type"</span>: <span class="s">"tool_result"</span>, <span class="s">"tool_use_id"</span>: c.id,
+                            <span class="s">"content"</span>: out, <span class="s">"is_error"</span>: err})
+    <span class="k">return</span> results</code></pre></figure>
+<p>Only the read-only helpers run concurrently here; anything that writes still runs in order, for the reasons in the decision rule above. Each helper makes its own model calls, so four helpers means roughly four times the request rate: cap the pool, and retry rate-limit errors with backoff inside the helper. If a helper raises a harness fault, <code>result()</code> re-raises it in the loop, which is what you want.</p>
 
 <h3>Writing a good delegation brief</h3>
 <p>Anthropic found early versions of their lead agent wrote short, vague instructions like "research the semiconductor shortage", and subagents misread or duplicated each other. Their fix was to have the lead give each subagent an objective, an output format, guidance on tools and sources, and clear task boundaries. They also had the lead scale effort to the question: one agent with a handful of calls for a simple fact-finding query, several subagents with clear divisions of labor for a complex one.</p>
@@ -98,14 +142,15 @@ READ_ONLY_TOOLS = [t <span class="k">for</span> t <span class="k">in</span> TOOL
   <li>Multi-agent gains come mostly from spending more tokens in parallel; expect several times the cost.</li>
   <li>Parallelize reads and judgments; keep writes to one artifact in one thread.</li>
   <li>Subagents are best used as context firewalls: clean window in, short answer out, full trace saved.</li>
+  <li>Concurrency is the harness's job: run independent helpers on a capped pool and return one result per call, in order.</li>
   <li>Brief each subagent with an objective, forwarded decisions, an output format and boundaries.</li>
   <li>Subagent output is data from a possibly exposed source, not a trusted instruction.</li>
 </ul></div>
 
 <section class="quiz"><h2>Check your understanding</h2>
-<div class="q" data-correct="2"><p class="q-prompt">According to Anthropic's analysis, what single factor explained most of the performance variance in their research evals?</p>
-<ol><li><button>Which model the subagents used</button></li><li><button>The number of subagents</button></li><li><button>Token usage</button></li><li><button>Prompt length</button></li></ol>
-<p class="q-why">Token usage explained about 80% of variance. Multi-agent designs help largely by letting a task absorb more tokens in parallel.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Your lead agent makes three <code>delegate</code> calls in one turn, and the turn takes about three times as long as a single delegate. What's the most likely cause?</p>
+<ol><li><button>Each helper re-reads the lead's full context first</button></li><li><button>The harness runs tool calls one after another, so the three helpers ran in sequence</button></li><li><button>Helpers can't share the prompt cache, so each one is three times slower</button></li><li><button>The API returns parallel tool calls one per response</button></li></ol>
+<p class="q-why">The model asks for the calls in one response; executing them is up to your loop. Run independent delegates on a capped thread pool and return one result per call, in the original order.</p></div>
 <div class="q" data-correct="0"><p class="q-prompt">Which task is the best fit for parallel subagents?</p>
 <ol><li><button>Surveying 40 vendor docs for whether each supports SAML, and returning a table</button></li><li><button>Implementing a new payments flow across frontend, API and database</button></li><li><button>Refactoring one module's public interface</button></li><li><button>Writing a single coherent design document</button></li></ol>
 <p class="q-why">The survey decomposes into independent reads with a mechanical merge. The others are coupled writes where implicit decisions must agree.</p></div>
@@ -114,7 +159,8 @@ READ_ONLY_TOOLS = [t <span class="k">for</span> t <span class="k">in</span> TOOL
 <p class="q-why">Subagents read untrusted content. Their output carries that exposure with it.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w7)"><h2>Exercise: measure the firewall</h2>
+<section class="exercise" style="--wire:var(--w7)"><h2>Optional exercise: measure the firewall</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>Take a task where your agent has to search widely before making a small change (for example, "find every place we parse dates and switch them to the shared helper"). Run it twice: once single-agent, once with the <code>delegate</code> tool for the search phase. Compare total tokens, the main agent's peak context size, wall-clock time and correctness. Write down which numbers moved and whether the trade was worth it for this task.</p>
 </section>
 
@@ -124,6 +170,7 @@ READ_ONLY_TOOLS = [t <span class="k">for</span> t <span class="k">in</span> TOOL
   <li><a href="https://cognition.ai/blog/dont-build-multi-agents">Don't Build Multi-Agents</a> — Cognition, June 2025</li>
   <li><a href="https://cognition.com/blog/multi-agents-working">Multi-Agents: What's Actually Working</a> — Cognition, April 2026</li>
   <li><a href="https://blog.langchain.com/how-and-when-to-build-multi-agent-systems">How and when to build multi-agent systems</a> — LangChain</li>
+  <li><a href="https://docs.python.org/3/library/concurrent.futures.html">concurrent.futures</a> — Python documentation (<code>ThreadPoolExecutor</code>)</li>
 </ul>
 <div class="mod-foot"></div>
 </section>

@@ -1,0 +1,13 @@
+{
+  "id": "LNMS-88907",
+  "raised_at": "2026-11-18T13:04:00-08:00",
+  "source": "librenms",
+  "summary": "Internet unreachable district-wide: rtr-wan-1 BGP neighbor 203.0.113.1 down, WAN probe failing",
+  "devices": [
+    "rtr-wan-1"
+  ],
+  "window": {
+    "start": "2026-11-17T12:00:00-08:00",
+    "end": "2026-11-18T16:00:00-08:00"
+  }
+}

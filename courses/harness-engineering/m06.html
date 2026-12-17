@@ -153,12 +153,13 @@
 <div class="q" data-correct="3"><p class="q-prompt">A worker session's first substantive action after orienting should be…</p>
 <ol><li><button>Implementing the next feature immediately to save tokens</button></li><li><button>Rewriting the feature list to reflect current priorities</button></li><li><button>Running the whole test suite and refactoring failures</button></li><li><button>Starting the app with init.sh and checking the basic flow still works</button></li></ol>
 <p class="q-why">Catching breakage left by the previous session before building on it is cheaper than discovering it three features later.</p></div>
-<div class="q" data-correct="0"><p class="q-prompt">When Opus 4.6 arrived, what did the harness author do?</p>
-<ol><li><button>Removed the sprint structure and ran the evaluator once at the end, keeping the planner</button></li><li><button>Added more evaluator passes</button></li><li><button>Removed the planner and kept the sprints</button></li><li><button>Kept the harness unchanged</button></li></ol>
-<p class="q-why">Stronger models need less scaffolding in some places. The planner stayed because the generator still under-scoped without it.</p></div>
+<div class="q" data-correct="2"><p class="q-prompt">Every worker session ends with a commit and a feature set to <code>"passes": true</code>, yet the next session's startup check keeps finding the previous feature broken. What's the most likely gap?</p>
+<ol><li><button>The worker's context window is too small for the feature</button></li><li><button><code>progress.txt</code> entries are missing dates</button></li><li><button>Nothing checks the feature end to end before the flag flips, so workers mark it from a unit test or a read of their own code</button></li><li><button>The initializer wrote too many features</button></li></ol>
+<p class="q-why">"Passes" is a claim until a sensor checks it. Make the flip depend on running the feature's steps (the browser check), and keep the startup check that caught this.</p></div>
 <p class="quiz-score"></p></section>
 
-<section class="exercise" style="--wire:var(--w6)"><h2>Exercise: a two-hour build</h2>
+<section class="exercise" style="--wire:var(--w6)"><h2>Optional exercise: a two-hour build</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
 <p>Pick a small app (a to-do app with tags and search is plenty). Write an initializer prompt that produces 25–40 features, <code>init.sh</code> and <code>progress.txt</code>. Run the driver with worker sessions capped at 60 turns each.</p>
 <p>Add a pre-commit check that rejects any change to <code>feature_list.json</code> other than flipping <code>passes</code> from false to true. Count how many times it fires; each one is a prevented premature-completion bug.</p>
 </section>
