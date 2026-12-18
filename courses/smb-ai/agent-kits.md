@@ -48,6 +48,21 @@ Real phone systems, any UI.
 - [ ] The voicemail with no number produces an empty callback_number, not an invented one
 - [ ] `make check` passes without calling a real model
 - [ ] .env is not tracked by git
+--- diagram
+node vm 0,0 new | voicemails.json | ten invented voicemails
+node cn 1,0 new | call_note.py | one structured call
+node cli 2,0 new | CLI | prints each note
+node om 3,0 | Office manager | calls customers back
+node model 1,1 | Model API | OpenRouter
+node tests 0,1 new | Tests | stub model, no API
+group 0,0 0,0 | clients/alder-creek/data
+edge vm -> cn | transcript
+edge cn -> cli | CallNote
+edge cli -> om | reads notes
+edge cn -> model | prompt
+edge model -> cn dashed | note
+edge tests -> cn
+caption | After Module 0: one structured call turns a voicemail into a call note, and the system prompt, not the model, defines an emergency.
 --- review
 You're reviewing work another agent did, with a fresh context. Read AGENTS.md and docs/briefs/m0.md, then the code.
 1. Run each success criterion and report pass or fail with the output.
@@ -80,6 +95,21 @@ Any model calls.
 - [ ] An override changes the call and the report shows it as an override with its reason
 - [ ] A safety-risk task is never triaged automate
 - [ ] `make check` passes
+--- diagram
+node you 0,0 | You | discovery interviews
+node tasks 1,0 new | tasks.csv | 15+ tasks, minutes, risk
+node inv 2,0 new | inventory.py | hours and triage rules
+node rep 3,0 new | inventory.md | each call and its reason
+node ov 1,1 new | overrides.csv | your calls win
+node req 1,2 new | Baseline request | two weeks of data
+node dana 2,2 | Dana (owner) | exports the data
+edge you -> tasks | writes
+edge tasks -> inv | loads
+edge ov -> inv | overrides
+edge inv -> rep | renders
+edge you -> req | drafts
+edge req -> dana | asks for
+caption | After Module 1: discovery becomes a scored task list, triaged by rules with your overrides shown, and a data request Dana can answer. No model calls.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m1.md, then the code and inventory.md.
 1. Run each success criterion and report pass or fail.
@@ -111,6 +141,19 @@ Charts, model calls.
 - [ ] Changing one assumption in scenarios.yaml changes the rendered page
 - [ ] A scenario that never pays back says so instead of showing a negative payback
 - [ ] `make check` passes
+--- diagram
+node data 0,0 | Baseline data | call log, AR, tallies
+node scen 1,0 new | scenarios.yaml | low, likely, high
+node case 2,0 new | business_case.py | renders the page
+node md 3,0 new | business-case.md | one page, low case first
+node roi 1,1 new | roi.py | value and payback
+node dana 3,1 | Dana (owner) | reads and decides
+edge data -> scen | sources
+edge scen -> case | assumptions
+edge roi -> case | computes
+edge case -> md | writes
+edge md -> dana | one page
+caption | After Module 2: every assumption has a source, the value uses margin not revenue, and the page leads with the low case.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m2.md and the code.
 1. Run each success criterion and report pass or fail.
@@ -142,6 +185,23 @@ Live pricing lookups; any vendor account creation.
 - [ ] Every automate or assist opportunity has a rung and a reason
 - [ ] The recommendation names who will maintain each piece after handover
 - [ ] `make check` passes
+--- diagram
+node stack 0,0 new | stack.csv | tools, seats, owners
+node audit 1,0 new | spend_audit.py | overlaps, unused seats
+node amd 2,0 new | spend-audit.md | totals and savings
+node dana 3,0 | Dana (owner) | approves the plan
+node inv 0,1 | inventory.md | from Module 1
+node ladder 1,1 new | ladder.py | a rung per opportunity
+node smd 2,1 new | stack.md | recommendation
+node lcsv 0,2 new | ladder.csv | your answers
+edge stack -> audit | reads
+edge audit -> amd | writes
+edge amd -> dana | savings
+edge inv -> ladder | items
+edge lcsv -> ladder | manual calls
+edge ladder -> smd | writes
+edge smd -> dana | who maintains it
+caption | After Module 3: the audit finds waste and accounts not in the client's name, and every opportunity gets the cheapest rung that works.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m3.md and the code.
 1. Run each success criterion and report pass or fail.
@@ -176,6 +236,25 @@ Any real telephony or voice platform, any real texts.
 - [ ] After STOP, no further texts to that number
 - [ ] The spec puts the emergency path before booking and lists what the agent must never say
 - [ ] `make check` passes
+--- diagram
+node cust 0,0 | Customer | calls, nobody answers
+node phone 1,0 | Phone system | missed-call webhook
+node mc 2,0 new | missed_calls.py | one text per call
+node sms 3,0 new | FakeSmsSender | fake adapter, outbox only
+node stop 1,1 new | /hooks/sms-in | STOP replies
+node opt 2,1 new | Opt-outs and queue | 12 h limit, quiet hours
+node spec 0,2 new | Receptionist spec | emergency path first
+node cases 1,2 new | 20 test calls | receptionist_cases.yaml
+group 0,2 1,2 | Receptionist: spec and tests, no voice platform
+edge cust -> phone | missed call
+edge phone -> mc | call_id
+edge mc -> sms | text back
+edge sms -> cust dashed | text
+edge cust -> stop | replies STOP
+edge stop -> opt | adds number
+edge mc -> opt | checks
+edge spec -> cases | tested by
+caption | After Module 4: a missed call gets one text, never at night or after STOP, and the receptionist exists as a spec with test calls before any platform.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m4.md, the code and the spec.
 1. Run each success criterion and report pass or fail.
@@ -210,6 +289,25 @@ Sending email; any UI beyond the JSON endpoints.
 - [ ] Every price in every draft exists in price_list.csv
 - [ ] A forced extraction failure parks the email and writes an alert
 - [ ] `make check` passes
+--- diagram
+node prices 2,0 | Price list, area | client-owned CSVs
+node em 0,1 new | Quote emails | 20 invented
+node run 1,1 new | runner.py | dedupe, retry, log
+node q 2,1 new | quotes.py | extract, check, draft
+node queue 3,1 new | Approval queue | SQLite, /queue
+node park 1,2 new | needs_a_person | parked, plus an alert
+node model 2,2 | Model API | extraction only
+node om 3,2 | Office manager | approve, edit, reject
+group 2,0 2,0 | clients/alder-creek/data
+edge em -> run | message id
+edge run -> q | new emails
+edge q -> queue | drafts
+edge prices -> q | looked up in code
+edge q -> model | email text
+edge model -> q dashed | QuoteRequest
+edge run -> park | on failure
+edge queue -> om | reviews
+caption | After Module 5: the model only extracts; prices come from the client's own files, and nothing goes out without the office manager's approval.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m5.md and the code.
 1. Run each success criterion and report pass or fail.
@@ -242,6 +340,26 @@ Embedding or retrieval; a website widget.
 - [ ] Every right answer names a section that exists in the pack
 - [ ] Every uncovered question is declined with a callback offer
 - [ ] `make check` passes without calling a real model
+--- diagram
+node cust 0,0 | Customer | asks a question
+node ans 1,0 new | answer.py | cites a section
+node model 2,0 | Model API | whole pack in prompt
+node pack 1,1 new | knowledge.md | client-owned, dated
+node dec 2,1 new | declined.jsonl | questions it couldn't
+node om 3,1 | Office manager | updates the pack weekly
+node qs 1,2 new | 40 test questions | 30 answerable, 10 not
+node ev 2,2 new | evaluate.py | right, declined, wrong
+node res 3,2 new | Results | answer-desk-results.md
+group 1,2 3,2 | Test set, run before launch
+edge cust -> ans | asks
+edge ans -> model | prompt
+edge ans -> cust dashed | cited answer
+edge pack -> ans | system prompt
+edge ans -> dec | declines
+edge dec -> om | weekly
+edge qs -> ev | runs
+edge ev -> res | writes
+caption | After Module 6: answers come only from the client's knowledge pack, each names its section, and anything else becomes a callback offer and a gap to fill.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m6.md, the code and the results.
 1. Run each success criterion and report pass or fail.
@@ -276,6 +394,30 @@ Connecting to real accounting software; sending anything.
 - [ ] Disputed and payment-plan invoices get no draft
 - [ ] Reminder drafts contain only template wording plus names, amounts and dates
 - [ ] `make check` passes
+--- diagram
+node rc 0,0 new | receipts/ | 20+ invented receipts
+node ex 1,0 new | receipts.py | extract fields
+node ck 2,0 new | checks.py | sums, dates, duplicates
+node exp 3,0 new | export.py | import CSV or review
+node model 1,1 | Model API | vision-capable
+node bk 3,1 | Bookkeeper | reviews flagged ones
+node ar 0,2 new | AR aging CSV | invented invoices
+node rem 1,2 new | reminders.py | stage, skip disputes
+node dr 2,2 new | Reminder drafts | for approval only
+node dana 3,2 | Dana (owner) | approves; nothing sends
+node tpl 1,3 new | templates/ | approved wording
+group 0,2 3,3 | Collections
+edge rc -> ex | image or text
+edge ex -> ck | Receipt
+edge ck -> exp | pass or flag
+edge ex -> model | receipt
+edge model -> ex dashed | fields
+edge exp -> bk | review.csv
+edge ar -> rem | overdue
+edge rem -> dr | drafts
+edge dr -> dana | to approve
+edge tpl -> rem | wording
+caption | After Module 7: checks in code, not the model's confidence, decide what flows straight through, and reminders use only approved wording.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m7.md and the code.
 1. Run each success criterion and report pass or fail.
@@ -307,6 +449,30 @@ Posting reviews or replies anywhere; scraping.
 - [ ] No reply draft contains the customer's address or job details
 - [ ] The visibility report shows rates over N runs, not single answers
 - [ ] `make check` passes without real API calls
+--- diagram
+node jobs 0,0 new | Completed jobs | invented CSV
+node rv 1,0 new | reviews.py | every job, no filter
+node ad 2,0 | Fake SMS and email | adapters, outbox
+node cust 3,0 | Customer | Google review link
+node rj 0,1 new | New reviews | reviews.json
+node rp 1,1 new | replies.py | drafts, nothing private
+node queue 2,1 | Approval queue | from Module 5
+node dana 3,1 | Dana (owner) | posts replies herself
+node pr 0,2 new | 20 prompts | prompts.yaml
+node vis 1,2 new | visibility.py | N runs per engine
+node eng 2,2 | AI engines | fake by default
+node rpt 1,3 new | Monthly report | mention rate, spread
+edge jobs -> rv | each job
+edge rv -> ad | request
+edge ad -> cust | text or email
+edge rj -> rp | reviews
+edge rp -> queue | drafts
+edge queue -> dana | approves
+edge pr -> vis | prompts
+edge vis -> eng | asks N times
+edge eng -> vis dashed | answers
+edge vis -> rpt | rates
+caption | After Module 8: every job gets a review request, replies wait for Dana, and visibility is a rate over many runs rather than one answer.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m8.md and the code.
 1. Run each success criterion and report pass or fail.
@@ -341,6 +507,23 @@ Legal conclusions: the register asks questions, it doesn't answer them.
 - [ ] Every red item has a question for the lawyer
 - [ ] The policy fits on one page
 - [ ] `make check` passes
+--- diagram
+node sol 0,0 new | solutions.yaml | Alder Creek, Riverbend
+node risk 1,0 new | risk.py | rules raise items
+node reg 2,0 new | Risk register | reds first
+node law 3,0 | Client's lawyer | answers the questions
+node you 1,1 | You | from Module 9
+node pol 2,1 new | AI policy | one page
+node staff 3,1 | Staff | follow both
+node pay 2,2 new | Payment check | call back, known number
+edge sol -> risk | describes
+edge risk -> reg | writes
+edge reg -> law | questions
+edge you -> pol | drafts
+edge you -> pay | drafts
+edge pol -> staff | rules
+edge pay -> staff | 5-minute briefing
+caption | After Module 9: each solution's risks come from rules and end as questions for a lawyer, plus a policy and a fraud check staff can follow.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m9.md and the outputs.
 1. Run each success criterion and report pass or fail.
@@ -372,6 +555,27 @@ Charts beyond simple text tables.
 - [ ] A workflow with no run in 24 hours appears at the top of the upkeep report
 - [ ] A budget overrun is flagged
 - [ ] `make check` passes
+--- diagram
+node logs 0,0 | Workflow logs | outbox, runs, queue
+node dash 1,0 new | dashboard.py | 5 numbers vs baseline
+node dmd 2,0 new | Weekly dashboard | dashboard.md
+node dana 3,0 | Dana (owner) | reads it weekly
+node base 0,1 new | baseline.yaml | from Module 1 data
+node tests 0,2 | Test sets | calls and 40 questions
+node up 1,2 new | upkeep.py | tests, staleness, cost
+node urep 2,2 new | Upkeep report | failures first
+node mnt 3,2 | Maintainer | fixes it monthly
+node roll 1,3 new | rollout.md | launch weeks, training
+node staff 2,3 | Champion and staff | two sessions
+edge logs -> dash | reads
+edge base -> dash | compares
+edge dash -> dmd | writes
+edge dmd -> dana | weekly
+edge tests -> up | runs
+edge up -> urep | writes
+edge urep -> mnt | monthly
+edge roll -> staff | trains
+caption | After Module 10: five numbers sit beside their baselines every week, and a monthly upkeep run fails loudly when anything regresses or goes stale.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m10.md and the outputs.
 1. Run each success criterion and report pass or fail.
@@ -403,6 +607,24 @@ Contract text: that's the lawyer's template.
 - [ ] Changing a price in offers.yaml changes the proposal
 - [ ] The pipeline prints next actions sorted by date
 - [ ] `make check` passes
+--- diagram
+node case 0,0 | Business case | from Module 2
+node off 0,1 new | offers.yaml | scope and prices
+node reg 0,2 | Risk register | from Module 9
+node prop 1,1 new | proposal.py | every section
+node pmd 2,1 new | Proposal | proposal.md
+node dana 3,1 | Dana (owner) | decides
+node pcsv 0,3 new | pipeline.csv | prospects, partners
+node pipe 1,3 new | pipeline.py | next actions by date
+node you 2,3 | You | weekly list
+edge case -> prop | problem, value
+edge off -> prop
+edge reg -> prop | referred risks
+edge prop -> pmd | writes
+edge pmd -> dana | to sign
+edge pcsv -> pipe | reads
+edge pipe -> you | next steps
+caption | After Module 11: the proposal is built from the engagement's own artifacts, and pass-through costs stay outside your fee.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m11.md and the proposal.
 1. Run each success criterion and report pass or fail.
@@ -433,6 +655,24 @@ New features.
 - [ ] Every system page has an off switch and a fallback process
 - [ ] The account check fails when an account is in the consultant's name
 - [ ] `make check` passes
+--- diagram
+node data 0,0 | Baseline, targets | and dashboard data
+node res 1,0 new | results.py | misses first
+node rmd 2,0 new | 30-day results | results-30.md
+node dana 3,0 | Dana (owner) | keep, change, switch off
+node sys 0,1 | Every system | Modules 0 to 10
+node ho 1,1 new | handover.py | a page per system
+node pack 2,1 new | Handover pack | accounts, off switches
+node staff 3,1 | Alder Creek staff | run it without you
+node ck 2,2 new | Handover check | off switch, owner
+edge data -> res | reads
+edge res -> rmd | writes
+edge rmd -> dana | recommends
+edge sys -> ho | described by
+edge ho -> pack | renders
+edge pack -> staff | hands over
+edge ck -> pack | fails if missing
+caption | After Module 12: the results report leads with misses, and the handover pack lets Alder Creek run, test, pause or switch off every system without you.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m12.md and the deliverables.
 1. Run each success criterion and report pass or fail.

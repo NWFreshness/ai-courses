@@ -46,6 +46,20 @@ Any agent framework, any UI.
 - [ ] With max_steps=2 on a question needing three pages, it stops and says it ran out of steps
 - [ ] `uv run pytest` passes without calling a real model
 - [ ] .env is not tracked by git
+--- diagram
+node q 0,0 | Question | command line
+node loop 1,0 new | run_agent loop | max_steps=10
+node model 2,0 new | Model | OpenRouter, MODEL_NAME
+node test 0,1 new | Stub-model test | pytest, no real calls
+node tool 1,1 new | read_page tool | missing page: a message
+node pages 2,1 new | Help centre | 6–8 linked pages
+edge q -> loop | asks
+edge loop -> model | messages
+edge model -> loop dashed | tool calls
+edge loop -> tool | a path
+edge tool -> pages | reads
+edge test -> loop | drives
+caption | After Module 0: one model, one tool and a loop you wrote yourself, tested with a stub model.
 --- review
 You're reviewing work another agent did, with a fresh context. Read AGENTS.md and docs/briefs/m0.md, then the code.
 1. Run each success criterion yourself and report pass or fail with the output.
@@ -78,6 +92,20 @@ Wayfarer has three plans (Saver, Standard, Elite). A handler approves with a pay
 - [ ] Nothing in decide.py or agent_decide.py reads data/evals/
 - [ ] Results show cost and time as well as accuracy
 - [ ] results.md states which approach you'd recommend, and why
+--- diagram
+node data 0,0.5 new | data/ | claims, policies, wording
+node decide 1,0 new | decide.py | one structured call
+node agent 1,1 new | agent_decide.py | create_agent, two tools
+node score 2,0.5 new | score.py | accuracy, cost, seconds
+node key 2,1.5 new | Answer key | handlers' decisions
+node res 3,0.5 new | results.md | two or three models
+edge data -> decide | claim, policy
+edge data -> agent
+edge decide -> score | decisions
+edge agent -> score | decisions
+edge key -> score | answers
+edge score -> res | table
+caption | After Module 1: the same 25 claims decided two ways, scored against an answer key only score.py reads.
 --- review
 You're reviewing another agent's work with a fresh context. Read AGENTS.md and docs/briefs/m1.md.
 1. Run the success criteria and report pass or fail.
@@ -112,6 +140,19 @@ Write docs/SPEC.md first, in the head of claims' words: work the queue straight 
 - [ ] A test proves pay_claim refuses $1,200 without a sign-off and accepts it after one
 - [ ] Running the agent decides every waiting claim; large approvals show as waiting for sign-off
 - [ ] In a browser, signing off a claim pays it and updates its status
+--- diagram
+node dash 0,0 new | Dashboard | React: queue, sign off
+node agent 0,1 new | Claim agent | create_agent
+node model 0,2 | Model | OpenRouter
+node api 1,0.5 new | Backend API | FastAPI, operation ids
+node db 2,0 new | SQLite | seeded from data/
+node pay 2,1 new | pay_claim | refuses > $1,000 unsigned
+edge dash -> api | HTTP
+edge agent -> api | tools
+edge agent -> model | messages
+edge api -> db | reads, writes
+edge api -> pay | payout
+caption | After Module 2: a pilot built from a spec, where the agent reaches claims only through the API.
 --- review
 You're reviewing the pilot with a fresh context, as a senior engineer would. Read AGENTS.md, docs/SPEC.md and docs/briefs/m2.md.
 1. Run the check command and every success criterion; report pass or fail.
@@ -142,6 +183,21 @@ Compare open-weight and local models with Module 1's frontier models on the clai
 - [ ] Each result row records the provider that actually served it
 - [ ] The approve-everything baseline is on the chart
 - [ ] recommendation.md gives a monthly cost figure and the reasoning behind it
+--- diagram
+node claims 0,0 | Claims | from Module 1
+node cfg 0,1 new | models.yaml | one line per model
+node bake 1,0.5 new | bakeoff.py | 3 runs per model
+node or 2,0 new | OpenRouter | pinned providers
+node oll 2,1 new | Ollama | local, if running
+node plot 1,2 new | bakeoff.png | Pareto front
+node rec 2,2 new | recommendation.md | cost at 5,000 a month
+edge claims -> bake | same claims
+edge cfg -> bake | model list
+edge bake -> or | prompts
+edge bake -> oll dashed | prompts
+edge bake -> plot | accuracy, cost
+edge plot -> rec | informs
+caption | After Module 3: open-weight models compared on the same claims, ending in a recommendation for the client.
 --- review
 Fresh-context review. Read docs/briefs/m3.md, run the bake-off on two models only, and check:
 1. Are providers pinned with fallbacks off, so each model's results come from one provider?
@@ -175,6 +231,20 @@ Give the claim agent a proper harness: a queue agent that coordinates, a fresh c
 - [ ] A test makes the claim agent raise twice and checks the claim ends as left_for_handler
 - [ ] The dashboard shows the to-do list updating during a run
 - [ ] At least one decision cites a claims manual section found by search
+--- diagram
+node dash 0,0 | Dashboard | queue and to-do list
+node queue 1,0 new | Queue agent | to-do list, --cap N
+node work 2,0 new | work_claim | fresh context per claim
+node docs 3,0 new | Claims manual | search, read_section
+node retry 1,1 new | Retry once | then left_for_handler
+node api 2,1 | Backend API | statuses, pay_claim
+edge queue -> dash | to-do list
+edge queue -> work | claim id
+edge work -> docs | looks up
+edge work -> api | decides
+edge queue -> retry | on failure
+edge retry -> api | status
+caption | After Module 4: a queue agent that works each claim in a fresh context and looks rules up in the manual.
 --- review
 Fresh-context review of the harness. Read docs/briefs/m4.md.
 1. Run the success criteria.
@@ -206,6 +276,19 @@ Measure the claim agent the way the business would, trace its runs, and move pay
 - [ ] Approve-everything scores a kappa of 0 in a test
 - [ ] Two Langfuse experiments, with and without the tool, each run three times
 - [ ] results.md reports the change in cost of mistakes with the spread across runs
+--- diagram
+node claims 0,0 new | Harder claims | 25, several items each
+node key 0,1 new | Handlers' answers | data/evals/harder
+node agent 1,0 | Claim agent | queue + work_claim
+node evals 1,1 new | evals.py | cost of mistakes, kappa
+node payout 2,0 new | calculate_payout | Python, unit-tested
+node lf 2,1 new | Langfuse | traces, experiments
+edge claims -> agent | runs
+edge agent -> payout | tool call
+edge agent -> evals | decisions
+edge key -> evals | answers
+edge evals -> lf | scores
+caption | After Module 5: every run is traced and scored by what its mistakes would cost, and the arithmetic moved into a tool.
 --- review
 Fresh-context review. Read docs/briefs/m5.md and check:
 1. Is kappa computed against chance agreement from both raters' proportions?
@@ -238,6 +321,19 @@ Give the claim agent a searchable memory of outside facts, through the Qdrant MC
 - [ ] A test confirms the claim agent has no write tool for memory
 - [ ] Results report found_fact and accuracy, with and without memory
 - [ ] results.md says which claims still fail and why
+--- diagram
+node kfile 0,0 new | knowledge.json | about 30 outside facts
+node claims 0,1 new | 25 claims | each needs one fact
+node lib 1,0 new | Librarian agent | qdrant-store only
+node claim 1,1 | Claim agent | qdrant-find only
+node q 2,0.5 new | Qdrant MCP server | memory/qdrant/
+node score 1,2 new | found_fact score | in Langfuse
+edge kfile -> lib | facts
+edge claims -> claim | runs
+edge lib -> q | stores
+edge claim -> q | searches
+edge claim -> score | search results
+caption | After Module 6: one agent writes the facts and the claim agent can only search them, over MCP.
 --- review
 Fresh-context review. Read docs/briefs/m6.md and check:
 1. Can any code path let the claim agent write to memory?
@@ -269,6 +365,22 @@ Rebuild the claim agent as a LangGraph graph with checkpoints in Postgres, a pau
 - [ ] A test calls pay twice for one claim and finds one payment row
 - [ ] A test kills the run inside pay before its checkpoint, resumes, and finds one payment row
 - [ ] No side effect happens before an interrupt() anywhere in the graph
+--- diagram
+node agent 0,0 | agent node | model and tools
+node tools 0,1 | tools node | payout, lookups
+node decide 1,0 | decide | records the decision
+node approval 2,0 new | approval | interrupt() over $1,000
+node pay 3,0 new | pay | idempotent insert
+node dash 2,1 | Dashboard | Sign off button
+node pg 3,1 new | Supabase Postgres | checkpoints, payments
+edge agent -> tools | calls
+edge tools -> agent | results
+edge agent -> decide | decision
+edge decide -> approval
+edge approval -> pay | signed off
+edge dash -> approval | resume
+edge pay -> pg | one row per claim
+caption | After Module 7: a thread per claim that survives restarts, pauses for sign-off, and can never pay twice.
 --- review
 Fresh-context review. Read docs/briefs/m7.md.
 1. Run the success criteria.
@@ -300,6 +412,21 @@ Replace the queue agent with a dispatcher that works claims in parallel, and rec
 - [ ] A simulated 429 is retried and the claim still completes once
 - [ ] A claim paused for sign-off doesn't hold up the others
 - [ ] Two evaluation runs appear on the Scoreboard page
+--- diagram
+node dash 0,0 | Dashboard | start N agents
+node eval 0,1 new | Evaluation runs | copies of held-out claims
+node disp 1,0 new | Dispatcher graph | no model, Send per claim
+node board 1,1 new | Scoreboard page | accuracy, cost, time
+node work 2,0 new | work_claim × N | max_concurrency, retry
+node claim 3,0 | Claim graph | Module 7, sign-off
+node pg 3,1 | Postgres | payments, cost, time
+edge dash -> disp | dispatch
+edge eval -> disp | claims
+edge disp -> work | Send
+edge disp -> board | results
+edge work -> claim | one each
+edge claim -> pg | records
+caption | After Module 8: a dispatcher fans claims out to parallel agents, and every evaluation run becomes a scoreboard row.
 --- review
 Fresh-context review. Read docs/briefs/m8.md.
 1. Run the stub timings and the retry test.
@@ -332,6 +459,20 @@ Let an improver agent propose changes to the claim agent, approved by the senior
 - [ ] A proposed change waits for approval and nothing changes until it's given
 - [ ] A change smaller than the noise is rolled back, with the reason recorded
 - [ ] Signed in as a junior handler, approval buttons are absent and the API refuses
+--- diagram
+node cfg 0,0 new | Config versions | prompt, model, effort
+node agent 1,0 | Claim agent | runs the current version
+node judge 2,0 new | Judge | grades A, B, C or F
+node imp 3,0 new | Improver agent | proposes changes
+node held 2,1 | Held-out claims | and handlers' reasons
+node senior 3,1 new | Senior handler | approves, signed in
+edge cfg -> agent | configures
+edge agent -> judge | rationales
+edge held -> judge | reasons
+edge judge -> imp | scores
+edge imp -> senior | proposals
+edge senior -> cfg dashed | new version
+caption | After Module 9: the improver can only propose; a change lands as a new version after a person approves it.
 --- review
 Fresh-context review. Read docs/briefs/m9.md.
 1. Check the improver can't read the held-out claims, directly or through any tool.
@@ -362,6 +503,18 @@ Produce the engagement documents for Wayfarer, and a script that confirms the cl
 - [ ] Each document fits on one page and names an owner for each decision
 - [ ] AUTONOMY.md covers every tool the agent has today
 - [ ] check_aws.py exits non-zero when run with no budget, and prints the IAM user's ARN when run correctly
+--- diagram
+node disc 0,0 new | DISCOVERY.md | baseline, target, risks
+node auto 1,0 new | AUTONOMY.md | each action's level
+node adr 2,0 new | ADR-001.md | one architecture call
+node sys 1,1 | Wayfarer platform | API, agents, dashboard
+node check 2,1 new | check_aws.py | no root, budget exists
+node aws 3,1 | AWS account | budget, IAM user: yours
+edge disc -> auto | risks
+edge auto -> adr | constraints
+edge auto -> sys | limits actions
+edge check -> aws | reads only
+caption | After Module 10: the decisions are written down, and the cloud account is checked before anything is deployed to it.
 --- review
 Fresh-context review. Read docs/briefs/m10.md and the three documents.
 1. Does DISCOVERY.md state a measurable baseline and target, or only goals?
@@ -392,6 +545,20 @@ Defend the claim agent against prompt injection, protect its API with a key, dep
 - [ ] A request without the key is refused on every agent route
 - [ ] Through the gateway, pay_claim for $1,500 is refused and $600 succeeds
 - [ ] A teardown script removes everything tagged project=wayfarer except what the next module needs
+--- diagram
+node claim 0,0 | Incoming claim | including 5 attacks
+node screen 1,0 new | Screening node | keyword + model check
+node graph 2,0 | Claim graph | refers flagged claims
+node ident 1,1 new | AgentCore Identity | holds the API key
+node gw 2,1 new | AgentCore Gateway | Cedar: no pay > $1,000
+node lam 3,1 new | Lambda backend | X-API-Key, Mangum
+group 1,1 3,1 | AWS, tagged project=wayfarer
+edge claim -> screen
+edge screen -> graph | screened
+edge graph -> gw | tool calls
+edge ident -> gw | key
+edge gw -> lam | with key
+caption | After Module 11: attacks are screened before the graph, and a policy outside the model blocks large payments.
 --- review
 Fresh-context review. Read docs/briefs/m11.md.
 1. Try two new injection wordings against the model check and report the results.
@@ -423,6 +590,21 @@ Serve Wayfarer's business knowledge to agents as an MCP server with provenance, 
 - [ ] A test shows search_memory can't return another customer's records
 - [ ] Two claims from one customer: the second can find a memory from the first (allowing for extraction delay)
 - [ ] A stale file appears as a warning on the claim page
+--- diagram
+node agent 0,0 | Claim agent | through the gateway
+node rec 0,1 new | Decision record | lookups, sections, memory
+node page 0,2 new | Context used panel | on the claim page
+node gw 1,0 | AgentCore Gateway | IAM auth
+node mem 1,1 new | AgentCore Memory | per-customer namespace
+node srv 2,0 new | Context server | MCP, answers with source
+node ctx 3,0 new | context/ files | owner, reviewed date
+edge agent -> gw | tool calls
+edge gw -> srv | routes
+edge srv -> ctx | reads
+edge agent -> mem | search_memory
+edge agent -> rec | stores
+edge rec -> page | shows
+caption | After Module 12: every fact the agent uses carries its source, and memory is keyed by a customer id set in code.
 --- review
 Fresh-context review. Read docs/briefs/m12.md.
 1. Check every tool answer carries provenance.
@@ -453,6 +635,22 @@ Run the agent as an AgentCore app that works the same on my laptop and on AgentC
 - [ ] A claim sent back resumes in a different session id from its Postgres checkpoint
 - [ ] Killing the agent mid-dispatch, then starting again, is refused, then allowed after the heartbeat goes stale
 - [ ] TEARDOWN.md lists every resource and the command that removes it
+--- diagram
+node dash 0,0 | Dashboard | dispatch, sign off
+node rt 1,0 new | AgentCore Runtime | three actions
+node swarm 2,0 | Dispatcher + claims | background work
+node gw 3,0 | Gateway + tools | Modules 11 and 12
+node lock 1,1 new | Run lock | heartbeat in Postgres
+node pause 2,1 new | Approval pause | sign off or send back
+node ident 3,1 new | AgentCore Identity | keys, database URL
+group 1,0 3,1 | AWS
+edge dash -> rt | actions
+edge rt -> swarm | starts
+edge swarm -> gw | tool calls
+edge rt -> lock | checks
+edge swarm -> pause | over $1,000
+edge ident -> gw | secrets
+caption | After Module 13: the agent runs on a managed runtime, one run at a time, with sign-off and send-back as actions.
 --- review
 Fresh-context review. Read docs/briefs/m13.md.
 1. Check no secret is in agentcore.json, the code or the repo.
@@ -486,6 +684,20 @@ Add a copilot for handlers in the dashboard's sidebar, a coded check of the succ
 - [ ] A payment through the copilot shows the card and pays nothing until confirmed
 - [ ] The copilot can't do anything the signed-in handler can't
 - [ ] After teardown.py, the resource search finds nothing tagged project=wayfarer
+--- diagram
+node hand 0,0 | Handler | signed in
+node cop 1,0 new | Copilot | hand-written loop
+node tools 2,0 | Platform tools | claims, dispatch, context
+node succ 3,0 new | Success check | targets in one config
+node card 1,1 new | Confirmation card | interrupt before paying
+node pg 2,1 | Postgres | threads, handler memory
+node tear 3,1 new | teardown.py | removes project=wayfarer
+edge hand -> cop | asks
+edge cop -> tools | as the handler
+edge tools -> succ | numbers
+edge cop -> card | any payment
+edge cop -> pg | checkpoints
+caption | After Module 14: handlers work through a copilot that acts as them, and the success criteria are computed, not estimated.
 --- review
 Fresh-context review. Read docs/briefs/m14.md.
 1. Try to make the copilot pay without the card, and to act as a different handler.

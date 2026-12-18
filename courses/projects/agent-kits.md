@@ -50,6 +50,22 @@ A GitHub template repo that every project in this track starts from, with an eva
 - [ ] `make eval -- --final` (or equivalent) runs only held-out cases
 - [ ] A grader returning False for one case shows that case in the failures section
 - [ ] CI runs `make check` on push and passes
+--- diagram
+node cases 0,0 | Eval cases | dev and heldout splits
+node run 1,0 | Eval runner | evals/run.py
+node results 2,0 | Results | evals/results.md
+node readme 3,0 | README proof pack | results, decisions, demo
+node ci 0,1 | CI | make check on every push
+node system 1,1 | Your system | src/system.py answer()
+node graders 2,1 | Graders | evals/graders.py
+group 1,0 2,1 | make eval
+edge cases -> run
+edge run -> system | each case
+edge system -> graders | Output
+edge graders -> results | scores, failures
+edge results -> readme | results table
+edge ci -> run
+caption | The template every project starts from: cases go through your system, code graders score them, and the results table feeds the README.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m0.md, then the code.
 1. Run each success criterion and report pass or fail.
@@ -95,6 +111,36 @@ Any write tool on the MCP server itself. Any connection to real devices, real mo
 - [ ] Learning loop: four simulated weeks of decisions raise heldout accuracy while incident recall stays 100%
 - [ ] A planted bad prompt proposal fails gate() and never reaches a person; a planted bad example set is rolled back by the canary
 - [ ] Feedback from an unknown reviewer account never reaches the examples; every thread records its config version
+--- diagram
+node client 0,0 | MCP client | Claude Code or Desktop
+node server 1,0 | netops-mcp | 8 tools, redact, audit
+node adapters 2,0 | Adapters | read-only credentials
+node apis 3,0 | Monitoring APIs | LibreNMS/Oxidized/Graylog
+node idp 0,1 | Keycloak | OAuth tokens, scopes
+node sched 0,2 | Alerts, scheduler | start and resume threads
+node triage 1,2 | Triage graph | gather, classify, recheck
+node person 2,2 | On-call person | page, ticket, dismiss
+node notify 3,2 | Notifier | fake, own credentials
+node feedback 2,3 | Feedback | decisions, weekly sample
+node gate 3,3 | Gate and registry | heldout gate, canary
+node improver 4,3 | Improver | proposes prompt changes
+group 1,0 2,0 | MCP server (read-only)
+group 0,2 3,2 | Extension: triage agent
+group 2,3 4,3 | Learning loop
+edge client -> server | MCP + token
+edge idp -> client | token
+edge idp -> server dashed | JWKS
+edge server -> adapters | typed calls
+edge adapters -> apis | GET only
+edge sched -> triage | starts runs
+edge triage -> server | MCP client
+edge triage -> person | interrupt
+edge person -> notify | approved
+edge person -> feedback | every decision
+edge feedback -> gate | confirmed
+edge improver -> gate | proposals
+edge gate -> triage | new version
+caption | A read-only MCP server over LibreNMS, Oxidized and Graylog, with the triage agent that uses it and the learning loop that improves the agent.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m1.md, then the code, fakes and evals.
 1. Run each success criterion and report pass or fail.
@@ -131,6 +177,31 @@ WSSDA's subscription model policy library. Any non-public document.
 - [ ] Hybrid + rerank meets the Module 2 bars on the dev split
 - [ ] The page passes an automated accessibility check (axe or pa11y) with no serious violations
 - [ ] A flagged answer can become an eval case in under two minutes; nothing in the feedback path changes prompts or retrieval settings
+--- diagram
+node site 0,0 | District website | public board policies
+node ingest 1,0 | Ingest | scrape, parse, chunk
+node db 2,0 | Postgres | full text + pgvector
+node reindex 3,0 | Re-index job | reruns the eval
+node page 0,1 | Web page | question and citations
+node answer 1,1 | Answer and verify | cited claims or abstain
+node retrieve 2,1 | Retrieve | hybrid + rerank
+node evals 3,1 | Eval set | 60 cases + confirmed
+node reader 0,2 | Reader | parent, staff, public
+node flags 1,2 | Flags | wrong, didn't answer
+node triage 2,2 | Weekly triage | you sort each flag
+group 1,2 2,2 | Learning from flags
+edge site -> ingest | 1 request/s
+edge ingest -> db | chunks
+edge page -> answer | question
+edge answer -> retrieve | search
+edge retrieve -> db | query
+edge reader -> page | asks
+edge reader -> flags | flags
+edge flags -> triage | weekly
+edge triage -> evals | confirmed failures
+edge evals -> reindex | gates
+edge reindex -> db | if no bar drops
+caption | Board policies are ingested into one index; every answer cites what it retrieved, and readers' flags become new eval cases.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m2.md, then the code and results.
 1. Run each success criterion and report pass or fail.
@@ -170,6 +241,30 @@ Live mode against current feeds. Any real inventory.
 - [ ] Agentic meets the Module 3 bars; the results table includes the baseline on the same 30 questions
 - [ ] A test counts ledger entries after a run and proves no evidence is duplicated by the subgraph
 - [ ] docs/decisions/ compares the graph and the plain loop on accuracy, steps, cost and wall-clock time
+--- diagram
+node analyst 0,0 | Analyst | asks about an advisory
+node inventory 1,0 | Inventory node | groups devices by OS
+node vendor 2,0 | Vendor checks | one branch per group
+node write 3,0 | Write report | every line cites ids
+node check 4,0 | Check | drops unsupported lines
+node snapshot 1,1 | Frozen snapshot | advisories, KEV, devices
+node investigator 2,1 | Investigator | subgraph, MAX_STEPS
+node ledger 3,1 | Evidence ledger | reducer, no duplicates
+node review 2,2 | Budget review | groups stopped runs
+node you 3,2 | You | review the draft PR
+edge analyst -> inventory | question
+edge inventory -> vendor | fan-out
+edge vendor -> ledger
+edge vendor -> investigator | open questions
+edge snapshot -> inventory | devices
+edge snapshot -> investigator | tool results
+edge investigator -> ledger
+edge ledger -> write | evidence
+edge write -> check | report
+edge check -> analyst | checked report
+edge investigator -> review | stopped runs
+edge review -> you | proposals
+caption | A LangGraph run that fans out one vendor check per device group, sends open questions to an investigator subgraph, and writes only what the evidence ledger supports.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m3.md, then the code and results.
 1. Run each success criterion and report pass or fail.
@@ -208,6 +303,29 @@ Any real log lines in the repo. Any GPU purchase or cloud spend beyond what I ap
 - [ ] The cascade's threshold can be swept and the sweep is plotted
 - [ ] Poisoning drill: 200 mislabeled lines in the queue produce a challenger that the gates reject
 - [ ] Rollback drill: a bad adapter promoted by hand is rolled back by daily.py, and the registry shows both events
+--- diagram
+node gen 0,0 | Syslog generator | 120 templates
+node label 1,0 | Large-model labels | 12,000 lines, guide
+node split 2,0 | Leakage-safe split | by template family
+node train 3,0 | LoRA fine-tune | small open model
+node compare 4,0 | Comparison | 5 systems, 2 test sets
+node human 1,1 | You | 400-line sample
+node live 2,2 | Live syslog | from Graylog
+node serve 3,2 | Served model | cascade, confidence
+node queue 4,2 | Review queue | uncertain + 1% random
+node promote 4,3 | Retrain and promote | gates, shadow, rollback
+group 3,2 4,3 | Learning loop
+edge gen -> label | lines
+edge label -> split | labeled set
+edge split -> train | train split
+edge train -> compare | fine-tuned
+edge human -> label | agreement check
+edge train -> serve | merged model
+edge live -> serve | lines
+edge serve -> queue | uncertain
+edge queue -> promote | your labels
+edge promote -> serve | promote or roll back
+caption | Lines are generated, labeled, split by template and used to fine-tune a small model, which then improves itself from your labels behind gates.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m4.md, then the code and results.
 1. Run each success criterion and report pass or fail.
@@ -244,6 +362,32 @@ Real devices. Slack or Teams approvals (stretch only).
 - [ ] A config changed after approval is caught by the pre-apply check
 - [ ] A direct apply_change call without approval is refused by the server
 - [ ] Ten changes paused at approval survive a deploy that adds a node, and all finish correctly; the versioning strategy is in a decision record
+--- diagram
+node engineer 0,0 | Network engineer | requests a change
+node approver 2,0 | Approver | approval page
+node report 4,0 | Report | what changed, per device
+node draft 0,1 | Draft | model + current configs
+node precheck 1,1 | Precheck | VLAN free, unchanged
+node wait 2,1 | Wait for approval | pauses, no side effects
+node apply 3,1 | Apply next device | in the window
+node verify 4,1 | Verify | rolls back on failure
+node resumer 1,2 | Resumer | restarts dead workers
+node mcp 3,2 | apply_change | approval check, ledger
+node devices 4,2 | Lab switches | 24 simulated
+edge engineer -> draft | request
+edge draft -> precheck | lines
+edge precheck -> wait | checked
+edge wait -> approver | pending change
+edge approver -> wait | approve
+edge wait -> apply | resume
+edge apply -> verify | pushed
+edge apply -> mcp | device, key
+edge mcp -> devices | push once
+edge verify -> devices | reads config
+edge verify -> report | result
+edge report -> engineer | report
+edge resumer -> precheck dashed | resume thread
+caption | A durable change workflow: it pauses for approval and the window, pushes one device at a time through an idempotent tool, and survives being killed at any step.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m5.md, then the graph, server changes and tests.
 1. Run each success criterion and report pass or fail.
@@ -279,6 +423,29 @@ Buying a phone number or any paid account until I approve it. Calling any real b
 - [ ] Per-turn latency is logged by stage and the report prints p50 and p95
 - [ ] Prices and hours only ever come from answers.yaml (a test plants a different price in the prompt context and checks it isn't spoken)
 - [ ] A flagged call becomes a passing-or-failing test caller with no personal details left in it
+--- diagram
+node caller 0,0 | Caller | phones the business
+node oncall 2,0 | On-call tech | emergency transfer
+node phone 0,1 | Phone number | telephony provider
+node stt 1,1 | Speech to text | streaming
+node rules 2,1 | rules.py | disclosure, emergencies
+node llm 3,1 | LLM | turns and tool calls
+node tools 4,1 | Tools | calendar, answers.yaml
+node sim 1,0 | Simulated callers | scripts, flagged calls
+node tts 3,2 | Text to speech | streaming
+node summary 4,2 | After each call | SMS summary, latency log
+group 1,1 3,2 | Voice pipeline
+edge caller -> phone | calls
+edge phone -> stt | audio
+edge stt -> rules | transcript
+edge sim -> rules
+edge rules -> oncall
+edge rules -> llm | checked turn
+edge llm -> tools | tool call
+edge llm -> tts | reply
+edge tts -> phone | audio
+edge tts -> summary | call ends
+caption | A streaming voice pipeline where rules in code check every transcript before the model, with simulated callers testing it through the text path.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m6.md, then the code and test results.
 1. Run each success criterion and report pass or fail.
@@ -313,6 +480,25 @@ Scraping consumer chat apps. Any claim that a change is real when it isn't signi
 - [ ] Extraction meets the Module 7 bars on my labels
 - [ ] The report states the smallest detectable change and never shows a rate without its interval
 - [ ] The run stops at its dollar limit and records that it did
+--- diagram
+node sched 0,0 | Weekly schedule | cron or Actions
+node runner 1,0 | Runner | N repeats, dollar limit
+node engines 2,0 | AI engines | official APIs + search
+node panel 0,1 | Prompt panel | 20 intents x 3
+node store 2,1 | SQLite | raw answers, settings
+node extract 3,1 | Extraction | aliases, small model
+node stats 4,1 | Statistics | Wilson intervals
+node report 4,0 | Owner report | rates with intervals
+node labels 3,2 | Your labels | 200 answers
+edge sched -> runner | starts
+edge panel -> runner | prompts
+edge runner -> engines | each prompt
+edge engines -> store | answers, sources
+edge store -> extract | per answer
+edge labels -> extract | precision, recall
+edge extract -> stats | mentions
+edge stats -> report | weekly
+caption | A weekly run sends a fixed prompt panel to each engine, stores every answer, extracts mentions and reports rates with honest intervals.
 --- review
 Review with a fresh context. Read AGENTS.md and docs/briefs/m7.md, then the code and a sample report.
 1. Run each success criterion and report pass or fail.
@@ -355,6 +541,33 @@ Real client data of any kind. Privileged password resets, deletions or financial
 - [ ] Feedback replay: draft scores rise for tenants with feedback, with zero effect on other tenants; 20 poisoned corrections from one account never reach a store
 - [ ] Rollback drill: a bad example set for one tenant is rolled back by the canary, and the registry shows the history
 - [ ] A shared prompt change that lowers one tenant by more than 1 point is rejected even when the average rises
+--- diagram
+node tech 0,0 | Technician | signed in, one tenant
+node app 1,0 | deskpilot app | session sets tenant
+node graph 2,0 | Ticket graph | tenant:ticket threads
+node approval 3,0 | Approval | technician decides
+node mcp 4,0 | MCP actions | tenant from token
+node idp 0,1 | Identity provider | roles, tenant claim
+node db 1,1 | Postgres + RLS | tenant_id on every row
+node retrieval 2,1 | Retrieval, research | hybrid + subgraph
+node check 3,1 | Output check | blocks other tenants
+node tenants 4,1 | Tenant systems | fake, one per client
+node learning 2,2 w=2 | Learning in tiers | per-tenant examples behind a canary; prompts by proposal
+node traces 4,2 | Traces and CI evals | cost, red team
+edge tech -> app | tickets
+edge idp -> app | verified session
+edge app -> db | SET LOCAL tenant
+edge app -> graph | run ticket
+edge db -> retrieval | runbooks
+edge graph -> retrieval | research
+edge graph -> approval | action
+edge retrieval -> check | cited draft
+edge check -> approval | safe draft
+edge approval -> mcp | approved
+edge mcp -> tenants | scoped call
+edge learning -> retrieval | versions
+edge traces -> learning | failures
+caption | Every request carries one tenant from sign-in to database row to tool token, drafts are checked for other tenants' data, and learning stays inside each tenant.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m8.md and docs/PLAN.md, then the code.
 1. Run each success criterion and report pass or fail.
@@ -394,6 +607,30 @@ Any real records or requests. Any automatic redaction, withholding or sending.
 - [ ] No flag's decision can change except through an officer action (a test tries)
 - [ ] Generated PDFs pass the automated accessibility check
 - [ ] Replaying 200 corrections (half "unnecessary flag") yields no proposal that lowers flag recall on planted passages; every applied change has an approver and a log entry
+--- diagram
+node requester 0,0 | Requester | public records request
+node intake 1,0 | Intake | scope, clarify, ack
+node workflow 2,0 | Request workflow | durable, audited
+node search 3,0 | Search agent | ledger of every query
+node connectors 4,0 | Four MCP servers | read-only, search-only
+node clock 2,1 | Clock, scheduler | due dates, reminders
+node review 3,1 | Review | detectors + model flags
+node officer 4,1 | Records officer | decides every flag
+node improver 3,2 | Improver | proposals only
+node outputs 4,2 | Letters and log | accessible PDFs
+group 2,0 3,1 | Durable request workflow
+edge requester -> intake | request
+edge intake -> workflow | scope
+edge workflow -> search | fan out
+edge search -> connectors | queries
+edge clock -> workflow | resume when due
+edge search -> review | candidates
+edge review -> officer
+edge review -> improver dashed | corrections
+edge improver -> officer | proposals
+edge officer -> outputs | decisions
+edge outputs -> requester | installments
+caption | The records officer stays in charge: the system searches, flags and drafts, but every exemption decision and every change to the system goes through the officer.
 --- review
 Review with a fresh context. Read AGENTS.md, docs/briefs/m9.md and docs/PLAN.md, then the code.
 1. Run each success criterion and report pass or fail.

@@ -308,7 +308,7 @@ def parse_diagram(lines):
     return d
 
 
-def render_diagram(d, uid, where=""):
+def render_diagram(d, uid, where="", new_color="var(--wire)"):
     esc = lambda t: htmlmod.escape(t, quote=False)
     N = d["nodes"]
     for e in d["edges"]:
@@ -344,7 +344,13 @@ def render_diagram(d, uid, where=""):
             if abs(y1 - y2) < 1:
                 p = f"M{x1:.0f} {y1:.0f} H{x2 - 2:.0f}"; lx, ly, anc = (x1 + x2) / 2, y1 - 7, "middle"
             else:
-                mx = (x1 + x2) / 2 + lane(("gap", round(x1)))
+                g = DG_CW - DG_W
+                def clear(x):                      # a vertical at x mustn't cut through another box
+                    lo, hi = min(y1, y2), max(y1, y2)
+                    return not any(o is not a and o is not b and box(o)[0] - 4 < x < box(o)[0] + box(o)[2] + 4
+                                   and box(o)[1] < hi and box(o)[1] + box(o)[3] > lo for o in N.values())
+                mx = next((x for x in ((x1 + x2) / 2, x2 - g / 2, x1 + g / 2) if clear(x)), (x1 + x2) / 2)
+                mx += lane(("gap", round(mx)))
                 p = f"M{x1:.0f} {y1:.0f} H{mx:.0f} V{y2:.0f} H{x2 - 2:.0f}"
                 lx, ly, anc = mx + 6, (y1 + y2) / 2 + 4, "start"
         elif abs(ay - by) < 1:                     # backward on the same row: over the top
@@ -369,7 +375,7 @@ def render_diagram(d, uid, where=""):
             labels.append(f'<text x="{lx:.0f}" y="{ly:.0f}" text-anchor="{anc}" class="muted" style="{halo}">{esc(e["label"])}</text>')
     for n in N.values():
         x, y, w, h = box(n)
-        style = ' style="stroke:var(--wire);stroke-width:2.5;fill:color-mix(in srgb,var(--wire) 10%,var(--paper))"' if n["new"] else ""
+        style = f' style="stroke:{new_color};stroke-width:2.5;fill:color-mix(in srgb,{new_color} 10%,var(--paper))"' if n["new"] else ""
         out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="6" class="box"{style}/>')
         ty = y + (h / 2 + 5 if not n["sub"] else h / 2 - 3)
         out.append(f'<text x="{x + w / 2:.0f}" y="{ty:.0f}" text-anchor="middle" style="font-weight:600">{esc(n["title"])}</text>')
@@ -377,7 +383,7 @@ def render_diagram(d, uid, where=""):
             out.append(f'<text x="{x + w / 2:.0f}" y="{ty + 16:.0f}" text-anchor="middle" class="muted" style="font-size:11px">{esc(n["sub"])}</text>')
     out += labels
     if any(n["new"] for n in N.values()):
-        out.append(f'<rect x="{DG_M:.0f}" y="{H - 26:.0f}" width="14" height="10" rx="2" style="stroke:var(--wire);stroke-width:2;fill:color-mix(in srgb,var(--wire) 10%,var(--paper))"/>'
+        out.append(f'<rect x="{DG_M:.0f}" y="{H - 26:.0f}" width="14" height="10" rx="2" style="stroke:{new_color};stroke-width:2;fill:color-mix(in srgb,{new_color} 10%,var(--paper))"/>'
                    f'<text x="{DG_M + 20:.0f}" y="{H - 17:.0f}" class="muted" style="font-size:11px">New in this module</text>')
     out.append("</g></svg>")
     cap = f'<figcaption>{esc(d["caption"])}</figcaption>' if d["caption"] else ""
@@ -395,7 +401,8 @@ def render_kit(slug, mid, kit, wire):
     return (f'<section class="agent-kit" style="--wire:{wire}"><h2>Build it with an agent</h2>'
             f'<p class="kit-what">{htmlmod.escape(kit["title"], quote=False)}</p>'
             + "".join(f'<p class="kit-intro">{p}</p>' for p in kit["intro"].split("\n\n") if p.strip())
-            + (f'<h3 class="kit-diagram-h">How it fits together</h3>' + render_diagram(kit["diagram"], f"{slug}-{mid}", f"{slug} {mid}") if kit.get("diagram") else "")
+            + (f'<h3 class="kit-diagram-h">How it fits together</h3>' + render_diagram(kit["diagram"], f"{slug}-{mid}", f"{slug} {mid}",
+                           "var(--kd-new)" if wire in ("var(--w0)", "var(--w9)", "var(--w11)") else "var(--wire)") if kit.get("diagram") else "")
             + f'<ol class="kit-steps"><li>Save the brief in your repo as <code>docs/briefs/{mid}.md</code>.</li>'
             f'<li>In a fresh session, ask your agent: <em>"Read docs/briefs/{mid}.md and plan it."</em> Read the plan and correct it.</li>'
             f'<li>Tell it to build the plan. Then review the result in another fresh session, and check the list below yourself.</li></ol>'
@@ -700,6 +707,7 @@ def build_course(folder):
     body += library
     head = (ENGINE / "head.html").read_text()
     css = (folder / "course.css").read_text() if (folder / "course.css").exists() else ""
+    css += f"\n:root{{--kd-new:{cfg['accent']}}}"
     public = {k: cfg[k] for k in ("slug", "title", "storage")}
     for k, v in {"{{TITLE}}": cfg["title"], "{{SHORT}}": cfg["short"], "{{KIND}}": cfg["kind"],
                  "{{SUBTITLE}}": cfg["subtitle"], "{{COURSE_CSS}}": css,

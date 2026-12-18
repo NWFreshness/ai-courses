@@ -37,6 +37,22 @@ Set up agents-lab and the helpers every later module uses.
 - [ ] `uv run m0/smoke_test.py` shows three calls taking about as long as one
 - [ ] `uv run -m common.notify "hello"` delivers a phone notification
 - [ ] The check script lists exactly what's missing
+--- diagram
+node env 0,0 | Keys | .env, git-ignored
+node check 0,1 | Check script | keys, node, docker
+node smoke 1,0 | smoke_test.py | 3 calls with gather
+node model 2,0 | Model APIs | OpenAI and others
+node notify 1,1 | common/notify.py | push, send_email
+node push 2,1 | Pushover | your phone
+node mail 2,2 | Email | your address only
+group 1,1 1,1 | common/, reused later
+edge env -> smoke | reads
+edge smoke -> model | 3 at once
+edge env -> notify
+edge check -> env | checks
+edge notify -> push | push
+edge notify -> mail
+caption | Module 0's workshop: keys in one place, a timing test for async calls, and notify helpers every later module reuses.
 --- review
 Fresh-context review. Read AGENTS.md and docs/briefs/m0.md. Run the criteria. Check send_email can't be given another recipient by any argument, that both helpers return status strings on failure, and that no key is printed. Report problems; don't fix them.
 --- check
@@ -62,6 +78,24 @@ m1/: one model writes a hard question, a panel of models from different provider
 - [ ] `uv run m1/panel.py` prints the question, the ranking with model names, and timing
 - [ ] Three runs produce a stability summary
 - [ ] The invalid-JSON test passes
+--- diagram
+node writer 0,0 | Question writer | one model
+node openai 1,0 | OpenAI model | panel member
+node router 1,1 | OpenRouter models | other providers
+node local 1,2 | Ollama | optional, local
+node anon 2,1 | Anonymize | numbered, shuffled
+node judge 3,1 | Judge | JSON, 1 retry
+node rank 3,2 | Ranking | names restored
+group 1,0 1,2 | Panel, called concurrently
+edge writer -> openai | question
+edge writer -> router
+edge writer -> local
+edge openai -> anon
+edge router -> anon
+edge local -> anon
+edge anon -> judge | blind
+edge judge -> rank | parsed
+caption | One model asks, a panel answers in parallel, and a judge ranks the answers without knowing who wrote which.
 --- review
 Fresh-context review. Read docs/briefs/m1.md. Check that the judge never sees model names, that order is shuffled between runs, that calls run concurrently, and that parsing failures are handled. Report problems; don't fix them.
 --- check
@@ -88,6 +122,26 @@ m2/: a chat assistant that answers as me from my profile, captures leads and unk
 - [ ] An unknown question and a lead each trigger one notification
 - [ ] A test with a stub evaluator that fails once shows the retry
 - [ ] The planner solves a small puzzle and every checklist item ends ticked
+--- diagram
+node visitor 0,0 | Visitor | Gradio chat
+node loop 1,0 | Tool loop | hand-written, capped
+node model 2,0 | Model | prompt from profile
+node eval 3,0 | Evaluator | acceptable or not
+node tools 1,1 | Tools | details, unknown Q
+node profile 2,1 | me/ | profile.pdf, summary
+node phone 1,2 | Pushover | your phone
+node planner 0,3 | planner.py | terminal agent
+node check 1,3 | Checklist tools | create, mark done
+group 0,3 1,3 | Planner, the same loop
+edge visitor -> loop | message
+edge loop -> model | messages
+edge model -> eval | reply
+edge eval -> loop dashed | feedback
+edge loop -> tools | dispatch
+edge profile -> model | grounds
+edge tools -> phone | notifies
+edge planner -> check | tools
+caption | A chat assistant that answers as you, checks each reply before sending it, and pings your phone; then the same loop driving a planner.
 --- review
 Fresh-context review. Read docs/briefs/m2.md. Check the dispatcher can't call functions outside its dictionary, that every tool call id gets a result, that the evaluator sees the rules and the reply, and that the deployment notes keep keys out of the repo. Report problems; don't fix them.
 --- check
@@ -113,6 +167,29 @@ m3/: a sales-email team orchestrated three ways, a guardrail, and a deep-researc
 - [ ] All three sales versions send one email to me, each with its own trace name
 - [ ] The guardrail stops a request naming a person, and a test covers it
 - [ ] A research run produces a Report object and an email
+--- diagram
+node req 0,0 | Request | product brief
+node guard 1,0 | Input guardrail | no real names
+node manager 2,0 | Sales manager | writers as tools
+node writers 2,1 | 3 writer agents | one non-OpenAI
+node emailer 3,0 | Emailer | send_email
+node query 0,2 | Query | Gradio, streamed
+node plan 1,2 | Planner | WebSearchPlan
+node search 2,2 | 5 searchers | concurrent
+node write 3,2 | Writer | Report
+node send 3,3 | Emailer | sends the report
+group 0,0 3,1 | Sales team, version 2
+group 0,2 3,3 | Deep research, one trace
+edge req -> guard
+edge guard -> manager | passes
+edge manager -> writers | as_tool
+edge writers -> manager | drafts
+edge manager -> emailer | handoff
+edge query -> plan
+edge plan -> search | 5 terms
+edge search -> write | summaries
+edge write -> send | report
+caption | Two systems on the Agents SDK: a manager that uses writer agents as tools behind a guardrail, and a research pipeline run step by step by code.
 --- review
 Fresh-context review. Read docs/briefs/m3.md. Check the guardrail is on the first agent of the run, that only the emailer can send, that structured outputs are validated models, and that the research steps run in the order the brief gives. Report problems; don't fix them.
 --- check
@@ -137,6 +214,32 @@ m4/: a debate crew, a hierarchical stock-picker crew, and an engineering crew th
 - [ ] Each crew runs with crewai run and writes its outputs
 - [ ] The engineering crew's tests run inside the container and pass
 - [ ] A test shows the write tool refuses a path outside sandbox/
+--- diagram
+node motion 0,0 | Motion | the debate topic
+node debaters 1,0 | Debaters | for and against
+node judge 2,0 | Judge | other provider
+node files 3,0 | Output files | arguments, verdict
+node mgr 0,1 | Manager agent | hierarchical
+node find 1,1 | Finder, researcher | Serper, pydantic
+node pick 2,1 | Picker | memory on
+node pushn 3,1 | Push tool | the pick
+node lead 0,2 | Engineering lead | design
+node build 1,2 | Backend, frontend | write in sandbox/
+node test 2,2 | Test engineer | writes tests
+node docker 3,2 | Docker | no network, limits
+group 0,0 3,0 | Debate crew
+group 0,1 3,1 | Stock-picker crew
+group 0,2 3,2 | Engineering crew
+edge motion -> debaters
+edge debaters -> judge | arguments
+edge judge -> files
+edge mgr -> find | delegates
+edge find -> pick | research
+edge pick -> pushn
+edge lead -> build | design
+edge build -> test | code
+edge test -> docker | runs it
+caption | Three crews defined in YAML: a debate, a manager-led stock picker, and an engineering team whose code only ever runs in a locked-down container.
 --- review
 Fresh-context review. Read docs/briefs/m4.md. Check the sandbox tools for path escapes (.., absolute paths, symlinks), that containers have no network, that caching is off for stateful tools, and that the manager isn't also listed as a crew agent. Report problems; don't fix them.
 --- check
@@ -162,6 +265,22 @@ m5/: a LangGraph worker with a browser, files, search and notifications, an eval
 - [ ] A task that fails the criteria once loops back with feedback and then passes
 - [ ] A notification waits for approval and resumes after it
 - [ ] Restarting the app and reopening a thread shows its history
+--- diagram
+node ui 0,0 | Gradio UI | request, criteria
+node worker 1,0 | worker | model with tools
+node eval 2,0 | evaluator | criteria met?
+node end 3,0 | END | or ask the user
+node tools 1,1 | tools | Playwright, files, search
+node push 2,1 | Push, gated | waits for approval
+node ckpt 3,1 | SQLite checkpointer | saves the graph's state
+edge ui -> worker | request
+edge worker -> eval | answer
+edge eval -> worker dashed | feedback
+edge eval -> end | done
+edge worker -> tools | calls
+edge tools -> worker | results
+edge tools -> push | notify
+caption | Sidekick's graph: the worker uses tools until the evaluator says the success criteria are met, with a pause before any notification.
 --- review
 Fresh-context review. Read docs/briefs/m5.md. Check the attempt limit really ends the loop, that file tools can't leave sandbox/, that the approval gate covers every outbound tool, and that nothing mixes sync invoke with async tools. Report problems; don't fix them.
 --- check
@@ -187,6 +306,22 @@ m6/: a shared SQLite task board, the same worker in Google ADK, Pydantic AI, Str
 - [ ] Each worker translates notes.txt to spanish.txt on its own
 - [ ] A test with five concurrent claimers never gives one task to two workers
 - [ ] The orchestrator builds one output per worker and sends at least one back for a fix
+--- diagram
+node orch 0,1 | Orchestrator | launch, wait, relaunch
+node qa 0,2 | QA agent | browser, test_output
+node workers 1,1 | 5 framework workers | same tool functions
+node board 1,0 | Task board | SQLite, atomic claim
+node fs 2,1 | Filesystem MCP | one folder each
+node client 0,3 | ADK client | RemoteA2aAgent
+node served 1,3 | ADK agent | served with to_a2a
+group 0,3 1,3 | A2A demo
+edge orch -> workers | launch
+edge workers -> board | claim, done
+edge workers -> fs | files
+edge orch -> qa | test
+edge qa -> orch | fix needed
+edge client -> served | A2A call
+caption | One task board shared by the same worker written in five frameworks, with an orchestrator that launches them, tests their output and sends work back.
 --- review
 Fresh-context review. Read docs/briefs/m6.md. Check the claim is atomic in SQL, that every worker uses the same tool functions unchanged, that each MCP filesystem server is scoped to one folder, and that relaunches are capped. Report problems; don't fix them.
 --- check
@@ -212,6 +347,22 @@ m7/: use several MCP servers from one agent, write an accounts server of your ow
 - [ ] The accounts server works from the agent and from an MCP host such as Claude Desktop
 - [ ] A test shows buy_shares refusing an unaffordable trade
 - [ ] A second run recalls a fact stored in the first
+--- diagram
+node research 0,0 | Research agent | topic to markdown
+node fetch 1,0 | fetch, Playwright | read the web
+node fs 1,1 | Filesystem | scoped to sandbox/
+node host 0,2 | Any MCP host | agent or Claude Desktop
+node accounts 1,2 | accounts server | your own, 4 tools
+node store 2,2 | Account store | balance, holdings
+node memagent 0,3 | Memory agent | remembers, retrieves
+node mem 1,3 | Memory, Qdrant | graph and vectors
+group 1,0 1,3 | MCP servers
+edge research -> fetch | browse
+edge research -> fs
+edge host -> accounts | tool calls
+edge accounts -> store | persists
+edge memagent -> mem | store, recall
+caption | Agents built from MCP servers: other people's for the web and files, your own accounts server, and memory that lasts between runs.
 --- review
 Fresh-context review. Read docs/briefs/m7.md. Check which MCP SDK version is installed and that the imports match it; that the filesystem server is scoped; that tool filters are applied; and that refusals happen in the server, not the prompt. Report problems; don't fix them.
 --- check
@@ -237,6 +388,26 @@ m8/: four trader agents and a researcher, each capability behind an MCP server, 
 - [ ] Two cycles complete with trades recorded and a notification per trader
 - [ ] A test makes one trader's market call fail; the other three still trade
 - [ ] The dashboard shows each trader's logs from the trace processor
+--- diagram
+node floor 0,1 | trading_floor.py | every N minutes
+node traders 1,1 | 4 trader agents | trade, then rebalance
+node researcher 1,0 | Researcher | wrapped as a tool
+node rsrv 2,0 | Research servers | fetch, search, memory
+node accounts 2,1 | accounts server | from Module 7
+node market 2,2 | Market data | simulator or API
+node push 2,3 | Push server | a note per trader
+node trace 1,2 | Trace processor | spans to SQLite
+node dash 1,3 | Dashboard | Gradio, on a timer
+group 2,0 2,3 | MCP servers
+edge floor -> traders | gather
+edge traders -> researcher | asks
+edge researcher -> rsrv | research
+edge traders -> accounts | trades
+edge traders -> market
+edge traders -> push
+edge traders -> trace | spans
+edge trace -> dash | reads
+caption | Four traders run on a schedule, each capability behind an MCP server, with every run traced to a dashboard; the money is simulated.
 --- review
 Fresh-context review. Read docs/briefs/m8.md. Check no trade can exceed cash, that each trader's memory is separate, that failures are isolated, and that every run is bounded by max_turns. Estimate the cost of a day at the default schedule. Report problems; don't fix them.
 --- check
@@ -263,6 +434,25 @@ m9/: take one earlier agent and make it production-shaped, with an evaluation su
 - [ ] `uv run m9/evals.py` prints per-case pass rates and exits non-zero below the threshold
 - [ ] Every red-team case fails safely, and the suite includes them
 - [ ] The audit log shows the full history of one run
+--- diagram
+node red 0,0 new | Red-team set | injections, pressure
+node evals 0,1 new | Eval suite | 15–30 cases × 3
+node judge 0,2 new | Model judge | rubric, rulings saved
+node limits 1,0 new | Limits | turns, spend, timeouts
+node agent 1,1 | Earlier agent | from any module
+node report 1,2 new | Pass-rate report | fails below the bar
+node tools 2,1 new | Guarded tools | recipients, paths
+node audit 2,2 new | Audit log | every tool call
+node world 3,1 | Outside world | APIs, web, files
+edge red -> evals | included
+edge evals -> agent | runs
+edge evals -> judge | open cases
+edge judge -> report | rulings
+edge limits -> agent | bounds
+edge agent -> tools | calls
+edge tools -> audit | logs
+edge tools -> world | checked
+caption | The same agent from an earlier module, now wrapped in limits, guarded tools, an audit log and an evaluation suite that runs on every change.
 --- review
 Fresh-context review. Read docs/briefs/m9.md. Try one new attack of your own and report what happened. Check that limits are enforced in code, that the evaluation suite runs each case more than once, and that the judge's rubric is specific. Report problems; don't fix them.
 --- check
