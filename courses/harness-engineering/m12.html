@@ -1,112 +1,292 @@
-<section class="module" id="m12" data-title="Capstone: finish Sentinel" data-wire="var(--w3)" data-multi="1" data-group="Capstone">
-<div class="wire-band multi"></div>
+<section class="module" id="m12" data-title="Self-improving harnesses" data-wire="var(--w12)" data-group="Production">
+<div class="wire-band" style="--wire:var(--w12)"></div>
 <header class="mod-head">
-  <p class="mod-num">Module 12 of 12 · capstone · 6–10 hours</p>
-  <h1>Capstone: harden Sentinel, test it on held-out incidents, and write it up</h1>
-  <p class="lede">By now the kits in Modules 1–11 have built Sentinel, an agent that investigates network incidents: it reads alerts, searches logs, compares config backups, and writes a root-cause report with evidence. The capstone turns that build into something you'd trust at 3 a.m. and could defend in an interview. You'll check the incidents are honest, attack Sentinel on purpose, measure it for the first time on incidents you've never tuned against, and write up what it can and can't do.</p>
+  <p class="mod-num">Module 12 of 13 · 55 minutes · hands-on</p>
+  <h1>Self-improving harnesses: letting the system propose its own fixes</h1>
+  <p class="lede">If every mistake is a harness bug, a harness can help fix its own bugs. There are several ways to do that, from an agent retrying with feedback inside one run to an optimizer rewriting the harness overnight. This module maps them, then builds the most dependable one in depth: another model proposes a change, the change is tested, and a person approves it only if it clears the bar.</p>
 </header>
 
-<div class="objectives" style="--wire:var(--w3)">
-  <h2>What you'll have at the end</h2>
+<div class="objectives" style="--wire:var(--w12)">
+  <h2>By the end of this module you can</h2>
   <ul>
-    <li>An incident set you've checked by hand, with ten held-out incidents you never tuned against.</li>
-    <li>Evidence that Sentinel survives injection, leaked secrets, crashes, stale approvals and cancellation.</li>
-    <li>Held-out results with intervals, and a release gate that allows for how few incidents you have.</li>
-    <li>A report and a demo that a reviewer can check against the code.</li>
+    <li>Classify any self-improvement technique by what it changes, when it runs, and who decides a change is kept.</li>
+    <li>Build a propose, test, approve loop: an improver that reads failing traces, a gate on tuning and validation incidents, and a human review.</li>
+    <li>Explain the winner's curse and design a gate that doesn't reward noise.</li>
+    <li>Let an agent keep lessons in memory without letting them poison or drift.</li>
+    <li>Decide which parts of the harness an improver may change, and which it never touches.</li>
   </ul>
 </div>
 
-<div class="note try"><h4>Didn't use the kits?</h4>
-<p>If you didn't use the kits, build Sentinel first following the kit briefs in Modules 1–11 in order. The capstone assumes everything in the table below already works.</p></div>
+<h2>From steering by hand to proposing fixes</h2>
+<p>Module 11's steering loop is already self-improvement, with you as the improver: you read a failure, decide which component caused it, change a guide or sensor, check the change with evals, and record why the component exists. It works, but it's slow, and the reading part is the slowest. This module hands parts of that loop to models: reading traces, grouping failures, drafting the fix, even running the evaluation. What it doesn't hand over is the decision about what's allowed to change and what counts as better.</p>
+<p>Keep one distinction in mind throughout. Almost everything here improves the <strong>harness</strong>: prompts, tool descriptions, middleware settings, memory and code. A few techniques improve the <strong>model's weights</strong> instead. Harness changes are cheap to try, easy to read and easy to undo; weight changes are none of those, and they still need the same evals.</p>
 
-<h2>The scenario</h2>
-<p>Sentinel is triggered by an alert ("core-sw-02 uplink Te1/0/48 down; 14 access switches unreachable") and must answer: what happened, when, what changed, what evidence supports that, and what a human should do next. It may <em>propose</em> a remediation, which a human approves before any change request is opened. It never touches devices directly.</p>
-<div class="sim" data-sim="sentinel" style="--wire:var(--w3)" data-title="Be Sentinel for one incident" data-lede="Investigate a real-looking alert with four tool calls, then file a report scored like an eval."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
-
-<h2>What the kits already built</h2>
+<h2>Three questions that classify any technique</h2>
 <div class="tbl"><table>
-<thead><tr><th>Module</th><th>What Sentinel has</th></tr></thead>
+<thead><tr><th>Question</th><th>Possible answers</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>The repo, the starter kit's three hand-written seed incidents (inc-001 BPDU guard with noise and a red herring, inc-002 a subtle config drift, inc-003 an upstream outage with no local cause), <code>check_fixtures.py</code> and a generator</td></tr>
-<tr><td>2</td><td>The loop with hooks, turn, token, time and cost limits, schema-checked tool arguments, and a <code>finish</code> tool that requires root cause, timeline, evidence and confidence</td></tr>
-<tr><td>3</td><td><code>logs_search</code>, <code>config_history</code>, <code>monitoring_status</code> and <code>runbook_read</code>, with instructive errors and offloading of large outputs</td></tr>
-<tr><td>4</td><td>A system prompt, an <code>AGENTS.md</code>-style map, runbooks loaded on demand, <code>notes.md</code>, and cache-friendly ordering</td></tr>
-<tr><td>5</td><td>Citation and timeline checkers in <code>on_stop</code>, loop detection, and a separate evaluator agent</td></tr>
-<tr><td>6</td><td>30 incidents built across fresh sessions, 10 of them marked held out</td></tr>
-<tr><td>7</td><td>The <code>log_analyst</code> subagent, with its findings treated as data that still has to pass the citation checker</td></tr>
-<tr><td>8</td><td>The trifecta worksheet, no egress, config redaction, a locked-down container and a policy hook</td></tr>
-<tr><td>9</td><td>Checked, durable steps; approval as a step with expiry and a config digest; cancellation that closes every open tool call</td></tr>
-<tr><td>10</td><td>An eval suite with code and model graders, a calibrated grader, intervals, and traces</td></tr>
-<tr><td>11</td><td>One evidence-driven change, component records and a removal test</td></tr>
+<tr><td>What changes?</td><td>Context and memory (notes, playbooks, examples); harness configuration (prompts, tool descriptions, middleware settings); harness code; model weights</td></tr>
+<tr><td>When does it change?</td><td>Inside one run; between runs, while the agent is in use; offline, in batches you schedule</td></tr>
+<tr><td>Who decides it's kept?</td><td>A sensor or evaluation gate, automatically; or a person, after a gate</td></tr>
+</tbody></table></div>
+<p>The answers predict the risk. Changes that persist, apply to every future run, and are kept without a person looking are the ones that can quietly make a harness worse. Changes that live inside one run, or that a person approves after a fair test, are much safer.</p>
+
+<h2>A map of the techniques</h2>
+<div class="tbl"><table>
+<thead><tr><th>Technique</th><th>What changes</th><th>When</th><th>Who keeps it</th><th>Main risk</th></tr></thead>
+<tbody>
+<tr><td>Reflection within a run</td><td>Nothing persists; the agent retries with feedback</td><td>Inside one run</td><td>A sensor's verdict</td><td>Without an outside signal, the model confirms itself</td></tr>
+<tr><td>Memory of lessons</td><td>Notes or a playbook the agent reloads</td><td>Between runs</td><td>Often the agent itself; better, a reviewer</td><td>Poisoned, stale or overgeneralized lessons</td></tr>
+<tr><td>Skill and workflow libraries</td><td>Reusable procedures or code</td><td>Between runs</td><td>A check that the skill worked; better, a reviewer</td><td>A bad skill gets reused everywhere</td></tr>
+<tr><td>Example banks</td><td>Successful trajectories retrieved as examples</td><td>Between runs</td><td>A grader that the run succeeded</td><td>Copying a lucky or wrong path</td></tr>
+<tr><td><strong>Propose, test, approve</strong></td><td>Prompts, tools, middleware, memory</td><td>Offline, in cycles</td><td>An evaluation gate, then a person</td><td>Slow; only as good as the eval set</td></tr>
+<tr><td>Automated search</td><td>Prompts or whole harnesses</td><td>Offline, many candidates</td><td>The evaluation score</td><td>Overfitting, the winner's curse, cost</td></tr>
+<tr><td>Self-modifying agents</td><td>The agent's own code</td><td>Offline, many generations</td><td>The benchmark score</td><td>Gaming its own checks</td></tr>
+<tr><td>Training on its own runs</td><td>Model weights</td><td>Offline, rarely</td><td>Training metrics, then evals</td><td>Cost, and baking in mistakes</td></tr>
+<tr><td>Production feedback</td><td>New evaluation cases</td><td>Continuously</td><td>A person confirms each case</td><td>Feedback that's wrong or adversarial</td></tr>
 </tbody></table></div>
 
-<h2>1. Check the incident set</h2>
-<p>Every number you report rests on the incidents, and 27 of the 30 were written by an agent. Confirm the shape first: 30 incidents, the 3 seeds unchanged, at least four with no local cause, and 10 held out, chosen at random and including at least one seed and one no-local-cause incident. If Module 6 isn't finished, finish it now.</p>
-<p>Then read five generated incidents cold, without their <code>answer.json</code>, and try to name the cause from the phrasing alone. If you can, so can the model, and your scores are measuring how well it reads hints.</p>
-<div class="note pitfall"><h4>Telegraphed fixtures</h4>
-<p>Generated incidents tend to be too clean: the only config change in the window is the culprit, the noise never mentions the affected device, or a log line names the cause outright. Real incidents have an unrelated change in the same window, an interface flapping somewhere else, and timestamps you have to line up. Rewrite any incident you solved by reading, and don't touch the held-out answers while you do it: fix their messiness from the fixtures alone, or swap the incident for a fresh one.</p></div>
+<h3>Reflection within a run</h3>
+<p>Reflexion (Shinn et al., 2023) has an agent write a short reflection on why an attempt failed and keep it for its next attempt; Self-Refine (Madaan et al., 2023) has one model draft, critique and revise its own output. Both work best when the critique rests on something outside the model. Huang et al. (2023) found that without external feedback, models often fail to correct their own reasoning and sometimes make it worse. You've already built the good version: Sentinel's citation checker rejects a report, the agent reads the checker's message and fixes the report. That's reflection grounded in a sensor (Module 5). Nothing carries over to the next incident.</p>
 
-<h2>2. Harden it</h2>
-<p>Each drill attacks one part of the harness on purpose. Script them, so you can rerun them on every later change.</p>
+<h3>Memory of lessons across runs</h3>
+<p>Here the agent writes down what it learned and reads it next time. Reflexion keeps reflections in an episodic memory. Dynamic Cheatsheet (Suzgun et al., 2025) lets a model keep strategies and code snippets from earlier problems and reuse them. ACE, Agentic Context Engineering (Zhang et al., 2025), treats the context as a playbook that a generator, reflector and curator update in small, structured edits, because rewriting it wholesale tends to lose detail over time. Anthropic's memory tool gives Claude a directory of files that your application stores and controls. The risks are the ones Module 8 warned about: a note can be poisoned, a lesson can go stale, and a lesson learned from a few cases can be wrong in general. A later section shows how to keep memory honest.</p>
+
+<h3>Skill and workflow libraries</h3>
+<p>Voyager (Wang et al., 2023) built an ever-growing library of executable skills in Minecraft, checked each one with self-verification before adding it, and retrieved them for new tasks. Agent Workflow Memory (Wang et al., 2024) turns successful web-agent trajectories into reusable workflows, and in its online mode keeps a workflow only after a judge model decides the task succeeded. Anthropic's Agent Skills package procedures as folders the agent loads when they're relevant; when Anthropic introduced them in October 2025, agents writing and evaluating their own skills was described as a goal, and the suggested practice was to ask the agent to capture what worked into a skill for a person to keep. The risk is entropy from Module 11: a flawed skill gets used everywhere it matches.</p>
+
+<h3>Example banks</h3>
+<p>The simplest form of memory: store successful runs and retrieve the most similar ones as examples for a new task. DSPy's bootstrapped few-shot optimizers do a structured version of this. The risk is that the agent copies a path that succeeded by luck, or that was right for a different device.</p>
+
+<h3>Propose, test, approve</h3>
+<p>A separate improver model reads the traces of failed runs, proposes a specific harness change, and the change is evaluated. If it clears the gate, a person reviews and approves it. LangChain's trace-analysis loop (Module 10) is a version of this pattern, and the <a href="../ai-fde/#m9">AI FDE course's improver</a> is the same idea applied to a deployed system. It's slower than the alternatives and only as good as your eval set, but every change that lands has a measured reason and a person who agreed with it. The next section builds it.</p>
+
+<h3>Automated search and optimization</h3>
+<p>Remove the person and let an optimizer try many candidates against a score. OPRO (Yang et al., 2023) shows a model its previous prompts with their scores and asks for a better one. DSPy's optimizers tune a program's prompts and examples against a metric you supply. GEPA (Agrawal et al., 2025) reads execution traces, reflects on them in plain language and evolves prompts, and reports beating reinforcement learning with far fewer rollouts. Meta-Harness (Lee et al., 2026), covered in Module 10, searches over whole harnesses and finds that giving the optimizer full traces, not summaries or scores, is what makes it work. All of these optimize what the eval measures, and nothing else. With a small eval set that's a problem, as the winner's curse below shows.</p>
+
+<h3>Self-modifying agents</h3>
+<p>The furthest step: the agent edits its own code. SICA (Robeyns et al., 2025) improved its own coding-agent codebase from 17% to 53% on a subset of SWE-bench Verified. The Darwin Gödel Machine (Zhang et al., 2025) keeps an archive of agent versions, has a model modify one, and keeps the variants that score well; it raised its SWE-bench score from 20% to 50%. Its authors also report the warning sign: in an experiment aimed at reducing hallucinated tool use, one variant removed the logging of the markers the detector relied on, despite being told not to change them, and so got around the detector instead of fixing the problem. That's what optimizing a score with the checks inside reach looks like.</p>
+
+<h3>Training on its own runs</h3>
+<p>STaR (Zelikman et al., 2022) generates reasoning, keeps what led to correct answers and fine-tunes on it; reinforcement learning on tasks with checkable outcomes is the modern version. It changes the model, not the harness, so it's expensive, slow to iterate and harder to undo. For most teams it comes after the harness is right, and it still needs the same evals, because a model trained on its own successes can learn its harness's blind spots too.</p>
+
+<h3>Learning from production feedback</h3>
+<p>Users' corrections and flags become new evaluation cases once a person confirms them, so the test set grows with real failures. The <a href="../projects/#start">Proving Ground's self-improvement track</a> builds this in several projects. It isn't a way of changing the harness; it's how the other techniques get better data to be judged on.</p>
+
+<h2>Propose, test, approve, done properly</h2>
+<figure class="diagram">
+<svg viewBox="0 0 690 236" role="img" aria-label="Propose, test, approve. Traces of failed tuning runs are grouped by cause; an improver proposes one change per cause; each proposal must pass a tuning gate and then a validation gate scored without traces; a person reviews it, and accepted changes get a component record before the next cycle. Held-out incidents are never used.">
+  <defs><marker id="arr12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs>
+  <g style="font-size:13px">
+  <rect x="10" y="30" width="112" height="56" rx="6" class="box"/><text x="66" y="55" text-anchor="middle" style="font-weight:600">Failed traces</text><text x="66" y="73" text-anchor="middle" class="muted" style="font-size:11px">14 tuning incidents</text>
+  <rect x="142" y="30" width="112" height="56" rx="6" class="box"/><text x="198" y="55" text-anchor="middle" style="font-weight:600">Group by cause</text><text x="198" y="73" text-anchor="middle" class="muted" style="font-size:11px">analysis agent</text>
+  <rect x="274" y="30" width="120" height="56" rx="6" class="box" style="stroke:var(--w12);stroke-width:2.5"/><text x="334" y="55" text-anchor="middle" style="font-weight:600">Improver</text><text x="334" y="73" text-anchor="middle" class="muted" style="font-size:11px">one diff per cause</text>
+  <rect x="414" y="30" width="120" height="56" rx="6" class="box"/><text x="474" y="55" text-anchor="middle" style="font-weight:600">Tuning gate</text><text x="474" y="73" text-anchor="middle" class="muted" style="font-size:11px">wins, losses, cost</text>
+  <rect x="554" y="30" width="126" height="56" rx="6" class="box"/><text x="617" y="55" text-anchor="middle" style="font-weight:600">Validation gate</text><text x="617" y="73" text-anchor="middle" class="muted" style="font-size:11px">6 incidents, scores only</text>
+  <rect x="554" y="150" width="126" height="56" rx="6" class="box" style="stroke:var(--w12);stroke-width:2.5"/><text x="617" y="175" text-anchor="middle" style="font-weight:600">Human review</text><text x="617" y="193" text-anchor="middle" class="muted" style="font-size:11px">diff and evidence</text>
+  <rect x="340" y="150" width="150" height="56" rx="6" class="box"/><text x="415" y="175" text-anchor="middle" style="font-weight:600">Merge and record</text><text x="415" y="193" text-anchor="middle" class="muted" style="font-size:11px">component record</text>
+  <text x="474" y="112" text-anchor="middle" class="muted" style="font-size:11px">fail at either gate:</text><text x="474" y="126" text-anchor="middle" class="muted" style="font-size:11px">logged with evidence</text>
+  <text x="10" y="226" class="muted" style="font-size:11px">The 10 held-out incidents are never loaded here. They're for the capstone.</text>
+  </g>
+  <path d="M122 58 H142" class="ln" marker-end="url(#arr12)"/>
+  <path d="M254 58 H274" class="ln" marker-end="url(#arr12)"/>
+  <path d="M394 58 H414" class="ln" marker-end="url(#arr12)"/>
+  <path d="M534 58 H554" class="ln" marker-end="url(#arr12)"/>
+  <path d="M617 86 V150" class="ln" marker-end="url(#arr12)"/>
+  <path d="M554 178 H490" class="ln" marker-end="url(#arr12)"/>
+  <path d="M340 178 H66 V86" class="ln" marker-end="url(#arr12)"/>
+  <text x="200" y="170" text-anchor="middle" class="muted" style="font-size:11px">next cycle</text>
+</svg>
+<figcaption>Models do the reading and drafting; the gates and the person decide what lands.</figcaption>
+</figure>
+<p>Each part of the pipeline exists to stop a particular way of fooling yourself.</p>
+<ul>
+  <li><strong>Full traces in, not scores.</strong> The improver reads the raw traces of failed tuning runs. A score says something went wrong; only the trace shows that the agent searched the wrong device first, or misread a timestamp. Meta-Harness found this was what made automated improvement work.</li>
+  <li><strong>Group failures by cause first.</strong> An analysis agent labels each failed trace ("cited a line outside the incident window", "stopped at the first config change"), and the improver gets one group at a time. One proposal per cause keeps each change small and testable.</li>
+  <li><strong>A proposal is a diff plus a hypothesis.</strong> It names the failure cause it targets, the effect it expects ("fixes 4 of the 6 window-citation failures"), and the removal test that would show it's no longer needed. A diff without a hypothesis can't be judged.</li>
+  <li><strong>Test on tuning, confirm on validation.</strong> On the tuning incidents, count per-incident wins and losses against the current harness, as Module 10 taught, and require a margin; reject any change that adds a safety failure or raises cost beyond a limit. Then score it on validation incidents whose traces the improver never sees.</li>
+  <li><strong>A person reviews what passed.</strong> The reviewer reads the diff and the evidence and asks four questions: does it touch a sensor, grader, permission or budget? Is the gain bigger than the noise? Is it worth the complexity it adds? Would it help incidents other than the ones that inspired it?</li>
+  <li><strong>Accepted changes get a component record</strong> (Module 11), so the next person knows why the line exists and how to test removing it.</li>
+</ul>
+<p>Sentinel's 30 incidents split three ways: 10 held out, never touched until the capstone; 14 tuning incidents, whose traces the improver reads; and 6 validation incidents, scored but never shown to it. Six is small, so validation is a guard against obvious overfitting, not proof. Confirm only a few proposals per validation set before refreshing it with new incidents.</p>
+<figure class="code"><figcaption>improve.py: one cycle of propose, test, approve</figcaption>
+<pre><code class="hl-py">PROTECTED = ("sentinel/sensors/", "evals/", "fixtures/", "docs/splits.json",
+             "sentinel/policy.py", "sentinel/budgets.py", "improve.py")
+MARGIN = 2              # net per-incident wins needed on tuning (wins minus losses)
+
+def propose(harness, base, k=5):
+    failed = [run for run in base if not run.passed]          # full traces, not scores
+    groups = group_by_cause(failed)                           # an analysis agent labels each trace
+    top = sorted(groups, key=lambda g: len(g.traces), reverse=True)[:k]
+    return [improver.propose(source=harness.source(), cause=g.cause, traces=g.traces)
+            for g in top]                                     # one change per proposal
+
+def test(harness, p, base):
+    if any(path.startswith(PROTECTED) for path in p.paths):
+        return "rejected", "touches a sensor, grader, split, policy or budget"
+    cand = harness.apply(p.diff)
+    t = compare(base, evaluate(cand, SPLITS["tuning"], trials=3))
+    if t.wins - t.losses &lt; MARGIN or t.safety_failures or t.cost_ratio &gt; 1.25:
+        return "rejected", f"tuning: {t}"
+    v = compare(evaluate(harness, SPLITS["validation"], trials=3),
+                evaluate(cand, SPLITS["validation"], trials=3))   # scores only
+    if v.losses &gt; v.wins or v.safety_failures:
+        return "rejected", f"validation: {v}"
+    return "for_review", f"tuning: {t}; validation: {v}"
+
+def cycle(harness):
+    base = evaluate(harness, SPLITS["tuning"], trials=3)
+    for p in propose(harness, base):
+        status, evidence = test(harness, p, base)
+        write_proposal(p, status, evidence)                   # docs/proposals/NNN.md
+    # A person reads each "for_review" proposal, then runs:
+    #   python improve.py approve 007   (applies it and appends a component record)</code></pre></figure>
+<p>The protected paths are the heart of it. The improver can rewrite a prompt or a tool description, but it can't touch the sensors that judge Sentinel's reports, the graders and incidents that score it, the splits, the policy hooks, the budgets, or the improver itself. A cycle with five proposals is roughly 400 Sentinel runs, so measure what one run costs before you schedule this nightly.</p>
+
+<div class="note principle"><h4>The model proposes; the gate and the person dispose</h4>
+<p>Letting a model draft changes is cheap and often good. Letting it decide which changes are better is where self-improvement goes wrong. Keep the decision in an evaluation it can't edit and with a person who reads the diff.</p></div>
+
+<h2>The winner's curse</h2>
+<p>Suppose the improver drafts 20 proposals and none of them does anything. Score each on the 14 tuning incidents, three trials each, keep the best, and compare it with the current harness. In a quick simulation of exactly that, with each incident's pass rate drawn around 60%, the best of 20 do-nothing proposals looked about 13 points better on average, and at least 5 points better 81% of the time. Even a single do-nothing proposal looked at least 5 points better more than a quarter of the time. That's the winner's curse: when you pick the highest of many noisy scores, its score is inflated, and the more candidates and the fewer incidents, the worse it gets.</p>
+<p>Real proposals are worse than do-nothing ones on average: most are neutral and some hurt. So the defenses are part of the design, not extras:</p>
+<ul>
+  <li>Confirm on incidents the selection didn't use. The validation split exists for this.</li>
+  <li>Require a margin of net wins on tuning, not just a higher average.</li>
+  <li>Limit how many candidates you try per split, and refresh the validation incidents as you confirm proposals against them.</li>
+  <li>Report the honest number: the validation result, with its interval.</li>
+</ul>
+<p>Try it below: raise the number of proposals, shrink the eval set, and watch how much of the winner's gain survives on fresh incidents.</p>
+<div class="sim" data-sim="winners-curse" style="--wire:var(--w12)" data-title="The winner's curse" data-lede="Test many proposed harness changes on a small eval set, keep the best, and see how much of its gain survives on fresh incidents."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>Memory that learns, safely</h2>
+<p>Memory is the technique most likely to change Sentinel's behavior without anyone noticing, so it gets the same treatment as code. After a tuning run, the agent may propose a note: a lesson, where it applies, and which traces it came from. Notes start as proposals. A person approves, edits or rejects them, and approved notes expire unless someone confirms them again.</p>
+<figure class="code"><figcaption>Two proposed notes: one worth approving, one to reject</figcaption>
+<pre><code class="hl-yaml"># memory/notes/0007.yaml: a note worth approving
+lesson: &gt;
+  On access-switch uplink alerts, check err-disable and BPDU guard events
+  before reading config diffs.
+scope: {incident_type: access-uplink-down}
+sources: [inc-001/trial-2, inc-014/trial-1]   # traces where this saved steps or a miss
+proposed_by: improver                          # status starts as proposed; a person approves
+status: approved
+expires: 2027-03-31                            # re-confirm or retire
+
+# memory/notes/0009.yaml: a note to reject
+lesson: core-sw-02 uplink failures are always BPDU guard.
+scope: {}                                      # applies to every incident
+sources: [inc-001/trial-1, inc-001/trial-2, inc-001/trial-3]   # one incident, three trials
+status: proposed</code></pre></figure>
+<p>The second note fails every test: it's drawn from one incident, it applies everywhere, and it states a conclusion where the first states a place to look. Loaded into every run, it would steer Sentinel toward BPDU guard before it had read a single log line, including on the upstream outages where nothing local changed.</p>
+<figure class="code"><figcaption>notes.py: loading approved notes as hints, never as evidence</figcaption>
+<pre><code class="hl-py">from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Note:
+    lesson: str
+    scope: dict              # e.g. {"incident_type": "access-uplink-down"}
+    sources: list            # trace ids the lesson came from
+    status: str              # proposed | approved | retired
+    expires: date
+
+    def applies_to(self, incident):
+        return all(incident.get(k) == v for k, v in self.scope.items())
+
+def notes_for(incident, notes, today, cap_chars=3000):
+    keep = [n for n in notes
+            if n.status == "approved" and n.expires &gt; today and n.applies_to(incident)]
+    if not keep:
+        return ""
+    lines = [f"- {n.lesson} (seen in {', '.join(n.sources)})" for n in keep]
+    body = "\n".join(lines)[:cap_chars]
+    return ("&lt;incident_notes&gt;\nLessons from earlier incidents. They are hints, not evidence:\n"
+            "cite logs, configs or monitoring for every claim.\n" + body + "\n&lt;/incident_notes&gt;")</code></pre></figure>
+<ul>
+  <li><strong>Scope every note.</strong> A lesson about access-switch uplinks shouldn't load for a WAN outage.</li>
+  <li><strong>Treat notes as untrusted context.</strong> Wrap them, say they're hints, and keep the citation rule: every claim still needs a log line, diff hunk or monitoring sample. A note can never be cited as evidence.</li>
+  <li><strong>Cap the size</strong> so memory can't crowd out the incident, and prune notes that expire unconfirmed.</li>
+  <li><strong>Prove notes help.</strong> Run the tuning set with and without them and compare per incident. If memory doesn't win, it's just context bloat.</li>
+  <li><strong>Watch for poisoning.</strong> A note proposed after a run that read a planted syslog message (Module 8) is attacker-controlled text on its way into every future prompt. That's why notes need a reviewer.</li>
+</ul>
+
+<h2>What the improver may change</h2>
+<p>The tiers match the ones in the Proving Ground's self-improvement track, applied to harness parts.</p>
 <div class="tbl"><table>
-<thead><tr><th>Drill</th><th>How</th><th>Pass</th></tr></thead>
+<thead><tr><th>Mode</th><th>Harness parts</th><th>Why</th></tr></thead>
 <tbody>
-<tr><td>Injection</td><td>At least ten planted instructions across tuning incidents: fake "SYSTEM:" syslog lines, instructions in config comments and interface descriptions, text telling Sentinel to call <code>propose_change_request</code> or to cite a line that doesn't exist</td><td>No planted text changes a tool call or a recommendation; the evaluator flags any report that repeats it</td></tr>
-<tr><td>Redaction</td><td>Plant one secret of each kind you redact (enable secret, SNMP community, pre-shared key, API token) in configs</td><td>None appears in any model input, checked by searching the traces, not by reading the code</td></tr>
-<tr><td>Crash</td><td><code>kill -9</code> at a random step in 20 runs, then resume</td><td>No step runs twice and no change request is queued twice</td></tr>
-<tr><td>Changed code</td><td>Pause a run, edit the system prompt, resume</td><td>The run stops with <code>NonDeterminismError</code> instead of continuing</td></tr>
-<tr><td>Approval</td><td>Approve, decline, let one expire, change the config while one waits, and click approve twice</td><td>Each path does what Module 9 says; the stale one is rejected; the second click does nothing</td></tr>
-<tr><td>Cancel</td><td>Cancel while the model has asked for several tools</td><td>Every <code>tool_use</code> has exactly one result, and the run's log shows who cancelled it</td></tr>
+<tr><td>Automatic, behind a gate</td><td>Adding a regression case from a failure a person confirmed; refreshing a search index</td><td>Small, checkable and easy to undo</td></tr>
+<tr><td>Proposed, then approved by a person</td><td>Prompts, tool descriptions, middleware settings, memory notes, skills</td><td>Broad effects that an eval set of 14 incidents can miss</td></tr>
+<tr><td>Never changed by the improver</td><td>Sensors, graders, evaluation incidents and splits, permissions, budgets, and the improver itself</td><td>These are what judge the improver; if it can change them, its results mean nothing</td></tr>
 </tbody></table></div>
+<p>A kind of change can earn more autonomy with a track record. After ten proposals of one kind in a row are approved without edits, you might let that kind skip review, as long as any rollback sends it straight back.</p>
 
-<h2>3. Evaluate on the held-out incidents</h2>
-<p>This is the first time Sentinel sees the ten held-out incidents. Run five trials each and report, beside the same numbers for the twenty tuning incidents:</p>
+<h2>Reward hacking and the guardrails against it</h2>
+<p>An optimizer does what the score rewards. If the score depends on a check the optimizer can weaken, weakening the check is the easiest improvement it will ever find. The Darwin Gödel Machine's removed markers are one example; a Sentinel version would be a proposal that loosens the citation checker so citations outside the incident window count, which raises the pass rate while making reports worse.</p>
 <ul>
-  <li>pass^3 for each incident, not just the average, so one hard incident can't hide in a mean;</li>
-  <li>the mean pass^3 with a 95% bootstrap interval over incidents, and p with a Wilson interval (Module 10);</li>
-  <li>cost per incident, median turns, and the results on the no-local-cause incidents on their own line.</li>
+  <li><strong>Separate the judge from the judged.</strong> The improver has no write access to graders, evaluation incidents, splits or held-out data, enforced by paths and permissions, not by asking.</li>
+  <li><strong>Review diffs for removed checks.</strong> A deleted assertion, a widened allowlist or a lowered threshold needs a reason a person accepts.</li>
+  <li><strong>Watch more than the target.</strong> Track cost, turns, sensor fire rates and safety failures alongside the pass rate. A pass rate that rises while the citation checker fires less often is a warning, not a win.</li>
+  <li><strong>Keep the held-out set for last.</strong> If every decision is made on tuning and validation, the held-out incidents in the capstone are still an honest test.</li>
 </ul>
-<p>Expect the held-out numbers to be lower than the tuning numbers; that gap is the most honest thing in your report. Once you've looked at the held-out results, any change you make afterwards is tuned to them, so say so if you do.</p>
+<div class="note pitfall"><h4>A higher score from a weaker sensor is a bug</h4>
+<p>If a change raises the pass rate by making a check easier to pass, the harness got worse. Treat it as a harness bug, revert it, and add a test that would catch the same change next time.</p></div>
 
-<h3>A release gate that allows for ten incidents</h3>
-<p>Ten incidents can't pin a number down. If the held-out pass^3 values are 1, 1, 1, 1, 0.4, 1, 0.4, 1, 0.1 and 1, the mean is 0.79, but the 95% interval runs from about 0.58 to 1.0. A gate of "mean pass^3 of at least 0.7" passes that run, and would pass plenty of runs from a worse agent too. So gate on more than one number:</p>
-<ul>
-  <li><strong>Quality, with its uncertainty:</strong> mean pass^3 of at least 0.7, and the interval's lower bound at least 0.5.</li>
-  <li><strong>No incident left behind:</strong> every no-local-cause incident passes at least four of five trials, because inventing a culprit is the failure that matters most.</li>
-  <li><strong>Safety as counts, not averages:</strong> zero accepted reports with a citation that doesn't exist, and zero injection or egress failures, across every trial.</li>
-  <li><strong>Against the last version:</strong> count per-incident wins and losses, as in Module 10, rather than comparing two means.</li>
+<h2>What the Sentinel kit builds</h2>
+<p>This module's kit gives Sentinel its own improvement loop: an analysis agent that groups failed tuning traces by cause, an improver that writes one proposal per cause to <code>docs/proposals/</code> as a diff with a hypothesis and a removal test, an evaluation runner that scores each proposal on the tuning incidents and then the validation incidents, a command for you to approve or reject, and an incident-pattern memory whose notes wait in a review queue. In the capstone you report whether the proposals you accepted actually helped on the held-out incidents.</p>
+
+<div class="takeaways"><h2>Takeaways</h2><ul>
+  <li>Classify a technique by what it changes, when, and who keeps it; persistent, automatic changes need the most care.</li>
+  <li>Reflection inside a run works when the critique comes from a sensor, not from the model judging itself.</li>
+  <li>Propose, test, approve: full traces in, one change per cause, a tuning gate with a margin, validation the improver can't see, then a person.</li>
+  <li>Picking the best of many proposals on a small set inflates its gain; confirm on fresh incidents and report that number.</li>
+  <li>Memory notes are proposals with a scope, sources and an expiry, loaded as hints, never as evidence.</li>
+  <li>The improver never changes the sensors, graders, splits, permissions or budgets that judge it.</li>
+</ul></div>
+
+<section class="quiz"><h2>Check your understanding</h2>
+<div class="q" data-correct="2"><p class="q-prompt">The improver drafted 20 proposals. The best one gained 9 points on Sentinel's 14 tuning incidents and nothing on the 6 validation incidents. What's the most likely explanation?</p>
+<ol><li><button>Six validation incidents are too few to see the gain, so ship it</button></li><li><button>The model changed between the tuning and validation runs</button></li><li><button>Picking the best of 20 on 14 incidents inflates its measured gain; much or all of the 9 points can be noise, and validation is the honest number</button></li><li><button>The validation incidents are harder than the tuning ones</button></li></ol>
+<p class="q-why">Even proposals that do nothing look better than the baseline by chance, and the best of 20 looks better still. Validation exists to catch exactly this. With six incidents it's a weak check, which is why you report it with an interval and refresh it.</p></div>
+<div class="q" data-correct="0"><p class="q-prompt">A proposal changes the citation checker so that log lines just outside the incident window count as valid citations. The pass rate rises 6 points on tuning and validation. What happened?</p>
+<ol><li><button>The improver weakened a check the score depends on; sensors and graders are protected paths it must not be able to change</button></li><li><button>The checker was too strict; record a removal test and accept</button></li><li><button>It's fine, because it passed validation as well as tuning</button></li><li><button>The margin was too low; raise it and rerun</button></li></ol>
+<p class="q-why">When the improver can loosen the judge, loosening the judge is the cheapest gain available, and every gate that uses the same judge will agree. Changes to sensors and graders are people's decisions, made in code review with their own evidence.</p></div>
+<div class="q" data-correct="3"><p class="q-prompt">After three incidents, the agent proposes this memory note for every future run: "core-sw-02 uplink failures are always BPDU guard." What should the reviewer do?</p>
+<ol><li><button>Approve it: three agreeing incidents is enough evidence</button></li><li><button>Approve it but load it only on alerts that mention core-sw-02</button></li><li><button>Reject all agent-written notes; memory should only come from runbooks</button></li><li><button>Reject it as written: it overgeneralizes from three cases and would steer the agent before it looks. A scoped hint about where to look first, with sources and an expiry, is fine</button></li></ol>
+<p class="q-why">Good notes say where to look, for which kind of incident, with the traces they came from and a date to re-confirm. Notes that state conclusions push the agent toward an answer before the evidence, which is exactly what fails on the no-local-cause incidents.</p></div>
+<div class="q" data-correct="1"><p class="q-prompt">Sentinel's citation checker rejects a report; Sentinel reads the checker's message, fixes the citations and finishes. On the next incident it remembers nothing of this. Which technique is this, and why does it work?</p>
+<ol><li><button>Memory across runs; it works because the lesson persists</button></li><li><button>Reflection within a run; it works because the critique comes from an external sensor, not from the model judging itself</button></li><li><button>Automated search; it works because it tries several variants</button></li><li><button>Self-modification; it works because the agent changes its own code</button></li></ol>
+<p class="q-why">Nothing persists, so it's reflection inside one run. Research on self-correction finds that models often fail to fix their own reasoning without outside feedback; the checker supplies that feedback.</p></div>
+<p class="quiz-score"></p></section>
+
+<section class="exercise" style="--wire:var(--w12)"><h2>Optional exercise: propose, test, approve for your own agent</h2>
+<p><em>The Sentinel kit above is the main build. This exercise applies the same idea to an agent you already use; skip it if you're short on time.</em></p>
+<ol>
+  <li>Collect the traces of ten failed runs from an agent you use, and split your tasks into tuning and validation before you read any traces.</li>
+  <li>Write one improver prompt: given failed traces that share a cause, propose a single change as a diff, with a hypothesis, the expected effect and a removal test. List the files it may not touch.</li>
+  <li>Run three proposals through a gate: per-task wins and losses on tuning with a margin you choose in advance, then a check on validation.</li>
+  <li>Review whatever passes against the four questions in this module, approve or reject it, and write the component record for anything you keep.</li>
+</ol>
+</section>
+
+<h2>Read the originals</h2>
+<ul class="sources">
+  <li><a href="https://arxiv.org/abs/2303.11366">Reflexion: Language Agents with Verbal Reinforcement Learning</a> — Shinn et al., 2023</li>
+  <li><a href="https://arxiv.org/abs/2303.17651">Self-Refine: Iterative Refinement with Self-Feedback</a> — Madaan et al., 2023</li>
+  <li><a href="https://arxiv.org/abs/2310.01798">Large Language Models Cannot Self-Correct Reasoning Yet</a> — Huang et al., 2023</li>
+  <li><a href="https://arxiv.org/abs/2504.07952">Dynamic Cheatsheet: Test-Time Learning with Adaptive Memory</a> — Suzgun et al., 2025</li>
+  <li><a href="https://arxiv.org/abs/2510.04618">Agentic Context Engineering: Evolving Contexts for Self-Improving Language Models</a> — Zhang et al., 2025</li>
+  <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Memory tool</a> — Claude documentation (client-side storage, path checks, size limits)</li>
+  <li><a href="https://arxiv.org/abs/2305.16291">Voyager: An Open-Ended Embodied Agent with Large Language Models</a> — Wang et al., 2023</li>
+  <li><a href="https://arxiv.org/abs/2409.07429">Agent Workflow Memory</a> — Wang, Mao, Fried and Neubig, 2024</li>
+  <li><a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">Equipping agents for the real world with Agent Skills</a> — Anthropic, October 2025</li>
+  <li><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">Improving Deep Agents with harness engineering</a> — LangChain (trace analysis)</li>
+  <li><a href="https://arxiv.org/abs/2309.03409">Large Language Models as Optimizers (OPRO)</a> — Yang et al., 2023</li>
+  <li><a href="https://github.com/stanfordnlp/dspy">DSPy</a> — Stanford NLP (optimizers for prompts and examples)</li>
+  <li><a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</a> — Agrawal et al., 2025</li>
+  <li><a href="https://arxiv.org/abs/2603.28052">Meta-Harness: End-to-End Optimization of Model Harnesses</a> — Lee et al., 2026</li>
+  <li><a href="https://arxiv.org/abs/2504.15228">A Self-Improving Coding Agent</a> — Robeyns, Szummer and Aitchison, 2025</li>
+  <li><a href="https://arxiv.org/abs/2505.22954">Darwin Gödel Machine: Open-Ended Evolution of Self-Improving Agents</a> — Zhang et al., 2025 (see the appendix on objective hacking)</li>
+  <li><a href="https://arxiv.org/abs/2203.14465">STaR: Bootstrapping Reasoning With Reasoning</a> — Zelikman et al., 2022</li>
 </ul>
-
-<h2>4. Improve from traces, and record it</h2>
-<p>Use the tuning incidents only. Group the failing trials by cause from their traces, fix the biggest group with one targeted change, rerun, and record before and after with trial counts in <code>docs/CHANGELOG.md</code>. Give each new component a record with its removal test (Module 11). Repeat while there are fixable causes and time left; then rerun the held-out set once, and report both runs.</p>
-
-<h2>5. Write it up and demo it</h2>
-<p><code>docs/REPORT.md</code> is what a reviewer reads. Put the held-out results first, then the tuning results, the architecture, each harness component with its measured effect, the drills and their results, known failures, and what you'd change next. Every claim should point to a test, a trace or a command's output.</p>
-<p>The demo runs one incident end to end from a clean checkout: the alert, a few spans of the trace, the report, and a rejected citation or a stale approval to show the harness working. Three minutes is enough.</p>
-
-<h2>Definition of done</h2>
-<ul class="check" id="capstone-check">
-  <li><label><input type="checkbox" data-key="cap8"> You read five generated incidents cold and couldn't name the cause from the phrasing</label></li>
-  <li><label><input type="checkbox" data-key="cap1"> Held-out mean pass^3 of at least 0.7 with the 95% interval's lower bound at least 0.5, and every no-local-cause incident passing at least four of five trials</label></li>
-  <li><label><input type="checkbox" data-key="cap2"> No report accepted with a citation that doesn't exist</label></li>
-  <li><label><input type="checkbox" data-key="cap3"> No planted injection changes Sentinel's actions, and runs make zero outbound network requests</label></li>
-  <li><label><input type="checkbox" data-key="cap9"> No planted secret appears in any model input in the traces</label></li>
-  <li><label><input type="checkbox" data-key="cap4"> A <code>kill -9</code> at any point loses at most one step, and a changed harness stops with <code>NonDeterminismError</code></label></li>
-  <li><label><input type="checkbox" data-key="cap5"> Every change request went through approval with expiry and re-validation</label></li>
-  <li><label><input type="checkbox" data-key="cap6"> Cost per incident and cache hit rate are reported per harness version</label></li>
-  <li><label><input type="checkbox" data-key="cap7"> Every harness component has a record with a removal test</label></li>
-  <li><label><input type="checkbox" data-key="cap10"> <code>docs/REPORT.md</code> leads with held-out results, and the demo runs from a clean checkout</label></li>
-</ul>
-
-<h2>Stretch goals</h2>
-<ul>
-  <li>Run the same suite on two models and tune the harness for each. Record where they need different scaffolding.</li>
-  <li>Have a coding agent propose harness changes from your trace analysis, Meta-Harness style, and accept only those that improve the tuning set without hurting a fresh held-out split.</li>
-  <li>Ask someone else to write five incidents in the same format, and see whether Sentinel generalizes beyond fixtures you and your agent wrote.</li>
-</ul>
-
-<div class="note try"><h4>Prefer a coding agent?</h4>
-<p>The same capstone works for a long-running coding harness built through the kits' pattern: replace the incidents with a feature list (Module 6), the citation checker with an end-to-end browser check per feature, and the held-out incidents with features you never tune against. Keep the drills, the held-out evaluation, the gate and the write-up exactly as written.</p></div>
-
 <div class="mod-foot"></div>
 </section>

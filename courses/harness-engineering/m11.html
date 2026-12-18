@@ -1,7 +1,7 @@
 <section class="module" id="m11" data-title="Evolving the harness" data-wire="var(--w11)" data-group="Production">
 <div class="wire-band" style="--wire:var(--w11)"></div>
 <header class="mod-head">
-  <p class="mod-num">Module 11 of 12 · 35 minutes</p>
+  <p class="mod-num">Module 11 of 13 · 35 minutes</p>
   <h1>Evolving the harness: steering, entropy and new models</h1>
   <p class="lede">A harness is never finished. Agents copy the patterns they find, so a codebase drifts unless something pushes back. Every new model shifts which scaffolding helps and which just costs tokens. This module covers how to run the harness as a living system: who maintains it, how it's cleaned, and how to decide what to remove.</p>
 </header>
@@ -97,7 +97,7 @@ on refactor-03, migrate-11 and the regression suite.</code></pre></figure>
   <li><strong>Harness coverage.</strong> There's no equivalent yet of code coverage or mutation testing for asking how much of the space of mistakes a harness can catch. (Böckeler)</li>
   <li><strong>Behavioral verification.</strong> Checking that software does the right thing, rather than that it's well-formed, still leans heavily on tests the agent wrote itself. (Böckeler)</li>
   <li><strong>Long-term architecture.</strong> How a fully agent-generated system's architecture holds up over years, and where human judgment adds the most leverage, is still unknown. (OpenAI)</li>
-  <li><strong>Scale and self-improvement.</strong> Orchestrating hundreds of agents in parallel, having agents analyze their own traces to fix harness failures, and assembling tools and context just-in-time. (LangChain, Meta-Harness)</li>
+  <li><strong>Scale and self-improvement.</strong> Orchestrating hundreds of agents in parallel, having agents analyze their own traces to fix harness failures, and assembling tools and context just-in-time. (LangChain, Meta-Harness) <a href="#m12">Module 12</a> covers what can be done safely today.</li>
   <li><strong>Generalization.</strong> Most published harness work is about coding. Whether the lessons carry to research, finance or operations is largely untested. (Anthropic)</li>
 </ul>
 

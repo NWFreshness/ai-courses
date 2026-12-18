@@ -25,7 +25,8 @@ def hero_loom(cfg):
              '<stop offset="0" stop-color="var(--w2)"/><stop offset=".33" stop-color="var(--w4)"/><stop offset=".66" stop-color="var(--w6)"/><stop offset="1" stop-color="var(--w10)"/></linearGradient></defs>']
     strands, terms, signals = [], [], []
     for i, (mid, title, color) in enumerate(mods):
-        sy, ty = 262 + i * 7.5, 34 + i * 49
+        step = 49 if len(mods) <= 12 else 45
+        sy, ty = 262 + i * 7.5, 34 + i * step
         d = f"M190 {sy} H430 C530 {sy} 520 {ty} 612 {ty} H622"
         strands.append(f'<path class="strand" id="st{i}" d="{d}" style="stroke:{color}"/>')
         b = f"{2.2 + i * 0.62:.2f}"
@@ -282,7 +283,8 @@ def render_kit(slug, mid, kit, wire):
                      for i, c in enumerate(kit["check"]))
     return (f'<section class="agent-kit" style="--wire:{wire}"><h2>Build it with an agent</h2>'
             f'<p class="kit-what">{htmlmod.escape(kit["title"], quote=False)}</p>'
-            f'<ol class="kit-steps"><li>Save the brief in your repo as <code>docs/briefs/{mid}.md</code>.</li>'
+            + "".join(f'<p class="kit-intro">{p}</p>' for p in kit["intro"].split("\n\n") if p.strip())
+            + f'<ol class="kit-steps"><li>Save the brief in your repo as <code>docs/briefs/{mid}.md</code>.</li>'
             f'<li>In a fresh session, ask your agent: <em>"Read docs/briefs/{mid}.md and plan it."</em> Read the plan and correct it.</li>'
             f'<li>Tell it to build the plan. Then review the result in another fresh session, and check the list below yourself.</li></ol>'
             + code_block(f"docs/briefs/{mid}.md: the brief", kit["brief"])

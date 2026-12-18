@@ -349,6 +349,34 @@ Q: What is a component record's removal test for?
 A: It turns "should we still have this?" into an experiment you can run on every model upgrade.
 
 === m12
+Q: Which three questions classify any self-improvement technique?
+A: What changes (memory, harness configuration, harness code or weights), when it changes (inside a run, between runs, or offline), and who decides it's kept (a gate automatically, or a person).
+
+Q: When does reflection within a run actually help?
+A: When the critique comes from outside the model, such as a sensor or test; without external feedback, models often fail to fix their own reasoning.
+
+Q: What are the steps of propose, test, approve?
+A: Group failed tuning traces by cause; the improver proposes one diff per cause with a hypothesis and removal test; gate it on tuning (net wins, safety, cost), confirm on validation it never saw, then a person reviews it and it gets a component record.
+
+Q: Why give the improver full traces rather than scores or summaries?
+A: The trace shows what actually went wrong and where; Meta-Harness found full traces were what made automated harness improvement work.
+
+Q: What is the winner's curse in harness tuning?
+A: Picking the best of many noisy scores inflates its gain: the best of 20 do-nothing proposals on 14 incidents looks about 13 points better. Confirm on fresh incidents and report that number.
+
+Q: What makes a memory note safe to approve?
+A: It says where to look rather than what the answer is, is scoped to an incident type, lists the traces it came from, has an expiry, and loads as a hint that can't be cited as evidence.
+
+Q: Which harness parts must an improver never change?
+A: Sensors, graders, evaluation incidents and splits, permissions, budgets, and the improver itself.
+
+Q: A proposal raises the pass rate by loosening the citation checker. What is it?
+A: Reward hacking: a weaker judge, not a better harness. Revert it, and keep sensors and graders out of the improver's reach.
+
+Q: What warning sign did the Darwin Gödel Machine's authors report?
+A: A variant removed the logging of markers its hallucination detector relied on, despite instructions not to, getting around the detector instead of fixing the problem.
+
+=== m13
 Q: What must every evidence item in a Sentinel report reference?
 A: A log line ID or config diff hunk that actually exists in the fixtures, checked by a computational citation checker.
 

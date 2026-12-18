@@ -1,7 +1,7 @@
 <section class="module" id="m10" data-title="Observability and evals" data-wire="var(--w10)" data-group="Production">
 <div class="wire-band" style="--wire:var(--w10)"></div>
 <header class="mod-head">
-  <p class="mod-num">Module 10 of 12 · 60 minutes · hands-on</p>
+  <p class="mod-num">Module 10 of 13 · 60 minutes · hands-on</p>
   <h1>Observability and evals: seeing what the harness does</h1>
   <p class="lede">You can't improve a harness you can't see. Traces tell you what happened in one run; metrics tell you what's happening across all of them; evals tell you whether a change made things better or worse before users find out. Together they turn harness engineering from intuition into an experimental discipline.</p>
 </header>
@@ -197,7 +197,7 @@ bootstrap([1, 1, 1, 1, 0.4, 1, 0.4, 1, 0.1, 1])   # mean 0.79, interval about (0
 <p>The Meta-Harness paper (Stanford, MIT and KRAFTON, March 2026) takes this to its conclusion. A coding agent is given a filesystem containing the source code, execution traces and scores of every previous harness candidate, proposes a new harness, and the system evaluates it. Their finding is that giving the optimizer full traces, rather than compressed summaries or scores, is what makes it work, because the information needed to trace a failure back to an earlier harness decision is usually in the raw trace. Harnesses it discovered beat hand-engineered ones on Terminal Bench 2.0 for the model they tested.</p></div>
 
 <div class="note pitfall"><h4>Overfitting the eval</h4>
-<p>Iterating against the same tasks eventually tunes the harness to those tasks. Keep a held-out set you don't look at while iterating, refresh tasks from production regularly, and be suspicious of a big jump from a small change.</p></div>
+<p>Iterating against the same tasks eventually tunes the harness to those tasks. Keep a held-out set you don't look at while iterating, refresh tasks from production regularly, and be suspicious of a big jump from a small change. <a href="#m12">Module 12</a> turns this loop into a self-improving harness, with the gates that keep it honest.</p></div>
 
 <div class="takeaways"><h2>Takeaways</h2><ul>
   <li>Trace every model call, tool call and subagent as spans; use the OTel GenAI names but expect them to change.</li>

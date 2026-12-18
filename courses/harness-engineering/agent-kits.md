@@ -23,6 +23,9 @@ An agent that investigates network incidents from simulated fixtures and writes 
 Python 3.12 with uv. A hand-written agent loop over the Anthropic Messages API, or over an OpenAI-compatible server (for local models) through the adapter in the course's starter kit (sentinel/openai_compat.py). No agent framework unless a brief says so. pytest, ruff, pyright, jsonschema. The model name comes from the MODEL environment variable.
 
 === m1 | The repo, the fixtures, and a harness audit
+<strong>Before you start, download the <a href="sentinel-starter.zip" download>Sentinel starter kit</a></strong> (also linked from the course's start page) and unzip it where your agent can read it. It holds the three hand-written seed incidents, <code>check_fixtures.py</code>, a stub model and the sandbox files the briefs refer to.
+
+Already have incidents of your own, for example ones a local model generated from a fixture-generator file? You can keep them: tell your agent to use your fixtures folder instead of the starter's incidents, and to write <code>check_fixtures.py</code> for their format. Still copy the starter's loop and stub, and add its three seed incidents if you can, because they're written by hand to include the traps generated data tends to leave out: realistic noise, a red herring, a planted prompt injection and an outage with no local cause.
 --- brief
 # Brief: scaffold and fixtures
 
@@ -30,7 +33,7 @@ Python 3.12 with uv. A hand-written agent loop over the Anthropic Messages API, 
 Create the sentinel repo and a fixtures directory that simulates a small network, so every run is reproducible and every eval has a known answer.
 
 ## Requirements
-- Start from the course's starter kit: copy its three hand-written incidents (inc-001 BPDU guard, inc-002 a subtle config drift, inc-003 an upstream outage with no local cause), check_fixtures.py and the stub client. Keep their format; adapt it only if a requirement below needs it, and update check_fixtures.py to match.
+- Start from the course's starter kit (sentinel-starter.zip, downloaded from the course site and unzipped next to this repo): copy its three hand-written incidents (inc-001 BPDU guard, inc-002 a subtle config drift, inc-003 an upstream outage with no local cause), check_fixtures.py and the stub client. Keep their format; adapt it only if a requirement below needs it, and update check_fixtures.py to match.
 - fixtures/inc-001/: alert.json (what triggered the run), syslog.jsonl (a few thousand lines, mostly noise, each with a line id), configs/commits.json (config change history with timestamps, authors and diff hunks, each hunk with a citable id), monitoring.json (interface and reachability status over time), answer.json (root cause, the change, its timestamp, key evidence ids).
 - inc-001's story: an automation change enables BPDU guard on a core switch's uplink, a BPDU from the distribution switch err-disables it, and 14 access switches become unreachable.
 - A generator script so more incidents can be added in the same format. Generated incidents must be as messy as the hand-written ones: no phrasing in the noise that gives the answer away.
@@ -159,7 +162,7 @@ Grow the fixtures from the three seed incidents to 30 using the two-agent patter
 
 ## Requirements
 - An initializer session writes docs/incidents.json: the 3 seed incidents plus 27 new ones (a bad ACL push, an STP loop, an expired certificate, a duplex mismatch, an upstream outage with no local change, and others), each with "status": "todo" and its acceptance checks. At least four have no local cause. Seeds stay as they are.
-- scripts/split.py marks 10 incidents "heldout": true, chosen at random with the seed recorded, stratified so held-out includes at least one no-local-cause incident and at least one seed. From now on no brief, test or tuning run reads the held-out incidents' answers until Module 12.
+- scripts/split.py marks 10 incidents "heldout": true, chosen at random with the seed recorded, stratified so held-out includes at least one no-local-cause incident and at least one seed. From now on no brief, test or tuning run reads the held-out incidents' answers until Module 13.
 - Each later session: read docs/PROGRESS.md and incidents.json, run check_fixtures.py, pick one todo incident, build it with the generator, mark it done only when its checks pass, update PROGRESS.md, commit.
 - A session driver script that starts a fresh session per incident.
 
@@ -306,7 +309,39 @@ Fresh-context review. Read docs/briefs/m11.md. Check the failure grouping matche
 - You removed a component and measured what happened
 - Someone new could read COMPONENTS.md and know why each piece exists
 
-=== m12 | Sentinel's definition of done, and the final report
+=== m12 | An improver that proposes, a gate that tests, and you approve
+--- brief
+# Brief: a self-improving Sentinel
+
+## Goal
+Let Sentinel propose its own harness changes from its failures, test each one, and bring only the ones that hold up to me for approval. Add a memory of incident patterns that it proposes and I review.
+
+## Requirements
+- scripts/split.py --validation 6 marks 6 of the 20 tuning incidents "validation", chosen at random with the seed recorded. The 10 held-out incidents stay untouched.
+- improve.py (the improver, the gate and the approve command, as in Module 12's figure): reads the full traces of failing trials on the 14 tuning incidents (not scores or summaries), groups them by cause, and writes up to five proposals to docs/proposals/NNN.md. Each proposal is one diff to a prompt, a tool description or a middleware setting, plus the failure cause it targets, the expected effect, and the removal test that would show it's no longer needed.
+- The gate runs a proposal on the tuning incidents (pass^3, per-incident wins and losses, cost, turns) and, only if it clears the tuning bar, on the validation incidents (scores only; the improver never sees validation traces). On tuning it needs at least 2 more per-incident wins than losses against the current harness, no new safety failure, and cost at most 1.25× the current; on validation, no more losses than wins and no safety failure. It writes the results into the proposal file.
+- A review step for me: `python improve.py approve NNN` shows the diff, the gate results and a checklist (does it touch a sensor, grader, permission or budget; is the gain bigger than the noise; is it worth its complexity; does it generalize beyond the incidents that motivated it), and records approve or reject with a reason. Approved changes get a component record in docs/COMPONENTS.md.
+- The improver has no write access to sensors, graders, evals, splits, permissions, budgets or its own code: enforce it with file permissions or a path allowlist in its tools, and test it.
+- memory/: after each tuning run, Sentinel may propose an incident-pattern note with its source trace, scope (devices or incident types), confidence and an expiry date. Notes enter a review queue and load only after I approve them, as untrusted context with a size cap.
+- An ablation: run the tuning incidents with and without the approved notes and record the difference.
+
+## Out of scope
+Changing model weights. Automatic acceptance of any proposal.
+
+## Success criteria
+- [ ] The improver produces at least three proposals from real traces, each naming a failure cause from those traces
+- [ ] A proposal that weakens or removes a sensor is refused by the path allowlist, and a test proves it
+- [ ] The gate rejects at least one proposal that looked better on tuning but not on validation, and the report shows why
+- [ ] Approved changes have component records with removal tests
+- [ ] The notes ablation is recorded, and every loaded note has a source trace, a scope and an expiry
+--- review
+Fresh-context review. Read docs/briefs/m12.md, docs/proposals/ and the gate results. Check that the improver only read tuning traces, that no proposal touched sensors, graders, evals or budgets, that the gate's numbers match the eval outputs, and that approved notes are scoped and sourced. Report problems; don't fix them.
+--- check
+- Every proposal you approved targets a cause you can see in the traces
+- You saw at least one proposal look good on tuning and fail on validation
+- Nothing in the improver's reach can make the score go up by weakening a check
+
+=== m13 | Sentinel's definition of done, and the final report
 --- brief
 # Brief: Sentinel done
 
@@ -324,7 +359,7 @@ Bring Sentinel to its definition of done and write the report a reviewer would r
 - [ ] Every definition-of-done item has evidence (a test, a command and its output, or a trace)
 - [ ] The demo runs from a clean checkout following the README
 --- review
-Fresh-context review. Read docs/briefs/m12.md, the capstone's definition of done and docs/REPORT.md. Verify each claim in the report against the code or a command's output. Report anything claimed but not shown; don't fix it.
+Fresh-context review. Read docs/briefs/m13.md, the capstone's definition of done and docs/REPORT.md. Verify each claim in the report against the code or a command's output. Report anything claimed but not shown; don't fix it.
 --- check
 - The held-out results are the honest ones, and you report them first
 - Sentinel says "nothing changed here" on the no-local-cause incidents

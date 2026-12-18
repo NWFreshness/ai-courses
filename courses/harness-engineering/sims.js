@@ -382,7 +382,110 @@
     run();
   });
 
-  /* ---------------- Module 12: be Sentinel for one incident */
+  /* ---------------- Module 12: the winner's curse */
+  S.register('winners-curse', function (body) {
+    // Baseline pass probability per incident: a mix of easy and hard ones, repeated in this order.
+    var BASE = [0.92, 0.4, 0.85, 0.55, 0.9, 0.35, 0.75, 0.6, 0.95, 0.45, 0.8, 0.5];
+    function pool(start, len) { var a = []; for (var i = 0; i < len; i++) a.push(BASE[(start + i) % BASE.length]); return a; }
+    function clamp(p) { return Math.min(0.98, Math.max(0.02, p)); }
+    function trueGain(shift) { var s = 0; BASE.forEach(function (p) { s += clamp(p + shift) - p; }); return 100 * s / BASE.length; }
+    function pts(x) { var r = Math.round(x); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) + ' pts'; }
+    var FRESH = 30, REPEATS = 200;
+
+    var N = S.slider({ label: 'Proposals tested', min: 1, max: 40, value: 20, on: calc });
+    var n = S.slider({ label: 'Tuning incidents', min: 6, max: 60, value: 14, on: calc });
+    var T = S.slider({ label: 'Trials per incident', min: 1, max: 5, value: 3, on: calc });
+    var share = S.slider({ label: 'Proposals that really help', min: 0, max: 30, step: 5, value: 10, fmt: function (v) { return v + '%'; }, on: calc });
+    var eff = S.slider({ label: 'How much a real one helps', min: 5, max: 20, value: 10, fmt: function (v) { return '+' + v + ' points'; }, on: calc });
+    var confirm = S.toggle({ label: 'Confirm the pick on a validation split before shipping', on: calc });
+    var v = S.slider({ label: 'Validation incidents', min: 4, max: 30, value: 6, on: calc });
+    var margin = S.slider({ label: 'Required gain on validation', min: 0, max: 30, step: 5, value: 10, fmt: function (x) { return '+' + x + ' points'; }, on: calc });
+    var seed = 12, seedOut = h('span', { class: 'sim-note' });
+    var vrow = S.row(v.el, margin.el);
+
+    var measS = S.stat('Measured gain of the pick'), trueS = S.stat('Its true gain'), freshS = S.stat('Gain on 30 fresh incidents'), valS = S.stat('Validation');
+    var avgS = S.stat('Pick’s measured gain, average of 200 searches'), avgT = S.stat('Pick’s true gain, average'), nullS = S.stat('Searches that ship a change with no real effect'), realS = S.stat('Searches that ship a real improvement');
+    var strip = h('div', { class: 'wc-strip', role: 'img' }), scale = h('p', { class: 'wc-axis' }), note = h('p', { class: 'sim-note' }), sumNote = h('p', { class: 'sim-note' });
+
+    function search(sd) {
+      var r = S.rng(sd), NN = N.value, nn = n.value, vv = v.value, tune = pool(0, nn), val = pool(5, vv), fresh = pool(3, FRESH);
+      var tt = T.value;
+      function passes(probs, shift) { var c = 0; probs.forEach(function (p) { for (var k = 0; k < tt; k++) if (r() < clamp(p + shift)) c++; }); return c / tt; }
+      var base = passes(tune, 0), props = [];              // the baseline is measured too, once per search
+      for (var i = 0; i < NN; i++) {
+        var helps = r() < share.value / 100, shift = helps ? eff.value / 100 : 0;
+        props.push({ helps: helps, shift: shift, gain: 100 * (passes(tune, shift) - base) / nn, truth: trueGain(shift) });
+      }
+      var pick = props[0];
+      props.forEach(function (p) { if (p.gain > pick.gain) pick = p; });
+      var vg = 100 * (passes(val, pick.shift) - passes(val, 0)) / vv;
+      var fg = 100 * (passes(fresh, pick.shift) - passes(fresh, 0)) / FRESH;
+      return { props: props, pick: pick, vg: vg, fg: fg, shipPlain: pick.gain > 0, shipConf: pick.gain > 0 && vg >= margin.value };
+    }
+
+    function calc() {
+      var res = search(seed), pick = res.pick, sorted = res.props.slice().sort(function (a, b) { return a.gain - b.gain; });
+      seedOut.textContent = 'Seed ' + seed;
+      var top = 10;
+      res.props.forEach(function (p) { top = Math.max(top, Math.abs(p.gain), Math.abs(p.truth)); });
+      top = Math.ceil(top / 10) * 10;
+      S.clear(strip);
+      sorted.forEach(function (p) {
+        var col = h('div', { class: 'wc-col' + (p.helps ? ' help' : '') + (p === pick ? ' pick' : '') });
+        var hgt = 50 * Math.abs(p.gain) / top, bar = h('i');
+        bar.style.height = hgt + '%';
+        if (p.gain >= 0) bar.style.bottom = '50%'; else bar.style.top = '50%';
+        var tick = h('b'); tick.style.bottom = 'calc(' + (50 + 50 * p.truth / top) + '% - 1px)';
+        col.append(bar, tick); strip.appendChild(col);
+      });
+      strip.setAttribute('aria-label', res.props.length + ' proposals sorted by measured gain; the pick measured ' + pts(pick.gain) + ' with a true gain of ' + pts(pick.truth));
+      scale.textContent = 'Bars: measured gain on the tuning set, sorted. Black tick: true gain. Green: proposals that really help. Outlined: the pick. Scale ±' + top + ' points.';
+
+      vrow.style.opacity = confirm.value ? '' : '.55';
+      measS.set(pts(pick.gain) + ' on ' + n.value, pick.gain > 0 ? '' : 'bad');
+      trueS.set(pts(pick.truth), pick.truth > 0 ? 'good' : 'bad');
+      freshS.set(pts(res.fg), res.fg > 0 ? '' : 'bad');
+      valS.set(confirm.value ? (res.shipConf ? 'Passes (' + pts(res.vg) + ')' : pick.gain > 0 ? 'Fails (' + pts(res.vg) + ')' : 'Nothing to confirm') : 'Off', confirm.value ? (res.shipConf === pick.helps ? 'good' : 'bad') : '');
+
+      // The same settings, searched 200 times with different seeds.
+      var sumM = 0, sumT = 0, nullPlain = 0, nullConf = 0, realPlain = 0, realConf = 0;
+      for (var i = 0; i < REPEATS; i++) {
+        var s = search(seed * 7919 + i + 1), p = s.pick;
+        sumM += p.gain; sumT += p.truth;
+        if (!p.helps && s.shipPlain) nullPlain++; if (!p.helps && s.shipConf) nullConf++;
+        if (p.helps && s.shipPlain) realPlain++; if (p.helps && s.shipConf) realConf++;
+      }
+      var nullRate = (confirm.value ? nullConf : nullPlain) / REPEATS, realRate = (confirm.value ? realConf : realPlain) / REPEATS;
+      avgS.set(pts(sumM / REPEATS)); avgT.set(pts(sumT / REPEATS));
+      nullS.set(S.pct(nullRate), nullRate > 0.2 ? 'bad' : nullRate < 0.05 ? 'good' : '');
+      realS.set(S.pct(realRate), realRate > 0.5 ? 'good' : '');
+
+      var t;
+      if (pick.gain <= 0) t = 'No proposal beat the baseline on ' + n.value + ' incidents, so nothing ships.';
+      else {
+        t = 'The pick looked ' + pts(pick.gain) + ' better on ' + n.value + ' incidents; ' +
+          (pick.helps ? 'its true effect is ' + pts(pick.truth) + (pick.gain > pick.truth + 0.5 ? ', so ' + S.pct(1 - pick.truth / pick.gain) + ' of the measured gain was luck.' : ', so the measurement didn’t overstate it this time.')
+            : 'its true effect is 0, so the whole gain was noise.');
+        if (confirm.value) t += res.shipConf
+          ? (pick.helps ? ' It also passed confirmation on ' + v.value + ' fresh incidents (' + pts(res.vg) + ').' : ' It also got through confirmation on ' + v.value + ' fresh incidents (' + pts(res.vg) + '): small splits let noise through too.')
+          : (pick.helps ? ' Confirmation on ' + v.value + ' fresh incidents rejected it (' + pts(res.vg) + '), so a real improvement was lost.' : ' Confirmation on ' + v.value + ' fresh incidents caught it (' + pts(res.vg) + ').');
+        else t += pick.helps ? ' It ships.' : ' Without a confirmation step, it ships.';
+      }
+      note.textContent = t;
+      sumNote.textContent = 'Over 200 searches with these settings, the pick measured ' + pts(sumM / REPEATS) + ' on average against a true ' + pts(sumT / REPEATS) + '. ' +
+        'Without confirmation, ' + S.pct(nullPlain / REPEATS) + ' of searches ship a change with no real effect; with confirmation on ' + v.value + ' incidents at ' + pts(margin.value) + ', ' + S.pct(nullConf / REPEATS) +
+        ' do, and real improvements ship in ' + S.pct(realConf / REPEATS) + ' of searches instead of ' + S.pct(realPlain / REPEATS) + '.';
+    }
+
+    body.append(S.row(N.el, n.el), S.row(share.el, eff.el), T.el, confirm.el, vrow,
+      S.row(S.button('Run the search', function () { seed = 1 + Math.floor(Math.random() * 99999); calc(); }, true), seedOut),
+      h('div', { class: 'sim-stats' }, measS.el, trueS.el, freshS.el, valS.el), strip, scale, note,
+      h('p', { class: 'sim-ptitle' }, 'The same search, repeated 200 times'),
+      h('div', { class: 'sim-stats' }, avgS.el, avgT.el, nullS.el, realS.el), sumNote);
+    calc();
+  });
+
+  /* ---------------- Module 13: be Sentinel for one incident */
   S.register('sentinel', function (body) {
     var TOOLS = [
       ['syslog_if', 'grep syslog for Te1/0/48', ['02:13:56 core-sw-02 %SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port Te1/0/48 with BPDU Guard enabled. Disabling port.',

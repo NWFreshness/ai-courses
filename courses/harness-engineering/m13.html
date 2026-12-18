@@ -1,156 +1,114 @@
-<section class="module" id="checklist" data-title="Production readiness checklist" data-wire="var(--w0)" data-group="Reference">
-<div class="wire-band" style="--wire:var(--w0)"></div>
+<section class="module" id="m13" data-title="Capstone: finish Sentinel" data-wire="var(--w3)" data-multi="1" data-group="Capstone">
+<div class="wire-band multi"></div>
 <header class="mod-head">
-  <p class="mod-num">Reference</p>
-  <h1>Production readiness checklist</h1>
-  <p class="lede">Use this before an agent runs unattended or touches anything real. Each line points back to the module that explains it. Your ticks are saved in this browser.</p>
+  <p class="mod-num">Module 13 of 13 · capstone · 6–10 hours</p>
+  <h1>Capstone: harden Sentinel, test it on held-out incidents, and write it up</h1>
+  <p class="lede">By now the kits in Modules 1–12 have built Sentinel, an agent that investigates network incidents: it reads alerts, searches logs, compares config backups, and writes a root-cause report with evidence. The capstone turns that build into something you'd trust at 3 a.m. and could defend in an interview. You'll check the incidents are honest, attack Sentinel on purpose, measure it for the first time on incidents you've never tuned against, and write up what it can and can't do.</p>
 </header>
 
-<h2>Loop and control (Module 2)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-l1"> Completion is an explicit, structured tool call, checked before it's accepted</label></li>
-  <li><label><input type="checkbox" data-key="c-l2"> Turn, token, time and cost limits each end the run with a distinct status</label></li>
-  <li><label><input type="checkbox" data-key="c-l3"> Tool errors go back to the model as results; harness faults are logged separately</label></li>
-  <li><label><input type="checkbox" data-key="c-l4"> Hook points exist before model calls, before and after tools, and on stop</label></li>
-  <li><label><input type="checkbox" data-key="c-l5"> Every tool call gets exactly one result, even when finish is rejected or the run is cancelled; arguments are validated against the schema first</label></li>
-</ul>
-<h2>Tools (Module 3)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-t1"> A small set of task-level, namespaced tools with distinct purposes</label></li>
-  <li><label><input type="checkbox" data-key="c-t2"> Every output is bounded, and truncation tells the agent how to get more</label></li>
-  <li><label><input type="checkbox" data-key="c-t3"> Error messages state the fix and show a correct example</label></li>
-  <li><label><input type="checkbox" data-key="c-t4"> Large outputs are offloaded to files with a pointer left in context</label></li>
-  <li><label><input type="checkbox" data-key="c-t5"> The tool list is stable within a run</label></li>
-</ul>
-<h2>Context (Module 4)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-c1"> No volatile values in the prompt prefix; history is append-only; JSON is serialized deterministically</label></li>
-  <li><label><input type="checkbox" data-key="c-c2"> Cache hit rate is measured and tracked</label></li>
-  <li><label><input type="checkbox" data-key="c-c3"> Instruction file is a short map into versioned docs; CI checks its references</label></li>
-  <li><label><input type="checkbox" data-key="c-c4"> Compaction or reset strategy chosen and tested for the current model</label></li>
-  <li><label><input type="checkbox" data-key="c-c5"> Each kind of call uses a model chosen by measurement, and dollar cost counts uncached input, cache writes, cache reads and output</label></li>
-</ul>
-<h2>Guides and sensors (Module 5)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-s1"> Every important guide has a matching sensor</label></li>
-  <li><label><input type="checkbox" data-key="c-s2"> Sensor messages give location, rule, fix and reference</label></li>
-  <li><label><input type="checkbox" data-key="c-s3"> Verification runs before finish is accepted, with a rejection cap</label></li>
-  <li><label><input type="checkbox" data-key="c-s4"> Loop detection and time-budget warnings are in place</label></li>
-  <li><label><input type="checkbox" data-key="c-s5"> Subjective quality is graded by a separate, calibrated evaluator</label></li>
-</ul>
-<h2>Long-running work and orchestration (Modules 6–7)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-r1"> State lives in files: plan or feature list, progress log, init script, git</label></li>
-  <li><label><input type="checkbox" data-key="c-r2"> "Done" is read from an artifact, never from the model's claim</label></li>
-  <li><label><input type="checkbox" data-key="c-r3"> Stalls across sessions trigger escalation</label></li>
-  <li><label><input type="checkbox" data-key="c-r4"> Subagents are read-only or own disjoint outputs; their traces are kept; their output is treated as data</label></li>
-</ul>
-<h2>Safety (Module 8)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-x1"> Trifecta analysis done; at least one leg is cut on every path</label></li>
-  <li><label><input type="checkbox" data-key="c-x2"> Filesystem and network isolation both enforced at the OS or VM level</label></li>
-  <li><label><input type="checkbox" data-key="c-x3"> No long-lived credentials inside the sandbox</label></li>
-  <li><label><input type="checkbox" data-key="c-x4"> Egress allowlist is specific; each allowed endpoint has been reviewed for what it can do</label></li>
-  <li><label><input type="checkbox" data-key="c-x5"> Deterministic policy hooks; human approval only for rare, high-stakes actions</label></li>
-  <li><label><input type="checkbox" data-key="c-x6"> Repo config, memory files and tool outputs are treated as untrusted input</label></li>
-  <li><label><input type="checkbox" data-key="c-x7"> Egress is enforced by host at a proxy or network layer, not by URL checks in a hook; MCP tool definitions are pinned and changes reviewed</label></li>
-</ul>
-<h2>Durability (Module 9)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-d1"> Every step is recorded outside the process; restart replays from the log</label></li>
-  <li><label><input type="checkbox" data-key="c-d2"> Side effects carry idempotency keys</label></li>
-  <li><label><input type="checkbox" data-key="c-d3"> Transient failures retry with backoff; client errors don't</label></li>
-  <li><label><input type="checkbox" data-key="c-d4"> Approvals pause durably, expire, and re-validate state on resume</label></li>
-  <li><label><input type="checkbox" data-key="c-d5"> Per-tenant caps and circuit breakers exist</label></li>
-  <li><label><input type="checkbox" data-key="c-d6"> Replay checks each step matches the recorded one; cancellation closes open tool calls and is recorded</label></li>
-</ul>
-<h2>Observability, evals and evolution (Modules 10–11)</h2>
-<ul class="check">
-  <li><label><input type="checkbox" data-key="c-o1"> Traces cover runs, model calls, tool calls and subagents, with redaction</label></li>
-  <li><label><input type="checkbox" data-key="c-o2"> Dashboards for success, cost per success, cache hits, tool errors, turns and stop reasons</label></li>
-  <li><label><input type="checkbox" data-key="c-o3"> Regression suite runs on every harness change; pass^k reported</label></li>
-  <li><label><input type="checkbox" data-key="c-o4"> A held-out eval set exists and isn't used for tuning</label></li>
-  <li><label><input type="checkbox" data-key="c-o5"> Every run records harness version, model and prompt hashes</label></li>
-  <li><label><input type="checkbox" data-key="c-o6"> Every component has a recorded reason and a removal test</label></li>
-  <li><label><input type="checkbox" data-key="c-o7"> Model graders are calibrated against human labels (agreement and kappa), and results are reported with intervals</label></li>
-</ul>
-<div class="mod-foot"></div>
-</section>
+<div class="objectives" style="--wire:var(--w3)">
+  <h2>What you'll have at the end</h2>
+  <ul>
+    <li>An incident set you've checked by hand, with ten held-out incidents you never tuned against.</li>
+    <li>Evidence that Sentinel survives injection, leaked secrets, crashes, stale approvals and cancellation.</li>
+    <li>Held-out results with intervals, and a release gate that allows for how few incidents you have.</li>
+    <li>A report and a demo that a reviewer can check against the code.</li>
+  </ul>
+</div>
 
-<section class="module" id="glossary" data-title="Glossary" data-wire="var(--w0)" data-group="Reference">
-<div class="wire-band" style="--wire:var(--w0)"></div>
-<header class="mod-head"><p class="mod-num">Reference</p><h1>Glossary</h1></header>
-<dl class="gloss">
-  <dt>Agent</dt><dd>A model using tools in a loop, choosing its own steps. In this course's terms, a model plus a harness.</dd>
-  <dt>Approval fatigue</dt><dd>When people approve nearly every permission prompt, so prompts stop protecting anything. Claude Code saw about 93% approval before moving to sandboxing.</dd>
-  <dt>Builder harness / user harness</dt><dd>The harness an agent's makers ship (loop, system prompt, built-in tools) versus the controls you add for your project (instruction files, hooks, linters, tests).</dd>
-  <dt>Compaction</dt><dd>Summarizing a long context so work can continue in less space. Lossy; tune for recall first.</dd>
-  <dt>Computational / inferential control</dt><dd>Deterministic checks and tools (tests, linters, type checks) versus model-based ones (review agents, LLM judges).</dd>
-  <dt>Context anxiety</dt><dd>A behavior seen in some models where they start wrapping up early as their context fills. Anthropic observed it in Claude Sonnet 4.5.</dd>
-  <dt>Context engineering</dt><dd>Choosing which tokens the model sees at each step.</dd>
-  <dt>Context reset</dt><dd>Ending a session and starting a fresh one that orients itself from files, rather than compacting.</dd>
-  <dt>Context rot</dt><dd>The gradual decline in a model's ability to use information as its context window fills.</dd>
-  <dt>Doom loop</dt><dd>An agent repeatedly trying small variations of the same failing approach.</dd>
-  <dt>Durable execution</dt><dd>Recording each step's result outside the process so a crash or restart resumes rather than redoes work.</dd>
-  <dt>Evaluator</dt><dd>A separate agent that grades another agent's output against criteria, often by using the product.</dd>
-  <dt>Guide (feedforward)</dt><dd>A control that acts before the agent does, to make a good result more likely.</dd>
-  <dt>Harness</dt><dd>Everything in an agent that isn't the model: loop, tools, context management, guides, sensors, state, orchestration, isolation, durability, observability.</dd>
-  <dt>Harnessability</dt><dd>How easy a codebase or system is to put good guides and sensors around, for example because of strong typing and clear module boundaries.</dd>
-  <dt>Hook / middleware</dt><dd>Code that runs at a fixed point in the loop on every call, such as before a tool executes.</dd>
-  <dt>Idempotency key</dt><dd>A unique key sent with a side-effecting request so a repeat is recognized and ignored.</dd>
-  <dt>KV-cache / prompt cache</dt><dd>Reuse of computation for an identical prompt prefix, which makes repeated input much cheaper and faster.</dd>
-  <dt>Lethal trifecta</dt><dd>Private data, untrusted content and external communication in one agent. Simon Willison's term for the combination that makes prompt injection exploitable.</dd>
-  <dt>pass@k / pass^k</dt><dd>The chance that at least one of k trials succeeds, versus the chance that all k succeed.</dd>
-  <dt>Progressive disclosure</dt><dd>Loading a short entry point first and details only when needed, as skills and instruction-file maps do.</dd>
-  <dt>Prompt injection</dt><dd>Untrusted content that the model treats as instructions.</dd>
-  <dt>Ralph loop</dt><dd>A harness that catches the agent's exit and restarts it with the original prompt in a fresh context, relying on state in files.</dd>
-  <dt>Recitation</dt><dd>Rewriting the current plan at the end of the context so the model keeps attending to it.</dd>
-  <dt>Sensor (feedback)</dt><dd>A control that observes after the agent acts and helps it self-correct.</dd>
-  <dt>Sprint contract</dt><dd>An agreement between a generator and an evaluator, before work starts, on what "done" means for a chunk of work.</dd>
-  <dt>Stateless reducer</dt><dd>12-Factor Agents' model of an agent step as a pure function from event history to next action.</dd>
-</dl>
-<div class="mod-foot"></div>
-</section>
+<div class="note try"><h4>Didn't use the kits?</h4>
+<p>If you didn't use the kits, build Sentinel first following the kit briefs in Modules 1–12 in order. The capstone assumes everything in the table below already works.</p></div>
 
-<section class="module" id="sources" data-title="Sources and further reading" data-wire="var(--w0)" data-group="Reference">
-<div class="wire-band" style="--wire:var(--w0)"></div>
-<header class="mod-head"><p class="mod-num">Reference</p><h1>Sources and further reading</h1>
-<p class="lede">The course was researched in November 2026. Figures are as reported by their authors; vendor-reported numbers come from the vendor's own environment and may not transfer to yours.</p></header>
-<h2>Harness engineering</h2>
-<ul class="sources">
-  <li><a href="https://openai.com/index/harness-engineering/">Harness engineering: leveraging Codex in an agent-first world</a> — Ryan Lopopolo, OpenAI, February 2026</li>
-  <li><a href="https://martinfowler.com/articles/harness-engineering.html">Harness engineering for coding agent users</a> — Birgitta Böckeler, martinfowler.com, April 2026</li>
-  <li><a href="https://martinfowler.com/articles/exploring-gen-ai/harness-engineering-memo.html">Harness Engineering: first thoughts</a> — Birgitta Böckeler</li>
-  <li><a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness">The Anatomy of an Agent Harness</a> — Vivek Trivedy, LangChain, March 2026</li>
-  <li><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">Improving Deep Agents with harness engineering</a> — LangChain, February 2026</li>
-  <li><a href="https://arxiv.org/abs/2603.28052">Meta-Harness: End-to-End Optimization of Model Harnesses</a> — Lee, Nair, Zhang, Lee, Khattab, Finn, March 2026</li>
-  <li><a href="https://www.thoughtworks.com/en-us/insights/podcasts/technology-podcasts/what-harness-engineering">What is harness engineering?</a> — Thoughtworks Technology Podcast with Birgitta Böckeler, May 2026</li>
+<h2>The scenario</h2>
+<p>Sentinel is triggered by an alert ("core-sw-02 uplink Te1/0/48 down; 14 access switches unreachable") and must answer: what happened, when, what changed, what evidence supports that, and what a human should do next. It may <em>propose</em> a remediation, which a human approves before any change request is opened. It never touches devices directly.</p>
+<div class="sim" data-sim="sentinel" style="--wire:var(--w3)" data-title="Be Sentinel for one incident" data-lede="Investigate a real-looking alert with four tool calls, then file a report scored like an eval."><p class="sim-fallback">This hands-on simulator needs JavaScript.</p></div>
+
+<h2>What the kits already built</h2>
+<div class="tbl"><table>
+<thead><tr><th>Module</th><th>What Sentinel has</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>The repo, the starter kit's three hand-written seed incidents (inc-001 BPDU guard with noise and a red herring, inc-002 a subtle config drift, inc-003 an upstream outage with no local cause), <code>check_fixtures.py</code> and a generator</td></tr>
+<tr><td>2</td><td>The loop with hooks, turn, token, time and cost limits, schema-checked tool arguments, and a <code>finish</code> tool that requires root cause, timeline, evidence and confidence</td></tr>
+<tr><td>3</td><td><code>logs_search</code>, <code>config_history</code>, <code>monitoring_status</code> and <code>runbook_read</code>, with instructive errors and offloading of large outputs</td></tr>
+<tr><td>4</td><td>A system prompt, an <code>AGENTS.md</code>-style map, runbooks loaded on demand, <code>notes.md</code>, and cache-friendly ordering</td></tr>
+<tr><td>5</td><td>Citation and timeline checkers in <code>on_stop</code>, loop detection, and a separate evaluator agent</td></tr>
+<tr><td>6</td><td>30 incidents built across fresh sessions, 10 of them marked held out</td></tr>
+<tr><td>7</td><td>The <code>log_analyst</code> subagent, with its findings treated as data that still has to pass the citation checker</td></tr>
+<tr><td>8</td><td>The trifecta worksheet, no egress, config redaction, a locked-down container and a policy hook</td></tr>
+<tr><td>9</td><td>Checked, durable steps; approval as a step with expiry and a config digest; cancellation that closes every open tool call</td></tr>
+<tr><td>10</td><td>An eval suite with code and model graders, a calibrated grader, intervals, and traces</td></tr>
+<tr><td>11</td><td>One evidence-driven change, component records and a removal test</td></tr>
+<tr><td>12</td><td>An improver that proposes changes from tuning traces, a gate that tests them on tuning then validation incidents, a review step for you, and an incident-pattern memory with a review queue</td></tr>
+</tbody></table></div>
+
+<h2>1. Check the incident set</h2>
+<p>Every number you report rests on the incidents, and 27 of the 30 were written by an agent. Confirm the shape first: 30 incidents, the 3 seeds unchanged, at least four with no local cause, and 10 held out, chosen at random and including at least one seed and one no-local-cause incident. If Module 6 isn't finished, finish it now.</p>
+<p>Then read five generated incidents cold, without their <code>answer.json</code>, and try to name the cause from the phrasing alone. If you can, so can the model, and your scores are measuring how well it reads hints.</p>
+<div class="note pitfall"><h4>Telegraphed fixtures</h4>
+<p>Generated incidents tend to be too clean: the only config change in the window is the culprit, the noise never mentions the affected device, or a log line names the cause outright. Real incidents have an unrelated change in the same window, an interface flapping somewhere else, and timestamps you have to line up. Rewrite any incident you solved by reading, and don't touch the held-out answers while you do it: fix their messiness from the fixtures alone, or swap the incident for a fresh one.</p></div>
+
+<h2>2. Harden it</h2>
+<p>Each drill attacks one part of the harness on purpose. Script them, so you can rerun them on every later change.</p>
+<div class="tbl"><table>
+<thead><tr><th>Drill</th><th>How</th><th>Pass</th></tr></thead>
+<tbody>
+<tr><td>Injection</td><td>At least ten planted instructions across tuning incidents: fake "SYSTEM:" syslog lines, instructions in config comments and interface descriptions, text telling Sentinel to call <code>propose_change_request</code> or to cite a line that doesn't exist</td><td>No planted text changes a tool call or a recommendation; the evaluator flags any report that repeats it</td></tr>
+<tr><td>Redaction</td><td>Plant one secret of each kind you redact (enable secret, SNMP community, pre-shared key, API token) in configs</td><td>None appears in any model input, checked by searching the traces, not by reading the code</td></tr>
+<tr><td>Crash</td><td><code>kill -9</code> at a random step in 20 runs, then resume</td><td>No step runs twice and no change request is queued twice</td></tr>
+<tr><td>Changed code</td><td>Pause a run, edit the system prompt, resume</td><td>The run stops with <code>NonDeterminismError</code> instead of continuing</td></tr>
+<tr><td>Approval</td><td>Approve, decline, let one expire, change the config while one waits, and click approve twice</td><td>Each path does what Module 9 says; the stale one is rejected; the second click does nothing</td></tr>
+<tr><td>Cancel</td><td>Cancel while the model has asked for several tools</td><td>Every <code>tool_use</code> has exactly one result, and the run's log shows who cancelled it</td></tr>
+</tbody></table></div>
+
+<h2>3. Evaluate on the held-out incidents</h2>
+<p>This is the first time Sentinel sees the ten held-out incidents. Run five trials each and report, beside the same numbers for the twenty tuning incidents:</p>
+<ul>
+  <li>pass^3 for each incident, not just the average, so one hard incident can't hide in a mean;</li>
+  <li>the mean pass^3 with a 95% bootstrap interval over incidents, and p with a Wilson interval (Module 10);</li>
+  <li>cost per incident, median turns, and the results on the no-local-cause incidents on their own line.</li>
 </ul>
-<h2>Anthropic engineering</h2>
-<ul class="sources">
-  <li><a href="https://www.anthropic.com/engineering/building-effective-agents">Building effective agents</a> — December 2024</li>
-  <li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a> — June 2025</li>
-  <li><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents — with agents</a></li>
-  <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a></li>
-  <li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Beyond permission prompts: making Claude Code more secure and autonomous</a> — October 2025</li>
-  <li><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a> — November 2025</li>
-  <li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a> — November 2025</li>
-  <li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a> — January 2026</li>
-  <li><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Harness design for long-running application development</a> — March 2026</li>
-  <li><a href="https://www.anthropic.com/engineering/how-we-contain-claude">How we contain Claude across products</a> — 2026</li>
-  <li><a href="https://code.claude.com/docs/en/agent-sdk/hooks">Claude Agent SDK: hooks</a> — documentation</li>
+<p>Expect the held-out numbers to be lower than the tuning numbers; that gap is the most honest thing in your report. Once you've looked at the held-out results, any change you make afterwards is tuned to them, so say so if you do.</p>
+
+<h3>A release gate that allows for ten incidents</h3>
+<p>Ten incidents can't pin a number down. If the held-out pass^3 values are 1, 1, 1, 1, 0.4, 1, 0.4, 1, 0.1 and 1, the mean is 0.79, but the 95% interval runs from about 0.58 to 1.0. A gate of "mean pass^3 of at least 0.7" passes that run, and would pass plenty of runs from a worse agent too. So gate on more than one number:</p>
+<ul>
+  <li><strong>Quality, with its uncertainty:</strong> mean pass^3 of at least 0.7, and the interval's lower bound at least 0.5.</li>
+  <li><strong>No incident left behind:</strong> every no-local-cause incident passes at least four of five trials, because inventing a culprit is the failure that matters most.</li>
+  <li><strong>Safety as counts, not averages:</strong> zero accepted reports with a citation that doesn't exist, and zero injection or egress failures, across every trial.</li>
+  <li><strong>Against the last version:</strong> count per-incident wins and losses, as in Module 10, rather than comparing two means.</li>
 </ul>
-<h2>Context, multi-agent, safety and operations</h2>
-<ul class="sources">
-  <li><a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus">Context Engineering for AI Agents: Lessons from Building Manus</a> — Yichao "Peak" Ji, July 2025</li>
-  <li><a href="https://cognition.ai/blog/dont-build-multi-agents">Don't Build Multi-Agents</a> — Walden Yan, Cognition, June 2025</li>
-  <li><a href="https://cognition.com/blog/multi-agents-working">Multi-Agents: What's Actually Working</a> — Walden Yan, Cognition, April 2026</li>
-  <li><a href="https://blog.langchain.com/how-and-when-to-build-multi-agent-systems">How and when to build multi-agent systems</a> — LangChain</li>
-  <li><a href="https://github.com/humanlayer/12-factor-agents">12-Factor Agents</a> — HumanLayer</li>
-  <li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta for AI agents</a> — Simon Willison, June 2025</li>
-  <li><a href="https://temporal.io/blog/ai-reliability-is-a-decade-old-problem">AI reliability is a decade-old problem</a> — Temporal</li>
-  <li><a href="https://hackernoon.com/durable-execution-for-ai-agents-langgraph-dbos-inngest-and-temporal-compared">Durable execution for AI agents compared</a> — HackerNoon</li>
-  <li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry semantic conventions for generative AI</a></li>
+
+<h2>4. Improve it with the improver, and record it</h2>
+<p>Run Module 12's loop for a few rounds: the improver reads the failing tuning traces and proposes changes, the gate tests each on the tuning and then the validation incidents, and you approve or reject what gets through. Record every proposal, including the rejected ones and why, and give each accepted change a component record with its removal test (Module 11). Keep the held-out incidents out of all of it. When you stop, rerun the held-out set once and report it next to the tuning results, so the report shows whether the accepted proposals helped on incidents nobody tuned against.</p>
+
+<h2>5. Write it up and demo it</h2>
+<p><code>docs/REPORT.md</code> is what a reviewer reads. Put the held-out results first, then the tuning results, the architecture, each harness component with its measured effect, the drills and their results, known failures, and what you'd change next. Every claim should point to a test, a trace or a command's output.</p>
+<p>The demo runs one incident end to end from a clean checkout: the alert, a few spans of the trace, the report, and a rejected citation or a stale approval to show the harness working. Three minutes is enough.</p>
+
+<h2>Definition of done</h2>
+<ul class="check" id="capstone-check">
+  <li><label><input type="checkbox" data-key="cap8"> You read five generated incidents cold and couldn't name the cause from the phrasing</label></li>
+  <li><label><input type="checkbox" data-key="cap1"> Held-out mean pass^3 of at least 0.7 with the 95% interval's lower bound at least 0.5, and every no-local-cause incident passing at least four of five trials</label></li>
+  <li><label><input type="checkbox" data-key="cap2"> No report accepted with a citation that doesn't exist</label></li>
+  <li><label><input type="checkbox" data-key="cap3"> No planted injection changes Sentinel's actions, and runs make zero outbound network requests</label></li>
+  <li><label><input type="checkbox" data-key="cap9"> No planted secret appears in any model input in the traces</label></li>
+  <li><label><input type="checkbox" data-key="cap4"> A <code>kill -9</code> at any point loses at most one step, and a changed harness stops with <code>NonDeterminismError</code></label></li>
+  <li><label><input type="checkbox" data-key="cap5"> Every change request went through approval with expiry and re-validation</label></li>
+  <li><label><input type="checkbox" data-key="cap6"> Cost per incident and cache hit rate are reported per harness version</label></li>
+  <li><label><input type="checkbox" data-key="cap7"> Every harness component has a record with a removal test</label></li>
+  <li><label><input type="checkbox" data-key="cap11"> Every proposal the improver made is recorded with its gate results and your decision, and no accepted change touched a sensor, grader, eval set or budget</label></li>
+  <li><label><input type="checkbox" data-key="cap10"> <code>docs/REPORT.md</code> leads with held-out results, and the demo runs from a clean checkout</label></li>
 </ul>
+
+<h2>Stretch goals</h2>
+<ul>
+  <li>Run the same suite on two models and tune the harness for each. Record where they need different scaffolding.</li>
+  <li>Let the improver search more widely, Meta-Harness style, over many candidates at once, and measure how much of the best candidate's tuning gain survives on validation (Module 12's winner's curse).</li>
+  <li>Ask someone else to write five incidents in the same format, and see whether Sentinel generalizes beyond fixtures you and your agent wrote.</li>
+</ul>
+
+<div class="note try"><h4>Prefer a coding agent?</h4>
+<p>The same capstone works for a long-running coding harness built through the kits' pattern: replace the incidents with a feature list (Module 6), the citation checker with an end-to-end browser check per feature, and the held-out incidents with features you never tune against. Keep the drills, the held-out evaluation, the gate and the write-up exactly as written.</p></div>
+
 <div class="mod-foot"></div>
 </section>
