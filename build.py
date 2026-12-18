@@ -447,7 +447,8 @@ def build_course(folder):
     public = {k: cfg[k] for k in ("slug", "title", "storage")}
     for k, v in {"{{TITLE}}": cfg["title"], "{{SHORT}}": cfg["short"], "{{KIND}}": cfg["kind"],
                  "{{SUBTITLE}}": cfg["subtitle"], "{{COURSE_CSS}}": css,
-                 "{{COURSE_JSON}}": json.dumps(public)}.items():
+                 "{{COURSE_JSON}}": json.dumps(public),
+                 "{{ICONS}}": icon_links(cfg["slug"] if (ROOT / "assets" / "icons" / f"{cfg['slug']}.svg").exists() else "hub", "../")}.items():
         head = head.replace(k, v)
     mixed = "<script>\n" + (ENGINE / "mixed.js").read_text() + "</script>\n"
     page = highlight(head + body + mixed + (ENGINE / "tail.html").read_text())
@@ -503,6 +504,21 @@ def build_course(folder):
     return cfg, core, [(s[0], s[1]) for s in secs if re.match(r"m\d+$", s[0])], cards, bank
 
 
+def icon_links(name, prefix):
+    """Favicon tags for one page; the files come from assets/icons/ (see make_icons.py there)."""
+    return (f'<link rel="icon" href="{prefix}assets/icons/{name}-32.png" sizes="32x32" type="image/png">\n'
+            f'<link rel="icon" href="{prefix}assets/icons/{name}.svg" type="image/svg+xml">\n'
+            f'<link rel="apple-touch-icon" href="{prefix}assets/icons/{name}-180.png">')
+
+
+def copy_icons():
+    out = SITE / "assets" / "icons"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "assets" / "icons").iterdir():
+        if f.suffix in (".svg", ".png"):
+            (out / f.name).write_bytes(f.read_bytes())
+
+
 def build_hub(courses):
     tpl = (ROOT / "hub" / "index.html").read_text()
     data = [{"slug": c["slug"], "title": c["title"], "storage": c["storage"], "modules": n,
@@ -515,7 +531,7 @@ def build_hub(courses):
                      f'<span class="c-body"><b>{c["title"]}</b><span class="c-blurb">{c["blurb"]}</span>'
                      f'<span class="c-meta">{n} modules · {c["time"]}</span>'
                      f'<span class="c-prog"><i></i></span><span class="c-status"></span></span></a></li>')
-    page = tpl.replace("{{CARDS}}", "".join(cards)).replace("{{COURSES_JSON}}", json.dumps(data))
+    page = tpl.replace("{{CARDS}}", "".join(cards)).replace("{{COURSES_JSON}}", json.dumps(data)).replace("{{ICONS}}", icon_links("hub", ""))
     (SITE / "index.html").write_text(page)
     (SITE / ".nojekyll").write_text("")
     print(f"  site/index.html  hub with {len(courses)} courses")
@@ -529,6 +545,7 @@ def build_review(courses):
             "cards": [x for *_, cards, bank in courses for x in cards],
             "quiz": [x for *_, cards, bank in courses for x in bank]}
     page = (ROOT / "hub" / "review.html").read_text()
+    page = page.replace("{{ICONS}}", icon_links("review", "../"))
     page = page.replace("{{MIXED_JS}}", (ENGINE / "mixed.js").read_text())
     page = page.replace("{{DATA}}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     out = SITE / "review" / "index.html"
@@ -543,5 +560,6 @@ if __name__ == "__main__":
     folders.sort(key=lambda p: order.get(p.name, 9))
     print("Building courses:")
     built = [build_course(f) for f in folders]
+    copy_icons()
     build_hub(built)
     build_review(built)
