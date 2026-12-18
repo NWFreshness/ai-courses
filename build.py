@@ -322,6 +322,147 @@ def insert_kits(body, slug, folder):
     return body
 
 
+# ---------------------------------------------------------------- prompt library (one reference page per course)
+# Collects every prompt from the lessons' code figures (system prompts, instructions, templates, graders,
+# example task prompts, agent files) and from agent-kits.md (briefs and review prompts), grouped by module.
+PROMPT_NAME = re.compile(r"(PROMPT|SYSTEM|INSTRUCTION|BRIEF|RUBRIC|TEMPLATE|PERSONA|CRITIC|JUDGE|GRADER)", re.I)
+PROMPT_KW = {"system", "instructions", "system_prompt", "prompt", "system_message", "developer"}
+PROMPT_ONE = {"system": "System prompt", "template": "Template", "grader": "Grader", "task": "Task prompt",
+              "file": "Agent file", "brief": "Agent brief", "review": "Review prompt"}
+PROMPT_KINDS = [("system", "System prompts"), ("template", "Templates"), ("grader", "Graders and judges"),
+                ("task", "Task prompts"), ("file", "Agent files"), ("brief", "Agent briefs"), ("review", "Review prompts")]
+
+
+def _strval(node, top=True):
+    """A string literal, f-string or concatenation as text, with expressions shown as {placeholders}."""
+    import ast
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        return "".join(v.value if isinstance(v, ast.Constant) else "{" + ast.unparse(v.value) + "}" for v in node.values)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        a, b = _strval(node.left, False), _strval(node.right, False)
+        if a is None or b is None:
+            return None
+        r = a + b
+        return None if top and not re.sub(r"\{[^}]*\}", "", r).strip() else r
+    if not top:
+        return "{" + ast.unparse(node) + "}"
+    return None
+
+
+def _prompts_in_code(code):
+    import ast
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
+    hits = []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and PROMPT_NAME.search(n.targets[0].id):
+            v = _strval(n.value)
+            if v and len(v.strip()) > 25 and not v.startswith("{"):
+                hits.append((n.targets[0].id, v))
+        elif isinstance(n, ast.Call):
+            who = next((k.value.value for k in n.keywords if k.arg == "name" and isinstance(k.value, ast.Constant)), None)
+            for k in n.keywords:
+                v = _strval(k.value) if k.arg in PROMPT_KW else None
+                if v and len(v.strip()) > 25 and not v.startswith("{"):
+                    hits.append((f'{k.arg} for "{who}"' if who else k.arg, v))
+        elif isinstance(n, ast.Dict):
+            keys = [k.value if isinstance(k, ast.Constant) else None for k in n.keys]
+            if "role" in keys and "content" in keys:
+                role, v = _strval(n.values[keys.index("role")]), _strval(n.values[keys.index("content")])
+                if v and len(v.strip()) > 25 and role in ("system", "developer", "user") and not v.startswith("{"):
+                    hits.append((f"{role} message", v))
+    return hits
+
+
+def _prompt_kind(name, text, cap):
+    low = (name + " " + cap).lower()
+    if re.search(r"judge|grader|rubric|critic", low) or re.match(r"\s*you are judging", text, re.I):
+        return "grader"
+    if name == "user message" or name.split(" ")[0] == "prompt":
+        return "template" if re.search(r"\{[A-Za-z_][^}]*\}", text) else "task"
+    if re.search(r"template", low) or (re.search(r"\{[A-Za-z_][^}]*\}", text) and not re.search(r"system|instruction", low)):
+        return "template"
+    return "system"
+
+
+def _plain(s):
+    return htmlmod.unescape(re.sub(r"<[^>]+>", "", s))
+
+
+def prompt_library(slug, folder, body, kits):
+    groups, seen = [], {}
+    mods = list(re.finditer(r'<section class="module" id="([^"]+)" data-title="([^"]+)"', body))
+    for i, m in enumerate(mods):
+        sid, title = m.group(1), _plain(m.group(2))
+        if sid == "prompts":
+            continue
+        chunk = body[m.start(): mods[i + 1].start() if i + 1 < len(mods) else len(body)]
+        num = re.match(r"m(\d+)$", sid)
+        head = (num.group(1) + ". " if num else "") + ("Start here" if sid == "start" else title)
+        items = []
+        for fm in re.finditer(r'<figure class="code[^"]*">\s*<figcaption>(.*?)</figcaption>(.*?)</figure>', chunk, re.S):
+            cap, code = _plain(fm.group(1)).strip(), _plain(fm.group(2))
+            hits = _prompts_in_code(code)
+            if hits is None:
+                hits = [("file", code.strip("\n"))] if re.search(r"AGENTS\.md|CLAUDE\.md|\bprompt\b|\bbrief\b|rubric", cap, re.I) else []
+            for name, text in hits:
+                kind = "file" if name == "file" else _prompt_kind(name, text, cap)
+                key = text.strip()
+                if key in seen:
+                    seen[key]["also"].append(head)
+                    continue
+                where = cap.split(":")[0].strip()
+                where = where if re.search(r"\.\w{1,5}\b", where) else "“" + where + "”"
+                label = where if name == "file" else f"{name} in {where}"
+                it = {"kind": kind, "label": label, "cap": cap, "text": text.strip("\n"), "sid": sid, "also": []}
+                seen[key] = it
+                items.append(it)
+        kit = kits.get(sid if sid != "start" else "setup")
+        if kit:
+            if sid == "start":
+                items.append({"kind": "file", "label": "AGENTS.md for your repo", "cap": "AGENTS.md: put this at the root of your repo", "text": kit["brief"], "sid": sid, "also": []})
+            else:
+                if kit["brief"]:
+                    items.append({"kind": "brief", "label": f'Agent brief: {kit["title"]}', "cap": f"docs/briefs/{sid}.md", "text": kit["brief"], "sid": sid, "also": []})
+                if kit["review"]:
+                    items.append({"kind": "review", "label": f'Review prompt: {kit["title"]}', "cap": "Review prompt: run it in a fresh session after the build", "text": kit["review"], "sid": sid, "also": []})
+        if items:
+            groups.append((sid, head, items))
+    total = sum(len(g[2]) for g in groups)
+    if not total:
+        return ""
+    counts = {k: sum(1 for g in groups for it in g[2] if it["kind"] == k) for k, _ in PROMPT_KINDS}
+    names = dict(PROMPT_KINDS)
+    chips = "".join(f'<button type="button" class="pl-chip" data-kind="{k}" aria-pressed="false">{n} <span>{counts[k]}</span></button>'
+                    for k, n in PROMPT_KINDS if counts[k])
+    out = ['<section class="module" id="prompts" data-title="Prompt library" data-wire="var(--w0)" data-group="Reference">',
+           '<div class="wire-band" style="--wire:var(--w0)"></div>',
+           '<header class="mod-head"><p class="mod-num">Reference</p><h1>Prompt library</h1>',
+           f'<p class="lede">Every prompt in this course in one place: {total} in all, from the lessons\' code and the agent kits, '
+           'grouped by module and labeled with where each one comes from. Placeholders in braces, such as <code>{claim}</code>, '
+           'are filled in by the code at run time.</p></header>',
+           f'<div class="pl-filter" role="group" aria-label="Show one kind of prompt"><button type="button" class="pl-chip" data-kind="" aria-pressed="true">All <span>{total}</span></button>{chips}</div>']
+    for sid, head, items in groups:
+        out.append(f'<div class="pl-group"><h2><a href="#{sid}">{htmlmod.escape(head, quote=False)}</a></h2>')
+        for it in items:
+            also = (f'<p class="pl-src">Also used in {", ".join(htmlmod.escape(a, quote=False) for a in it["also"])}.</p>' if it["also"] else "")
+            out.append(f'<div class="pl-item" data-kind="{it["kind"]}"><h3>{htmlmod.escape(it["label"], quote=False)} '
+                       f'<span class="pl-tag">{PROMPT_ONE[it["kind"]]}</span></h3>'
+                       + also + code_block(htmlmod.escape(it["cap"], quote=False), it["text"]) + '</div>')
+        out.append('</div>')
+    out.append('<div class="mod-foot"></div></section>')
+    out.append("""<script>(function(){var s=document.getElementById('prompts');if(!s)return;
+s.querySelectorAll('.pl-chip').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.kind;
+s.querySelectorAll('.pl-chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+s.querySelectorAll('.pl-item').forEach(function(it){it.hidden=!!k&&it.dataset.kind!==k;});
+s.querySelectorAll('.pl-group').forEach(function(g){g.hidden=!g.querySelector('.pl-item:not([hidden])');});});});})();</script>""")
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- retention: recall cards and mixed reviews
 # courses/<slug>/cards.md holds recall cards for the Review page's spaced-repetition deck:
 #   === m3
@@ -438,10 +579,13 @@ def fix_tag(m):
 def build_course(folder):
     cfg = json.loads((folder / "course.json").read_text())
     body = "".join((folder / f).read_text() for f in sorted(p.name for p in folder.glob("m*.html")))
+    kits_all = parse_kits(folder / "agent-kits.md") if (folder / "agent-kits.md").exists() else {}
+    library = prompt_library(cfg["slug"], folder, body, kits_all)
     body = insert_kits(body, cfg["slug"], folder)
     cards = parse_cards(cfg["slug"], folder)
     bank = quiz_bank(cfg["slug"], body)
     body = insert_retention(body, cfg["slug"], cards)
+    body += library
     head = (ENGINE / "head.html").read_text()
     css = (folder / "course.css").read_text() if (folder / "course.css").exists() else ""
     public = {k: cfg[k] for k in ("slug", "title", "storage")}

@@ -429,6 +429,16 @@ pre.wrap{white-space:pre-wrap;word-break:break-word}
 .kit-setup{border-style:solid}
 @media (max-width:640px){.agent-kit{padding:.8rem .8rem .4rem;margin-left:-.2rem;margin-right:-.2rem}}
 {{COURSE_CSS}}
+/* prompt library */
+.pl-filter{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0 1.5rem}
+.pl-chip{font-family:var(--display);font-size:.85rem;border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:.3rem .75rem;cursor:pointer}
+.pl-chip span{color:var(--muted);margin-left:.2rem}
+.pl-chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pl-chip[aria-pressed="true"] span{color:inherit;opacity:.75}
+.pl-group h2 a{color:inherit;text-decoration:none}
+.pl-item h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem}
+.pl-tag{font-size:.72rem;font-weight:600;border:1px solid var(--rule);border-radius:4px;padding:.05rem .4rem;color:var(--muted)}
+.pl-src{color:var(--muted);font-size:.9rem;margin:.2rem 0 .5rem}
 </style>
 <script>window.COURSE={{COURSE_JSON}};</script>
 </head>
