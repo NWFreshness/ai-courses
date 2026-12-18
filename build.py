@@ -260,7 +260,7 @@ def parse_kits(path):
     for line in path.read_text().splitlines():
         if line.startswith("=== "):
             key, _, title = line[4:].partition("|")
-            cur = kits.setdefault(key.strip(), {"title": title.strip(), "brief": [], "review": [], "check": [], "intro": []})
+            cur = kits.setdefault(key.strip(), {"title": title.strip(), "brief": [], "review": [], "check": [], "intro": [], "diagram": []})
             part = "intro"
         elif line.startswith("--- ") and cur is not None:
             part = line[4:].strip()
@@ -270,7 +270,118 @@ def parse_kits(path):
         for p in ("brief", "review", "intro"):
             k[p] = "\n".join(k[p]).strip("\n")
         k["check"] = [l[2:].strip() for l in k["check"] if l.startswith("- ")]
+        k["diagram"] = parse_diagram(k["diagram"]) if k.get("diagram") else None
     return kits
+
+
+# ---------------------------------------------------------------- kit system diagrams
+# A kit may carry a "--- diagram" section describing the system after that module, on a grid:
+#   node <id> <col>,<row> [w=2] [new] | Title | subtitle
+#   group <col1>,<row1> <col2>,<row2> | Label          (a dashed boundary around those cells)
+#   edge <from> -> <to> [dashed] [| label]
+#   caption | One sentence shown under the diagram
+# Columns are 230 px apart and rows 108 px; "new" marks what this module adds.
+DG_CW, DG_RH, DG_W, DG_H, DG_M = 230, 108, 158, 54, 28
+
+
+def parse_diagram(lines):
+    d = {"nodes": {}, "groups": [], "edges": [], "caption": ""}
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        head, *rest = [p.strip() for p in line.split("|")]
+        parts = head.split()
+        if parts[0] == "node":
+            col, row = (float(x) for x in parts[2].split(","))
+            flags = parts[3:]
+            span = next((float(f[2:]) for f in flags if f.startswith("w=")), 1)
+            d["nodes"][parts[1]] = {"col": col, "row": row, "w": span, "new": "new" in flags,
+                                   "title": rest[0] if rest else parts[1], "sub": rest[1] if len(rest) > 1 else ""}
+        elif parts[0] == "group":
+            (c1, r1), (c2, r2) = ((float(x) for x in p.split(",")) for p in parts[1:3])
+            d["groups"].append({"c1": c1, "r1": r1, "c2": c2, "r2": r2, "label": rest[0] if rest else ""})
+        elif parts[0] == "edge":
+            d["edges"].append({"a": parts[1], "b": parts[3], "dashed": "dashed" in parts[4:], "label": rest[0] if rest else ""})
+        elif parts[0] == "caption":
+            d["caption"] = rest[0] if rest else ""
+    return d
+
+
+def render_diagram(d, uid, where=""):
+    esc = lambda t: htmlmod.escape(t, quote=False)
+    N = d["nodes"]
+    for e in d["edges"]:
+        for k in (e["a"], e["b"]):
+            if k not in N:
+                raise SystemExit(f"{where}: diagram edge names unknown node {k!r}")
+    box = lambda n: (DG_M + n["col"] * DG_CW, DG_M + 16 + n["row"] * DG_RH, DG_W + (n["w"] - 1) * DG_CW, DG_H)
+    for k, n in N.items():
+        x, y, w, h = box(n)
+        if len(n["title"]) * 7.2 > w - 10 or len(n["sub"]) * 5.9 > w - 10:
+            print(f"     warning: {where}: node {k!r} text may not fit its box")
+    W = max(box(n)[0] + box(n)[2] for n in N.values()) + DG_M
+    H = max(box(n)[1] + box(n)[3] for n in N.values()) + DG_M + 34
+    out = [f'<svg viewBox="0 0 {W:.0f} {H:.0f}" role="img" aria-label="{htmlmod.escape(d["caption"] or "System diagram")}">',
+           f'<defs><marker id="kd{uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+           '<path d="M0 0 L10 5 L0 10z" fill="var(--ink)"/></marker></defs><g style="font-size:13px">']
+    for g in d["groups"]:
+        x1, y1 = DG_M + g["c1"] * DG_CW - 10, DG_M + 16 + g["r1"] * DG_RH - 24
+        x2, y2 = DG_M + g["c2"] * DG_CW + DG_W + 10, DG_M + 16 + g["r2"] * DG_RH + DG_H + 10
+        out.append(f'<rect x="{x1:.0f}" y="{y1:.0f}" width="{x2 - x1:.0f}" height="{y2 - y1:.0f}" rx="10" fill="none" '
+                   f'stroke="var(--muted)" stroke-dasharray="5 4"/><text x="{x1 + 10:.0f}" y="{y1 + 15:.0f}" class="muted" style="font-size:11px">{esc(g["label"])}</text>')
+    labels, lanes = [], {}
+    def lane(key):
+        lanes[key] = lanes.get(key, -1) + 1
+        k = lanes[key]
+        return (k + 1) // 2 * (1 if k % 2 else -1) * 10
+    halo = 'paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-size:11px'
+    for e in d["edges"]:
+        a, b = N[e["a"]], N[e["b"]]
+        ax, ay, aw, ah = box(a); bx, by, bw, bh = box(b)
+        if bx >= ax + aw - 1:                      # forward: right side to left side
+            x1, y1, x2, y2 = ax + aw, ay + ah / 2, bx, by + bh / 2
+            if abs(y1 - y2) < 1:
+                p = f"M{x1:.0f} {y1:.0f} H{x2 - 2:.0f}"; lx, ly, anc = (x1 + x2) / 2, y1 - 7, "middle"
+            else:
+                mx = (x1 + x2) / 2 + lane(("gap", round(x1)))
+                p = f"M{x1:.0f} {y1:.0f} H{mx:.0f} V{y2:.0f} H{x2 - 2:.0f}"
+                lx, ly, anc = mx + 6, (y1 + y2) / 2 + 4, "start"
+        elif abs(ay - by) < 1:                     # backward on the same row: over the top
+            x1, x2, yt = ax + aw / 2, bx + bw / 2, ay - 20 + lane(("top", round(ay)))
+            p = f"M{x1:.0f} {ay:.0f} V{yt:.0f} H{x2:.0f} V{by - 2:.0f}"
+            lx, ly, anc = (x1 + x2) / 2, yt - 5, "middle"
+        elif ax >= bx + bw - 1:                    # backward across rows: along the bottom of the lower one
+            x1, y1, x2, y2 = ax + aw / 2, ay + ah, bx + bw / 2, by + bh
+            yb = max(y1, y2) + 20 + lane(("bottom", round(max(y1, y2))))
+            p = f"M{x1:.0f} {y1:.0f} V{yb:.0f} H{x2:.0f} V{y2 + 2:.0f}"
+            lx, ly, anc = (x1 + x2) / 2, yb - 5, "middle"
+        else:                                      # same columns: vertical, pairs side by side
+            cx = (max(ax, bx) + min(ax + aw, bx + bw)) / 2 + (12 if by > ay else -12)
+            if by > ay:
+                p = f"M{cx:.0f} {ay + ah:.0f} V{by - 2:.0f}"; ly = (ay + ah + by) / 2 + 4
+            else:
+                p = f"M{cx:.0f} {ay:.0f} V{by + bh + 2:.0f}"; ly = (by + bh + ay) / 2 + 4
+            lx, anc = (cx + 6, "start") if by > ay else (cx - 6, "end")
+        dash = ' stroke-dasharray="5 4"' if e["dashed"] else ""
+        out.append(f'<path d="{p}" class="ln"{dash} marker-end="url(#kd{uid})"/>')
+        if e["label"]:
+            labels.append(f'<text x="{lx:.0f}" y="{ly:.0f}" text-anchor="{anc}" class="muted" style="{halo}">{esc(e["label"])}</text>')
+    for n in N.values():
+        x, y, w, h = box(n)
+        style = ' style="stroke:var(--wire);stroke-width:2.5;fill:color-mix(in srgb,var(--wire) 10%,var(--paper))"' if n["new"] else ""
+        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" rx="6" class="box"{style}/>')
+        ty = y + (h / 2 + 5 if not n["sub"] else h / 2 - 3)
+        out.append(f'<text x="{x + w / 2:.0f}" y="{ty:.0f}" text-anchor="middle" style="font-weight:600">{esc(n["title"])}</text>')
+        if n["sub"]:
+            out.append(f'<text x="{x + w / 2:.0f}" y="{ty + 16:.0f}" text-anchor="middle" class="muted" style="font-size:11px">{esc(n["sub"])}</text>')
+    out += labels
+    if any(n["new"] for n in N.values()):
+        out.append(f'<rect x="{DG_M:.0f}" y="{H - 26:.0f}" width="14" height="10" rx="2" style="stroke:var(--wire);stroke-width:2;fill:color-mix(in srgb,var(--wire) 10%,var(--paper))"/>'
+                   f'<text x="{DG_M + 20:.0f}" y="{H - 17:.0f}" class="muted" style="font-size:11px">New in this module</text>')
+    out.append("</g></svg>")
+    cap = f'<figcaption>{esc(d["caption"])}</figcaption>' if d["caption"] else ""
+    return '<figure class="diagram">' + "".join(out) + cap + "</figure>"
 
 
 def code_block(caption, text):
@@ -284,6 +395,7 @@ def render_kit(slug, mid, kit, wire):
     return (f'<section class="agent-kit" style="--wire:{wire}"><h2>Build it with an agent</h2>'
             f'<p class="kit-what">{htmlmod.escape(kit["title"], quote=False)}</p>'
             + "".join(f'<p class="kit-intro">{p}</p>' for p in kit["intro"].split("\n\n") if p.strip())
+            + (f'<h3 class="kit-diagram-h">How it fits together</h3>' + render_diagram(kit["diagram"], f"{slug}-{mid}", f"{slug} {mid}") if kit.get("diagram") else "")
             + f'<ol class="kit-steps"><li>Save the brief in your repo as <code>docs/briefs/{mid}.md</code>.</li>'
             f'<li>In a fresh session, ask your agent: <em>"Read docs/briefs/{mid}.md and plan it."</em> Read the plan and correct it.</li>'
             f'<li>Tell it to build the plan. Then review the result in another fresh session, and check the list below yourself.</li></ol>'
@@ -702,8 +814,13 @@ if __name__ == "__main__":
     folders = sorted(p for p in (ROOT / "courses").iterdir() if (p / "course.json").exists())
     order = {"llm-engineering": 0, "agents": 1, "harness-engineering": 2, "ai-fde": 3, "smb-ai": 4, "projects": 5}
     folders.sort(key=lambda p: order.get(p.name, 9))
+    import sys
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None   # quick rebuild of one course
+    if only:
+        folders = [f for f in folders if f.name == only]
     print("Building courses:")
     built = [build_course(f) for f in folders]
     copy_icons()
-    build_hub(built)
-    build_review(built)
+    if not only:
+        build_hub(built)
+        build_review(built)

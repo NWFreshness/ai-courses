@@ -71,6 +71,20 @@ A hand-written agent loop for Sentinel with hook points, budgets and an explicit
 - [ ] Tests with a scripted stub cover each limit's status, a normal finish, finish mixed with other calls, an on_stop rejection, and invalid arguments, and assert every tool_use id gets one tool_result
 - [ ] A stub that never calls finish ends with the turn-limit status
 - [ ] The event log replays the run's steps in order
+--- diagram
+node alert 0,0 | Alert | fixtures/inc-NNN/alert.json
+node loop 1,0 new | Agent loop | loop.py
+node model 2,0 | Model | Messages API or a stub
+node tools 1,1 | Tools | fixtures, read-only
+node finish 2,1 new | finish | report, schema-checked
+node limits 0,1 new | Limits | turns, tokens, time, cost
+edge alert -> loop | starts a run
+edge loop -> model | messages
+edge model -> loop dashed | tool calls
+edge loop -> tools | runs calls
+edge loop -> finish | ends the run
+edge limits -> loop | can stop it
+caption | After Module 2: one loop drives everything, and a run ends only through finish or a limit.
 --- review
 Fresh-context review. Read docs/briefs/m2.md. Check that every limit is enforced even if a hook raises, that a malformed finish call is rejected back to the model, and that tool errors and harness faults are distinguishable in the log. Report problems; don't fix them.
 --- check
